@@ -11,7 +11,6 @@ export interface AppState {
   setNickname: (n: string) => void;
   best: BestScores;
   scans: ScanLog[];
-  /** Save a result locally and, when online, on the server (server re-scores from raw answers). */
   record: (module: Module, itemId: string, score: number, serverBody?: Record<string, unknown>) => void;
   logScan: (r: ScanResult) => void;
   huntBest: number;

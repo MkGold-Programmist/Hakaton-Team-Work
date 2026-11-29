@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useApp, type Page } from "../appContext";
 import { Ring } from "../components/ui";
+import { Icon, IconTile, type IconName } from "../components/Icon";
 import { XRayText } from "../components/XRay";
 import { SCENARIOS, tr } from "../content";
 import { useT, type TKey } from "../i18n";
@@ -12,11 +13,11 @@ const MODULES: Module[] = ["simulation", "incident", "academy", "call", "blitz"]
 const DEMO = SCENARIOS.find((s) => s.id === "bank_sms") ?? SCENARIOS[0];
 
 // A real learning order: check → spot it yourself → practise → know what to do after.
-const PATH: { page: Page; n: 1 | 2 | 3 | 4; icon: string }[] = [
-  { page: "scan", n: 1, icon: "🔍" },
-  { page: "hunt", n: 2, icon: "🖍️" },
-  { page: "call", n: 3, icon: "📞" },
-  { page: "lab", n: 4, icon: "🚨" },
+const PATH: { page: Page; n: 1 | 2 | 3 | 4; icon: IconName }[] = [
+  { page: "scan", n: 1, icon: "scan" },
+  { page: "hunt", n: 2, icon: "hunt" },
+  { page: "call", n: 3, icon: "call" },
+  { page: "lab", n: 4, icon: "lab" },
 ];
 
 export default function Home() {
@@ -49,7 +50,7 @@ export default function Home() {
         </div>
         <figure className="hero-demo">
           <div className="sms">
-            <div className="sms-from">✉️ {tr(DEMO.sender, lang)}</div>
+            <div className="sms-from"><Icon name="mail" size={15} /> {tr(DEMO.sender, lang)}</div>
             <XRayText text={tr(DEMO.steps[0].messages[0].text, lang)} compact />
           </div>
           <figcaption>{t("home_demo")}. {t("xray_hint")}</figcaption>
@@ -58,7 +59,7 @@ export default function Home() {
 
       <section className="call-promo">
         <div className="promo-phone" aria-hidden>
-          <div className="promo-ava">📞</div>
+          <div className="promo-ava"><Icon name="call" size={26} /></div>
           <span className="promo-name">{t("call_incoming")}</span>
         </div>
         <div className="promo-copy">
@@ -75,9 +76,12 @@ export default function Home() {
           {PATH.map((p) => (
             <li key={p.page}>
               <button className="path-step" onClick={() => app.go(p.page)}>
-                <span className="path-n" aria-hidden>{p.n}</span>
+                <span className="path-top">
+                  <IconTile name={p.icon} />
+                  <span className="path-n" aria-hidden>{p.n}</span>
+                </span>
                 <span className="path-body">
-                  <b>{p.icon} {t(`path${p.n}_t` as TKey)}</b>
+                  <b>{t(`path${p.n}_t` as TKey)}</b>
                   <span>{t(`path${p.n}_d` as TKey)}</span>
                 </span>
               </button>
@@ -107,10 +111,10 @@ export default function Home() {
         </div>
         <div className="more">
           <h2>{t("home_more")}</h2>
-          <button className="more-item" onClick={() => app.go("sim")}><span aria-hidden>💬</span>{t("sim_title")}</button>
-          <button className="more-item" onClick={() => app.go("academy")}><span aria-hidden>🎓</span>{t("ac_title")}</button>
-          <button className="more-item" onClick={() => app.go("challenge")}><span aria-hidden>🏆</span>{t("chg_title")}</button>
-          <button className="more-item" onClick={() => app.go("intel")}><span aria-hidden>📊</span>{t("intel_title")}</button>
+          <button className="more-item" onClick={() => app.go("sim")}><IconTile name="sim" size={19} /><span>{t("sim_title")}</span><Icon name="arrow" size={18} className="more-go" /></button>
+          <button className="more-item" onClick={() => app.go("academy")}><IconTile name="academy" size={19} /><span>{t("ac_title")}</span><Icon name="arrow" size={18} className="more-go" /></button>
+          <button className="more-item" onClick={() => app.go("challenge")}><IconTile name="challenge" size={19} /><span>{t("chg_title")}</span><Icon name="arrow" size={18} className="more-go" /></button>
+          <button className="more-item" onClick={() => app.go("intel")}><IconTile name="intel" size={19} /><span>{t("intel_title")}</span><Icon name="arrow" size={18} className="more-go" /></button>
         </div>
       </section>
     </div>

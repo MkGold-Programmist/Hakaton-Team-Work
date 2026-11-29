@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { useApp } from "../appContext";
 import { HowTo, PageHead, shuffle } from "../components/ui";
+import { Icon, IconTile } from "../components/Icon";
 import { INCIDENTS, INCIDENT_SCORING, tr } from "../content";
 import { useT, type TKey } from "../i18n";
 import { scoreIncident } from "../lib/scoring";
@@ -36,7 +37,7 @@ function Run({ inc, onExit }: { inc: Incident; onExit: () => void }) {
         <button className="link" onClick={onExit}>← {t("back")}</button>
         <h2>{tr(inc.title, lang)}</h2>
       </div>
-      <div className="card briefing">🚨 {tr(inc.briefing, lang)}</div>
+      <div className="card briefing"><Icon name="lab" size={20} /> <span>{tr(inc.briefing, lang)}</span></div>
 
       <div className="threat card">
         <div className="threat-head"><span>{t("threat")}</span><b>{threat}%</b></div>
@@ -114,7 +115,7 @@ export default function IncidentLab() {
           const best = app.best.incident?.[inc.id];
           return (
             <button key={inc.id} className="card scenario incident" onClick={() => setActive(inc)}>
-              <h3>🚨 {tr(inc.title, lang)}</h3>
+              <h3><IconTile name="lab" tone="bad" size={18} /> {tr(inc.title, lang)}</h3>
               <p className="muted">{tr(inc.briefing, lang)}</p>
               <div className="sc-foot">
                 <span>{inc.actions.length} {t("actions").toLowerCase()}</span>

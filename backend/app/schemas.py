@@ -11,7 +11,7 @@ Lang = Literal["ru", "tg", "en"]
 Verdict = Literal["safe", "suspicious", "dangerous"]
 Level = Literal["novice", "careful", "defender", "guardian", "expert"]
 
-NICK = Field(description="Ник игрока: 2–24 символа, буквы, цифры, пробел, '.', '_' или '-'.", examples=["Parviz"])
+NICK = Field(description="Ник игрока: 2–24 символа, буквы, цифры, пробел, '.', '_' или '-'.", examples=["Guardian_01"])
 
 
 # ---------------------------------------------------------------- requests

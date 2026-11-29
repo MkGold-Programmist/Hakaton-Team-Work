@@ -69,7 +69,7 @@ def test_cyber_iq(content):
     assert scoring.cyber_iq(full, content)["level"] == "expert"
 
 
-@pytest.mark.parametrize("nick,ok", [("Парвиз", True), ("Team_TJ-1", True), ("a", False), ("<script>", False), ("x" * 30, False)])
+@pytest.mark.parametrize("nick,ok", [("Страж", True), ("Team_TJ-1", True), ("a", False), ("<script>", False), ("x" * 30, False)])
 def test_nickname(nick, ok):
     if ok:
         assert scoring.validate_nickname(f"  {nick} ") == nick

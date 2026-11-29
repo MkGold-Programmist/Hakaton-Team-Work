@@ -227,23 +227,23 @@ curl -X POST localhost:8000/api/assistant -H 'content-type: application/json' \
 ```bash
 # переписка: id выбранного варианта на каждом шаге
 curl -X POST localhost:8000/api/simulation/submit -H 'content-type: application/json' \
-  -d '{"nickname": "Parviz", "scenario_id": "bank_sms", "answers": ["c"]}'
+  -d '{"nickname": "Guardian_01", "scenario_id": "bank_sms", "answers": ["c"]}'
 
 # «Если взломали»: id действий в порядке выбора
 curl -X POST localhost:8000/api/incident/submit -H 'content-type: application/json' \
-  -d '{"nickname": "Parviz", "incident_id": "card_leak", "actions": ["block_card", "call_bank"]}'
+  -d '{"nickname": "Guardian_01", "incident_id": "card_leak", "actions": ["block_card", "call_bank"]}'
 
 # тест урока: индекс выбранного ответа на каждый вопрос
 curl -X POST localhost:8000/api/academy/submit -H 'content-type: application/json' \
-  -d '{"nickname": "Parviz", "lesson_id": "phishing_basics", "answers": [1, 0, 2]}'
+  -d '{"nickname": "Guardian_01", "lesson_id": "phishing_basics", "answers": [1, 0, 2]}'
 
 # блиц: для каждого сообщения — мошенник или нет
 curl -X POST localhost:8000/api/blitz/submit -H 'content-type: application/json' \
-  -d '{"nickname": "Parviz", "answers": [{"id": "c1", "scam": true}, {"id": "c2", "scam": false}]}'
+  -d '{"nickname": "Guardian_01", "answers": [{"id": "c1", "scam": true}, {"id": "c2", "scam": false}]}'
 
 # звонок: id выбранных реплик по ходу разговора, последняя завершает звонок
 curl -X POST localhost:8000/api/call/submit -H 'content-type: application/json' \
-  -d '{"nickname": "Parviz", "call_id": "bank_security", "answers": ["verify", "hangup"]}'
+  -d '{"nickname": "Guardian_01", "call_id": "bank_security", "answers": ["verify", "hangup"]}'
 ```
 
 Ответ любого `submit`:
@@ -316,7 +316,7 @@ Id сценариев, уроков, звонков и вариантов отв
 
 | Сообщение | Кто | Что делает |
 |---|---|---|
-| `{"type": "join", "name": "Parviz", "host_key": "…"}` | все | Войти в комнату (`host_key` — только ведущий) |
+| `{"type": "join", "name": "Guardian_01", "host_key": "…"}` | все | Войти в комнату (`host_key` — только ведущий) |
 | `{"type": "next"}` | ведущий | Начать игру или показать следующий вопрос |
 | `{"type": "answer", "scam": true}` | игрок | Ответить на текущий вопрос |
 

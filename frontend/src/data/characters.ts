@@ -14,13 +14,13 @@ export const PLAYER_AVATARS: Look[] = [
   { bg: "#e2ecd2", skin: SKIN.light, hair: "none", beard: true, hairColor: "#bdbdbd", hat: "tubeteika", glasses: true, outfit: "jacket", outfitColor: "#4a5a3a" },
 ];
 
-/** The Karimov family — heroes of the story. */
+/** A fictional family — heroes of the story (names are invented: fruits and trees of a Tajik garden). */
 export const FAMILY: Record<string, Look> = {
-  mohira: { bg: "#fde3cf", skin: SKIN.warm, hat: "scarf", hatColor: "#b23a48", glasses: true, outfit: "dress", outfitColor: "#7a3b2e", mood: "smile" },
-  rustam: { bg: "#e2ecd2", skin: SKIN.mid, hair: "none", beard: true, hairColor: "#9e9e9e", hat: "tubeteika", outfit: "jacket", outfitColor: "#4a5a3a", mood: "calm" },
-  farrukh: { bg: "#d6efe9", skin: SKIN.mid, hair: "short", outfit: "hoodie", outfitColor: "#2f6fb0" },
-  dilnoza: { bg: "#e7dcf5", skin: SKIN.light, hair: "long", hairColor: "#3a2618", outfit: "shirt", outfitColor: "#6b4bb0" },
-  zarina: { bg: "#f7ecc9", skin: SKIN.mid, hat: "scarf", hatColor: "#2f8a5f", outfit: "dress", outfitColor: "#2f8a5f", mood: "worried" },
+  anor: { bg: "#fde3cf", skin: SKIN.warm, hat: "scarf", hatColor: "#b23a48", glasses: true, outfit: "dress", outfitColor: "#7a3b2e", mood: "smile" },
+  chinor: { bg: "#e2ecd2", skin: SKIN.mid, hair: "none", beard: true, hairColor: "#9e9e9e", hat: "tubeteika", outfit: "jacket", outfitColor: "#4a5a3a", mood: "calm" },
+  bodom: { bg: "#d6efe9", skin: SKIN.mid, hair: "short", outfit: "hoodie", outfitColor: "#2f6fb0" },
+  zardolu: { bg: "#e7dcf5", skin: SKIN.light, hair: "long", hairColor: "#3a2618", outfit: "shirt", outfitColor: "#6b4bb0" },
+  sebak: { bg: "#f7ecc9", skin: SKIN.mid, hat: "scarf", hatColor: "#2f8a5f", outfit: "dress", outfitColor: "#2f8a5f", mood: "worried" },
 };
 
 const HOOD = (bg: string): Look => ({ bg, skin: "#c9a48a", hat: "hood", hatColor: "#26262b", outfit: "hoodie", outfitColor: "#26262b", mask: true, mood: "sly" });

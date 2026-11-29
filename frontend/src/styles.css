@@ -3420,3 +3420,260 @@ h3 .icon-tile {
   width: 100%;
   height: 100%;
 }
+
+/* ======================= lesson player ======================= */
+.lesson-player {
+  max-width: 760px;
+  margin: 0 auto;
+}
+.lp-top {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 0.6rem;
+}
+.lp-top .link {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+.lp-progress {
+  flex: 1;
+  display: flex;
+  gap: 4px;
+}
+.lp-progress i {
+  flex: 1;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--surface2);
+  transition: background 0.3s;
+}
+.lp-progress i.on {
+  background: var(--accent);
+}
+.lp-progress i.now {
+  background: color-mix(in srgb, var(--accent) 40%, var(--surface2));
+}
+.lp-title {
+  margin: 0.6rem 0 1.2rem;
+}
+.lp-stage {
+  display: grid;
+  gap: 1.1rem;
+}
+.lp-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  padding: clamp(1.4rem, 4vw, 2.2rem);
+  box-shadow: var(--shadow);
+  animation: card-in 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
+  position: relative;
+  overflow: hidden;
+}
+.lp-card::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 6px;
+  background: var(--accent);
+}
+.lp-card small {
+  color: var(--muted);
+  font-weight: 700;
+}
+.lp-card > p {
+  font-size: clamp(1.15rem, 2.4vw, 1.4rem);
+  line-height: 1.5;
+  margin: 0.6rem 0 0;
+  font-weight: 500;
+}
+.lp-card.quiz h2 {
+  margin: 0.5rem 0 0.4rem;
+  font-size: clamp(1.05rem, 2.2vw, 1.25rem);
+  line-height: 1.35;
+}
+@keyframes card-in {
+  from { opacity: 0; transform: translateX(28px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+.lp-q-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.streak {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-weight: 800;
+  font-size: 0.85rem;
+  color: var(--warn);
+  background: var(--warn-soft);
+  border-radius: 999px;
+  padding: 0.15rem 0.6rem;
+  animation: pop 0.3s ease;
+}
+@keyframes pop {
+  0% { transform: scale(0.6); }
+  70% { transform: scale(1.15); }
+  100% { transform: scale(1); }
+}
+.option {
+  position: relative;
+}
+.option .opt-mark {
+  margin-left: auto;
+  color: var(--ok);
+}
+.option.right {
+  animation: pop 0.35s ease;
+}
+.option.shake {
+  animation: shake 0.4s ease;
+}
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-6px); }
+  40% { transform: translateX(6px); }
+  60% { transform: translateX(-4px); }
+  80% { transform: translateX(4px); }
+}
+.lp-nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+.lp-nav.center {
+  justify-content: center;
+}
+.lp-nav .btn .icon {
+  margin: 0 0 0 0.35rem;
+}
+.lp-done .lp-stars {
+  display: flex;
+  justify-content: center;
+  animation: pop 0.5s ease;
+}
+.lp-done .big-score {
+  margin: 0;
+}
+
+/* Khirad speaks */
+.owl-say {
+  display: flex;
+  gap: 0.7rem;
+  align-items: flex-end;
+  text-align: left;
+}
+.owl-say .owl {
+  flex: none;
+}
+.owl-bubble {
+  position: relative;
+  background: var(--accent-soft);
+  color: var(--ink);
+  border-radius: 18px 18px 18px 4px;
+  padding: 0.75rem 1rem;
+  font-size: 0.98rem;
+  line-height: 1.5;
+  animation: card-in 0.35s ease;
+}
+.owl-say.ok .owl-bubble {
+  background: var(--ok-soft);
+}
+.owl-say.bad .owl-bubble {
+  background: var(--bad-soft);
+}
+.lp-stage.center .owl-say {
+  justify-content: center;
+}
+
+/* lesson list */
+.lessons {
+  display: grid;
+  gap: 0.8rem;
+}
+.lesson-tile {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  text-align: left;
+  padding: 1rem 1.1rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  transition: transform 0.18s, border-color 0.18s;
+}
+.lesson-tile:hover {
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--line));
+}
+.lesson-tile.rec {
+  border-color: var(--accent);
+  background: radial-gradient(420px 160px at 100% 0%, var(--glow), transparent 70%), var(--surface);
+}
+.lt-icon {
+  flex: none;
+  width: 3.2rem;
+  height: 3.2rem;
+  border-radius: 16px;
+  display: grid;
+  place-items: center;
+  font-size: 1.6rem;
+  background: var(--accent-soft);
+}
+.lt-body {
+  flex: 1;
+  display: grid;
+  gap: 0.15rem;
+  min-width: 0;
+}
+.lt-body small {
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+.lt-body b {
+  font-size: 1.05rem;
+}
+.lt-body .clamp {
+  color: var(--muted);
+  font-size: 0.9rem;
+  -webkit-line-clamp: 1;
+}
+.lt-side {
+  display: grid;
+  justify-items: center;
+  gap: 0.25rem;
+}
+.mini-ring .mr-track {
+  fill: none;
+  stroke: var(--surface2);
+  stroke-width: 5;
+}
+.mini-ring .mr-fill {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 5;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.6s;
+}
+@media (max-width: 560px) {
+  .lesson-tile { flex-wrap: wrap; }
+  .lt-side { grid-auto-flow: column; align-items: center; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lp-card, .owl-bubble, .option.shake, .option.right, .streak, .lp-done .lp-stars { animation: none; }
+}
+.option.right {
+  animation: bump 0.35s ease;
+}
+@keyframes bump {
+  0%, 100% { transform: none; }
+  50% { transform: translateY(-3px); }
+}

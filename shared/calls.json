@@ -266,9 +266,9 @@
           },
           "lines": [
             {
-              "ru": "Алло, это следователь Каримов. Ваш сын попал в аварию, пострадал человек. Сын сейчас у нас, он очень переживает и попросил вам позвонить.",
-              "tg": "Алло, ман муфаттиш Каримов. Писаратон ба садама дучор шуд, як кас осеб дид. Писаратон ҳоло пеши мост, хеле ғам мехӯрад ва хоҳиш кард ба шумо занг занем.",
-              "en": "Hello, this is investigator Karimov. Your son was in an accident and someone got hurt. He is with us now, very upset, and asked us to call you."
+              "ru": "Алло, это следователь из отдела полиции. Ваш сын попал в аварию, пострадал человек. Сын сейчас у нас, он очень переживает и попросил вам позвонить.",
+              "tg": "Алло, ман муфаттиш аз шуъбаи милиса. Писаратон ба садама дучор шуд, як кас осеб дид. Писаратон ҳоло пеши мост, хеле ғам мехӯрад ва хоҳиш кард ба шумо занг занем.",
+              "en": "Hello, this is an investigator from the police department. Your son was in an accident and someone got hurt. He is with us now, very upset, and asked us to call you."
             }
           ],
           "options": [

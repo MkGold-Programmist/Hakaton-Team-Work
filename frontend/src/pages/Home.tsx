@@ -79,7 +79,7 @@ export default function Home() {
 
       <section className="call-promo story-promo">
         <div className="promo-family" aria-hidden>
-          {(["mohira", "rustam", "farrukh", "dilnoza"] as const).map((h) => <Avatar key={h} look={FAMILY[h]} size={64} />)}
+          {(["anor", "chinor", "bodom", "zardolu"] as const).map((h) => <Avatar key={h} look={FAMILY[h]} size={64} />)}
         </div>
         <div className="promo-copy">
           <span className="badge new">{t("call_new")}</span>

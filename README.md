@@ -102,7 +102,7 @@ cd frontend && node scripts/build-standalone.mjs
 Backend и frontend — это **два отдельных проекта** Vercel из одного репозитория.
 
 **Backend (например, `cyberguardtj-api`)**
-1. *Settings → Build and Deployment → Root Directory*: оставьте **пустым** (корень репозитория). Не `backend`: функции нужны и `backend/app`, и `shared/`. Точка входа — `api/index.py`, настройки — `vercel.json`.
+1. *Settings → Build and Deployment → Root Directory*: оставьте **пустым** (корень репозитория). Не `backend`: функции нужны и `backend/app`, и `shared/`. Framework Preset — FastAPI. Точка входа `api/index.py` указана в корневом `pyproject.toml` (`[tool.vercel] entrypoint`).
 2. *Settings → Environment Variables*:
    - `DATABASE_URL` — строка подключения к PostgreSQL (Neon, Supabase, Vercel Postgres). Без неё используется SQLite в `/tmp`: всё работает, но рейтинг и статистика стираются при каждом холодном старте.
    - `CORS_ORIGINS` — адрес frontend, например `https://cyberguardtj.vercel.app`.

@@ -1,0 +1,17 @@
+# Used only by Vercel when the repository root is deployed.
+# Local development and Docker use backend/requirements.txt — keep the dependency lists in sync.
+[project]
+name = "cyberguard-tj-api"
+version = "1.0.0"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.115,<1.0",
+    "uvicorn[standard]>=0.30",
+    "pydantic>=2.7,<3",
+    "scikit-learn>=1.4",
+    "psycopg[binary]>=3.1",
+]
+
+[tool.vercel]
+# api/index.py puts backend/ on sys.path and exposes the FastAPI app; shared/ is found next to it.
+entrypoint = "api.index:app"

@@ -4245,3 +4245,15 @@ h3 .icon-tile {
 @keyframes pw-pop { 0%, 100% { transform: none; } 50% { transform: translateY(-3px); } }
 @media (max-width: 760px) { .pw-section { grid-template-columns: 1fr; justify-items: center; } .pw-phone { width: min(280px, 100%); } }
 @media (prefers-reduced-motion: reduce) { .pw-widget { animation: none; } }
+
+/* главная: баннер «Приложение для Android» */
+.app-banner { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; margin: 1.4rem 0; padding: 1rem 1.2rem; border-radius: var(--radius);
+  background: linear-gradient(120deg, var(--accent-soft), var(--surface)); border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--line)); box-shadow: var(--shadow); }
+.app-banner img { border-radius: 14px; flex: none; }
+.app-banner-text { flex: 1 1 240px; display: grid; gap: .2rem; }
+.app-banner-text b { font-family: var(--display); font-size: 1.05rem; }
+.app-banner-text span { color: var(--muted); font-size: .93rem; }
+.app-banner-actions { display: flex; gap: .5rem; flex-wrap: wrap; }
+.app-banner .btn { text-decoration: none; display: inline-flex; align-items: center; gap: .4rem; }
+.app-banner .btn { white-space: nowrap; }
+@media (max-width: 520px) { .app-banner-actions { width: 100%; flex-direction: column; } .app-banner-actions .btn { justify-content: center; } }

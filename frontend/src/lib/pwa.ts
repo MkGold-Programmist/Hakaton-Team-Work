@@ -3,6 +3,9 @@ import { useEffect, useState } from "react";
 
 interface InstallEvent extends Event { prompt(): Promise<void>; userChoice: Promise<{ outcome: "accepted" | "dismissed" }> }
 
+/** Android-приложение с виджетом (собирает GitHub Actions, см. .github/workflows/android.yml). */
+export const APK_URL = "https://github.com/MkGold-Programmist/Hakaton-Team-Work/releases/download/android-latest/cyberguard-tj.apk";
+
 let offer: InstallEvent | null = null;
 let installed = typeof window !== "undefined" &&
   (window.matchMedia?.("(display-mode: standalone)").matches || (navigator as { standalone?: boolean }).standalone === true);

@@ -364,6 +364,10 @@ const ru = {
   wgm_last: "Последняя: мошенничество · 92/100",
   wgm_photo: "Фото",
   wgm_sub: "SMS · ссылка · фото · QR",
+  app_title: "Приложение для Android",
+  app_sub: "Виджет на рабочий стол: вставить SMS, фото или QR — и проверка за секунду.",
+  app_dl: "Скачать APK",
+  app_more: "Как установить",
 };
 
 type Dict = typeof ru;
@@ -730,6 +734,10 @@ const tg: Dict = {
   wgm_last: "Охирин: фиреб · 92/100",
   wgm_photo: "Акс",
   wgm_sub: "SMS · истинод · акс · QR",
+  app_title: "Барнома барои Android",
+  app_sub: "Виҷет ба мизи корӣ: SMS, акс ё QR — ва санҷиш дар як сония.",
+  app_dl: "Боргирии APK",
+  app_more: "Чӣ тавр насб кардан",
 };
 
 const en: Dict = {
@@ -1094,6 +1102,10 @@ const en: Dict = {
   wgm_last: "Last: scam · 92/100",
   wgm_photo: "Photo",
   wgm_sub: "SMS · link · photo · QR",
+  app_title: "Android app",
+  app_sub: "A home-screen widget: paste an SMS, a photo or a QR code — checked in a second.",
+  app_dl: "Download APK",
+  app_more: "How to install",
 };
 
 export const DICTS: Record<Lang, Dict> = { ru, tg, en };

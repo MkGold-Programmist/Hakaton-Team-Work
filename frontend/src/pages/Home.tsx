@@ -9,6 +9,7 @@ import { XRayText } from "../components/XRay";
 import { SCENARIOS, tr } from "../content";
 import { useT, type TKey } from "../i18n";
 import { handoff } from "../lib/handoff";
+import { APK_URL } from "../lib/pwa";
 import { cyberIQ } from "../lib/scoring";
 import type { Module } from "../types";
 
@@ -75,6 +76,18 @@ export default function Home() {
           </button>
           <button className="sos-tile" onClick={() => { window.location.hash = "help?s=paid"; window.scrollTo({ top: 0 }); }}><IconTile name="lab" tone="bad" size={24} /><b>{t("sos_lost")}</b></button>
           <button className="sos-tile" onClick={() => app.go("story")}><IconTile name="flag" size={24} /><b>{t("sos_learn")}</b></button>
+        </div>
+      </section>
+
+      <section className="app-banner" data-aos="fade-up">
+        <img src="/icons/icon-192.png" alt="" width={56} height={56} />
+        <div className="app-banner-text">
+          <b>{t("app_title")}</b>
+          <span>{t("app_sub")}</span>
+        </div>
+        <div className="app-banner-actions">
+          <a className="btn primary" href={APK_URL} download><Icon name="arrow" size={17} style={{ transform: "rotate(90deg)" }} /> {t("app_dl")}</a>
+          <button className="btn ghost" onClick={() => app.go("widget")}>{t("app_more")}</button>
         </div>
       </section>
 

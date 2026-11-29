@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useApp } from "../appContext";
-import { PageHead, shuffle } from "../components/ui";
+import { HowTo, PageHead, shuffle } from "../components/ui";
 import { CHALLENGE, tr } from "../content";
 import { useT, type TKey } from "../i18n";
 import { api, wsUrl, type BoardRow } from "../lib/api";
@@ -248,6 +248,7 @@ export default function Challenge() {
   return (
     <div>
       <PageHead title={t("chg_title")} sub={t("chg_sub")} />
+      <HowTo steps={t("help_chg")} />
       <div className="tabs">
         <button className={tab === "blitz" ? "active" : ""} onClick={() => setTab("blitz")}>⚡ {t("blitz")}</button>
         <button className={tab === "live" ? "active" : ""} onClick={() => setTab("live")}>📡 {t("live")}</button>

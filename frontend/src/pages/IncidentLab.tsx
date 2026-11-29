@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { useApp } from "../appContext";
-import { PageHead, shuffle } from "../components/ui";
+import { HowTo, PageHead, shuffle } from "../components/ui";
 import { INCIDENTS, INCIDENT_SCORING, tr } from "../content";
 import { useT, type TKey } from "../i18n";
 import { scoreIncident } from "../lib/scoring";
@@ -108,6 +108,7 @@ export default function IncidentLab() {
   return (
     <div>
       <PageHead title={t("lab_title")} sub={t("lab_sub")} />
+      <HowTo steps={t("help_lab")} />
       <div className="grid cards two">
         {INCIDENTS.map((inc) => {
           const best = app.best.incident?.[inc.id];

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useApp } from "../appContext";
-import { Dots, PageHead } from "../components/ui";
+import { Dots, HowTo, PageHead } from "../components/ui";
 import { SCENARIOS, tr } from "../content";
 import { useT, type TKey } from "../i18n";
 import { scoreSimulation } from "../lib/scoring";
@@ -103,6 +103,7 @@ export default function Simulator() {
   return (
     <div>
       <PageHead title={t("sim_title")} sub={t("sim_sub")} />
+      <HowTo steps={t("help_sim")} />
       <div className="grid cards">
         {SCENARIOS.map((sc) => {
           const best = app.best.simulation?.[sc.id];

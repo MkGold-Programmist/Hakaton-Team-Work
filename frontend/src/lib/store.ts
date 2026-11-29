@@ -29,9 +29,11 @@ export interface Saved {
   best: BestScores;
   scans: ScanLog[];
   runs: LocalRun[];
+  /** Best round score in «Spot the scam» (local only, not part of Cyber IQ). */
+  hunt: number;
 }
 
-const DEFAULT: Saved = { lang: "ru", nickname: "", best: {}, scans: [], runs: [] };
+const DEFAULT: Saved = { lang: "ru", nickname: "", best: {}, scans: [], runs: [], hunt: 0 };
 
 export function load(): Saved {
   try {

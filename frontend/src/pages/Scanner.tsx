@@ -1,6 +1,8 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useApp } from "../appContext";
-import { PageHead, RiskGauge } from "../components/ui";
+import { HowTo, PageHead, RiskGauge } from "../components/ui";
+import { Breakdown, XRayText } from "../components/XRay";
+import { handoff } from "../lib/handoff";
 import { CHALLENGE, RULES, tr } from "../content";
 import { useT, type TKey } from "../i18n";
 import { scanOffline } from "../lib/analyzer";
@@ -24,7 +26,15 @@ export default function Scanner() {
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<ScanResult | null>(null);
   const [note, setNote] = useState("");
+  const [scanned, setScanned] = useState("");
   const fileRef = useRef<HTMLInputElement>(null);
+
+  // Text typed on the home screen: check it right away.
+  useEffect(() => {
+    const v = handoff.take();
+    if (v) { setText(v); run(v); }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   async function run(value = text) {
     const input = value.trim().slice(0, 4000);
@@ -38,6 +48,7 @@ export default function Scanner() {
       r = scanOffline(input, lang); // server hiccup: never leave the user without an answer
     }
     setResult(r);
+    setScanned(input);
     if (!app.online) app.logScan(r);
     setBusy(false);
   }
@@ -61,6 +72,7 @@ export default function Scanner() {
   return (
     <div>
       <PageHead title={t("scan_title")} sub={t("scan_sub")} />
+      <HowTo steps={t("help_scan")} />
       <div className="card scan-box">
         <textarea value={text} onChange={(e) => setText(e.target.value)} placeholder={t("scan_ph")} rows={5} maxLength={4000}
           onKeyDown={(e) => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) run(); }} />
@@ -76,6 +88,13 @@ export default function Scanner() {
           ))}
         </div>
         {note && <p className="note warn">{note}</p>}
+        {text.trim() && text !== scanned && (
+          <div className="live-xray">
+            <h3>{t("xray_title")}</h3>
+            <p className="muted small">{t("xray_live")}</p>
+            <XRayText text={text} />
+          </div>
+        )}
       </div>
 
       {result && (
@@ -94,6 +113,13 @@ export default function Scanner() {
           </div>
           <RiskGauge score={result.score} verdict={result.verdict} />
 
+          <h3>{t("xray_title")}</h3>
+          <p className="muted small">{t("xray_hint")}</p>
+          <XRayText text={scanned} />
+
+          <h3>{t("bd_title")}</h3>
+          <Breakdown findings={result.findings} score={result.score} ruleScore={result.rule_score} />
+
           {result.ai && (
             <div className="ai-box">
               <h4>🤖 {t("ai_label")}</h4>
@@ -102,7 +128,11 @@ export default function Scanner() {
             </div>
           )}
 
-          <h3>{t("findings")}</h3>
+          <h3>{t("advice")}</h3>
+          <ol className="advice">{ADVICE[result.verdict].map((k) => <li key={k}>{t(k)}</li>)}</ol>
+
+          <details className="more-details">
+          <summary>{t("findings")} ({result.findings.length})</summary>
           {result.findings.length === 0 && <p className="muted">{t("no_findings")}</p>}
           <ul className="findings">
             {result.findings.map((f) => (
@@ -132,8 +162,7 @@ export default function Scanner() {
             </>
           )}
 
-          <h3>{t("advice")}</h3>
-          <ol className="advice">{ADVICE[result.verdict].map((k) => <li key={k}>{t(k)}</li>)}</ol>
+          </details>
           <p className="fine">🔒 {t("privacy")}</p>
         </div>
       )}

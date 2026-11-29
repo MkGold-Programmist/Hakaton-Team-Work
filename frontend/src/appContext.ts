@@ -2,7 +2,7 @@ import { createContext, useContext } from "react";
 import type { BestScores, Module, ScanResult } from "./types";
 import type { ScanLog } from "./lib/store";
 
-export type Page = "home" | "scan" | "sim" | "lab" | "academy" | "challenge" | "intel";
+export type Page = "home" | "scan" | "sim" | "lab" | "academy" | "challenge" | "intel" | "hunt";
 
 export interface AppState {
   online: boolean;
@@ -14,6 +14,8 @@ export interface AppState {
   /** Save a result locally and, when online, on the server (server re-scores from raw answers). */
   record: (module: Module, itemId: string, score: number, serverBody?: Record<string, unknown>) => void;
   logScan: (r: ScanResult) => void;
+  huntBest: number;
+  recordHunt: (score: number) => void;
   go: (p: Page) => void;
 }
 

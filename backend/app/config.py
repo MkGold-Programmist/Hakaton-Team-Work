@@ -31,6 +31,9 @@ class Settings:
     llm_model: str = field(default_factory=lambda: os.getenv("LLM_MODEL", "").strip())
     llm_timeout: float = field(default_factory=lambda: float(os.getenv("LLM_TIMEOUT", "8")))
     max_text_length: int = 4000
+    # Requests per minute from one IP for the heavy endpoints (scan, room creation). 0 disables the limit.
+    scan_rate_limit: int = field(default_factory=lambda: int(os.getenv("SCAN_RATE_LIMIT", "30")))
+    room_rate_limit: int = field(default_factory=lambda: int(os.getenv("ROOM_RATE_LIMIT", "10")))
 
     @property
     def llm_enabled(self) -> bool:

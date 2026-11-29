@@ -1,4 +1,4 @@
-"""Loads and validates the shared JSON content (rules, scenarios, lessons, incidents, challenge)."""
+"""Loads and validates the shared JSON content (rules, scenarios, lessons, incidents, challenge, calls)."""
 from __future__ import annotations
 
 import json
@@ -9,7 +9,7 @@ from typing import Any
 from .config import settings
 
 LANGS = ("ru", "tg", "en")
-FILES = ("rules", "scenarios", "lessons", "incidents", "challenge")
+FILES = ("rules", "scenarios", "lessons", "incidents", "challenge", "calls")
 
 
 class ContentError(ValueError):
@@ -113,7 +113,54 @@ def validate(data: dict[str, dict[str, Any]]) -> list[str]:
         if not isinstance(item.get("scam"), bool):
             errors.append(f"challenge.{item.get('id')}: 'scam' must be true/false")
 
+    for call in data["calls"].get("calls", []):
+        _validate_call(call, errors)
+
     return errors
+
+
+MAX_CALL_DEPTH = 10
+
+
+def _validate_call(call: dict[str, Any], errors: list[str]) -> None:
+    """A call is a tree of beats. Every beat must offer "hangup" (100 points, ends the call)."""
+    cid = call.get("id", "?")
+    for key in ("title", "caller", "briefing"):
+        _check_i18n(call.get(key), f"calls.{cid}.{key}", errors)
+    beats = {b.get("id"): b for b in call.get("beats", [])}
+    if call.get("start") not in beats:
+        errors.append(f"calls.{cid}: 'start' must name a beat")
+    for bid, beat in beats.items():
+        where = f"calls.{cid}.{bid}"
+        _check_i18n(beat.get("tactic"), f"{where}.tactic", errors)
+        if not beat.get("lines"):
+            errors.append(f"{where}: no lines")
+        for i, line in enumerate(beat.get("lines", [])):
+            _check_i18n(line, f"{where}.lines[{i}]", errors)
+        if not 0 <= beat.get("pressure", -1) <= 100:
+            errors.append(f"{where}: pressure must be 0..100")
+        opts = beat.get("options", [])
+        ids = [o.get("id") for o in opts]
+        if len(ids) != len(set(ids)):
+            errors.append(f"{where}: duplicate option ids")
+        hang = next((o for o in opts if o.get("id") == "hangup"), None)
+        if not hang or hang.get("points") != 100 or hang.get("next") is not None:
+            errors.append(f"{where}: needs a 'hangup' option worth 100 points that ends the call")
+        for o in opts:
+            if o.get("next") is not None and o["next"] not in beats:
+                errors.append(f"{where}.{o.get('id')}: unknown next beat '{o['next']}'")
+            if not 0 <= o.get("points", -1) <= 100:
+                errors.append(f"{where}.{o.get('id')}: points must be 0..100")
+            _check_i18n(o.get("text"), f"{where}.{o.get('id')}.text", errors)
+            _check_i18n(o.get("feedback"), f"{where}.{o.get('id')}.feedback", errors)
+    # No loops: every path must end within MAX_CALL_DEPTH beats.
+    def depth(bid: str, seen: tuple[str, ...]) -> int:
+        if bid in seen or len(seen) > MAX_CALL_DEPTH:
+            return MAX_CALL_DEPTH + 1
+        nxt = [o["next"] for o in beats[bid].get("options", []) if o.get("next") in beats]
+        return 1 + max((depth(n, seen + (bid,)) for n in nxt), default=0)
+    if call.get("start") in beats and depth(call["start"], ()) > MAX_CALL_DEPTH:
+        errors.append(f"calls.{cid}: beats form a loop or are deeper than {MAX_CALL_DEPTH}")
 
 
 def by_id(items: list[dict[str, Any]], item_id: str) -> dict[str, Any] | None:

@@ -8,14 +8,14 @@ import { handoff } from "../lib/handoff";
 import { cyberIQ } from "../lib/scoring";
 import type { Module } from "../types";
 
-const MODULES: Module[] = ["simulation", "incident", "academy", "blitz"];
+const MODULES: Module[] = ["simulation", "incident", "academy", "call", "blitz"];
 const DEMO = SCENARIOS.find((s) => s.id === "bank_sms") ?? SCENARIOS[0];
 
 // A real learning order: check → spot it yourself → practise → know what to do after.
 const PATH: { page: Page; n: 1 | 2 | 3 | 4; icon: string }[] = [
   { page: "scan", n: 1, icon: "🔍" },
   { page: "hunt", n: 2, icon: "🖍️" },
-  { page: "sim", n: 3, icon: "💬" },
+  { page: "call", n: 3, icon: "📞" },
   { page: "lab", n: 4, icon: "🚨" },
 ];
 
@@ -56,6 +56,19 @@ export default function Home() {
         </figure>
       </section>
 
+      <section className="call-promo">
+        <div className="promo-phone" aria-hidden>
+          <div className="promo-ava">📞</div>
+          <span className="promo-name">{t("call_incoming")}</span>
+        </div>
+        <div className="promo-copy">
+          <span className="badge new">{t("call_new")}</span>
+          <h2>{t("home_call_t")}</h2>
+          <p>{t("home_call_d")}</p>
+          <button className="btn primary big" onClick={() => app.go("call")}>{t("call_start")}</button>
+        </div>
+      </section>
+
       <section className="path" aria-labelledby="path-h">
         <h2 id="path-h">{t("home_path")}</h2>
         <ol>
@@ -94,6 +107,7 @@ export default function Home() {
         </div>
         <div className="more">
           <h2>{t("home_more")}</h2>
+          <button className="more-item" onClick={() => app.go("sim")}><span aria-hidden>💬</span>{t("sim_title")}</button>
           <button className="more-item" onClick={() => app.go("academy")}><span aria-hidden>🎓</span>{t("ac_title")}</button>
           <button className="more-item" onClick={() => app.go("challenge")}><span aria-hidden>🏆</span>{t("chg_title")}</button>
           <button className="more-item" onClick={() => app.go("intel")}><span aria-hidden>📊</span>{t("intel_title")}</button>

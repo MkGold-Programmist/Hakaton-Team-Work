@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { AppContext, type AppState, type Page } from "./appContext";
 import { DICTS, LangContext, type TKey } from "./i18n";
 import { api } from "./lib/api";
-import { load, mergeBest, save, type Saved } from "./lib/store";
+import { load, mergeBest, save, type Saved, type Theme } from "./lib/store";
 import type { BestScores, Lang, Module, ScanResult } from "./types";
 import Home from "./pages/Home";
 import Scanner from "./pages/Scanner";
@@ -12,11 +12,13 @@ import Academy from "./pages/Academy";
 import Challenge from "./pages/Challenge";
 import Intel from "./pages/Intel";
 import Hunt from "./pages/Hunt";
+import CallPage from "./pages/Call";
 
 const PAGES: { id: Page; key: TKey; icon: string }[] = [
   { id: "home", key: "nav_home", icon: "🏠" },
   { id: "scan", key: "nav_scan", icon: "🔍" },
   { id: "hunt", key: "nav_hunt", icon: "🖍️" },
+  { id: "call", key: "nav_call", icon: "📞" },
   { id: "sim", key: "nav_sim", icon: "💬" },
   { id: "lab", key: "nav_lab", icon: "🚨" },
   { id: "academy", key: "nav_academy", icon: "🎓" },
@@ -25,7 +27,13 @@ const PAGES: { id: Page; key: TKey; icon: string }[] = [
 ];
 
 // Phones get the five most used sections; the rest are one tap away on the home screen.
-const MOBILE: Page[] = ["home", "scan", "hunt", "sim", "challenge"];
+const MOBILE: Page[] = ["home", "scan", "call", "hunt", "sim"];
+
+const THEMES: { id: Theme; icon: string; key: TKey }[] = [
+  { id: "light", icon: "☀️", key: "theme_light" },
+  { id: "auto", icon: "🌓", key: "theme_auto" },
+  { id: "dark", icon: "🌙", key: "theme_dark" },
+];
 
 const pageFromHash = (): Page => {
   const h = window.location.hash.replace("#", "") as Page;
@@ -48,6 +56,12 @@ export default function App() {
   const t = (k: TKey) => DICTS[lang][k];
 
   useEffect(() => save(saved), [saved]);
+  // Theme: "auto" leaves it to prefers-color-scheme; light/dark are forced through data-theme.
+  useEffect(() => {
+    const root = document.documentElement;
+    if (saved.theme === "auto") delete root.dataset.theme;
+    else root.dataset.theme = saved.theme;
+  }, [saved.theme]);
   useEffect(() => {
     document.documentElement.lang = lang === "tg" ? "tg" : lang;
   }, [lang]);
@@ -121,7 +135,7 @@ export default function App() {
           <header className="topbar">
             <button className="brand" onClick={() => go("home")} aria-label="CYBERGUARD TJ">
               <span className="brand-mark" aria-hidden>
-                <svg viewBox="0 0 32 32" width="30" height="30"><path d="M16 2 4 6.5v8.2c0 7.6 5.1 13.2 12 15.3 6.9-2.1 12-7.7 12-15.3V6.5L16 2Z" fill="var(--green)" /><path d="m10.5 16 4 4 7-8" fill="none" stroke="#fff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" /></svg>
+                <svg viewBox="0 0 32 32" width="32" height="32"><path d="M16 2 4 6.5v8.2c0 7.6 5.1 13.2 12 15.3 6.9-2.1 12-7.7 12-15.3V6.5L16 2Z" fill="var(--accent)" /><path d="m10.5 16 4 4 7-8" fill="none" stroke="var(--accent-ink)" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" /></svg>
               </span>
               <span className="brand-text">CYBERGUARD <b>TJ</b></span>
             </button>
@@ -136,7 +150,13 @@ export default function App() {
               <span className={`status ${online ? "on" : "off"}`} title={online ? t("online") : t("offline_hint")}>
                 <i />{online ? t("online") : t("offline")}
               </span>
-              <div className="langs" role="group" aria-label="language">
+              <div className="seg theme-switch" role="group" aria-label={t("theme")}>
+                {THEMES.map((th) => (
+                  <button key={th.id} className={saved.theme === th.id ? "active" : ""} onClick={() => setSaved((s) => ({ ...s, theme: th.id }))}
+                    title={t(th.key)} aria-label={t(th.key)} aria-pressed={saved.theme === th.id}>{th.icon}</button>
+                ))}
+              </div>
+              <div className="seg langs" role="group" aria-label="language">
                 {(["tg", "ru", "en"] as Lang[]).map((l) => (
                   <button key={l} className={l === lang ? "active" : ""} onClick={() => setLang(l)}>{l === "tg" ? "ТҶ" : l.toUpperCase()}</button>
                 ))}
@@ -156,6 +176,7 @@ export default function App() {
             {page === "challenge" && <Challenge />}
             {page === "intel" && <Intel />}
             {page === "hunt" && <Hunt />}
+            {page === "call" && <CallPage />}
           </main>
 
           <nav className="bottomnav" aria-label="mobile">

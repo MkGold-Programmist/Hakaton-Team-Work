@@ -1,22 +1,33 @@
+"""Request and response models. They validate input and drive the OpenAPI docs at /docs."""
 from __future__ import annotations
 
 from typing import Literal
 
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from .scoring import ScoringError, validate_nickname
 
 Lang = Literal["ru", "tg", "en"]
+Verdict = Literal["safe", "suspicious", "dangerous"]
+Level = Literal["novice", "careful", "defender", "guardian", "expert"]
+
+NICK = Field(description="Ник игрока: 2–24 символа, буквы, цифры, пробел, '.', '_' или '-'.", examples=["Parviz"])
 
 
+# ---------------------------------------------------------------- requests
 class ScanRequest(BaseModel):
-    text: str = Field(min_length=1, max_length=4000)
-    lang: Lang = "ru"
-    use_ai: bool = True
+    text: str = Field(min_length=1, max_length=4000, description="Текст SMS, сообщения или ссылка. Не сохраняется.")
+    lang: Lang = Field("ru", description="Язык объяснений в ответе.")
+    use_ai: bool = Field(True, description="Просить у LLM объяснение (если на сервере задан ключ).")
+
+    model_config = ConfigDict(json_schema_extra={"examples": [{
+        "text": "Ваша карта заблокирована. Срочно подтвердите данные: http://bank-tj.secure-unlock.xyz",
+        "lang": "ru",
+    }]})
 
 
 class _WithNick(BaseModel):
-    nickname: str
+    nickname: str = NICK
 
     @field_validator("nickname")
     @classmethod
@@ -32,24 +43,127 @@ class PlayerRequest(_WithNick):
 
 
 class SimulationSubmit(_WithNick):
-    scenario_id: str
-    answers: list[str] = Field(min_length=1, max_length=20)
+    scenario_id: str = Field(examples=["bank_sms"])
+    answers: list[str] = Field(min_length=1, max_length=20, description="id выбранного варианта на каждом шаге.", examples=[["c"]])
 
 
 class IncidentSubmit(_WithNick):
-    incident_id: str
-    actions: list[str] = Field(min_length=1, max_length=50)
+    incident_id: str = Field(examples=["card_leak"])
+    actions: list[str] = Field(min_length=1, max_length=50, description="id действий в том порядке, в каком их выбрали.")
 
 
 class AcademySubmit(_WithNick):
-    lesson_id: str
-    answers: list[int] = Field(min_length=1, max_length=20)
+    lesson_id: str = Field(examples=["phishing_basics"])
+    answers: list[int] = Field(min_length=1, max_length=20, description="Индекс выбранного ответа на каждый вопрос теста.")
 
 
 class BlitzAnswer(BaseModel):
-    id: str
-    scam: bool
+    id: str = Field(examples=["c1"])
+    scam: bool = Field(description="Ответ игрока: true — «мошенник».")
 
 
 class BlitzSubmit(_WithNick):
     answers: list[BlitzAnswer] = Field(min_length=1, max_length=50)
+
+
+class CallSubmit(_WithNick):
+    call_id: str = Field(examples=["bank_security"])
+    answers: list[str] = Field(min_length=1, max_length=20,
+                               description="id выбранных реплик по ходу звонка; последняя должна завершать звонок.",
+                               examples=[["verify", "hangup"]])
+
+
+# ---------------------------------------------------------------- responses
+class Engines(BaseModel):
+    rules: bool = Field(description="Правила из shared/rules.json — работают всегда.")
+    ml: bool = Field(description="ML-классификатор (нужен scikit-learn).")
+    llm: bool = Field(description="Объяснения LLM (нужны LLM_PROVIDER и LLM_API_KEY).")
+
+
+class Health(BaseModel):
+    status: Literal["ok"]
+    version: str
+    engines: Engines
+    db: Literal["sqlite", "postgres"]
+
+
+class Finding(BaseModel):
+    id: str = Field(description="id правила или url_<проверка> для ссылок.")
+    category: str
+    weight: int = Field(description="Сколько баллов риска добавил признак (может быть отрицательным).")
+    title: str
+    explain: str
+    evidence: list[str] = Field(description="Что именно сработало. Цифры карт замаскированы.")
+
+
+class UrlReport(BaseModel):
+    url: str
+    host: str
+    checks: list[str] = Field(description="Сработавшие проверки ссылки: ip_host, shortener, punycode, …")
+
+
+class AiExplanation(BaseModel):
+    summary: str
+    advice: list[str]
+
+
+class ScanResult(BaseModel):
+    verdict: Verdict
+    score: int = Field(ge=0, le=100, description="Итоговый риск: правила, поднятые ML (если доступен).")
+    rule_score: int = Field(ge=0, le=100, description="Риск только по правилам.")
+    ml_probability: float | None = Field(description="Вероятность мошенничества по ML или null.")
+    findings: list[Finding]
+    urls: list[UrlReport]
+    categories: list[str]
+    ai: AiExplanation | None
+    engines: Engines
+
+
+class CyberIQ(BaseModel):
+    value: int = Field(ge=0, le=100)
+    level: Level
+    parts: dict[str, int] = Field(description="Средний лучший результат по каждому модулю, 0–100.")
+
+
+class Progress(BaseModel):
+    best: dict[str, dict[str, int]] = Field(description="Лучший результат: модуль → id задания → баллы.")
+    cyber_iq: CyberIQ
+
+
+class PlayerProgress(Progress):
+    nickname: str
+
+
+class SubmitResult(BaseModel):
+    """Score of one attempt plus the player's updated progress. Module-specific details are added as extra fields."""
+    score: int = Field(ge=0, le=100)
+    progress: Progress
+    model_config = ConfigDict(extra="allow")
+
+
+class BoardRow(CyberIQ):
+    rank: int
+    nickname: str
+
+
+class CategoryCount(BaseModel):
+    category: str
+    count: int
+
+
+class DayCount(BaseModel):
+    day: str
+    count: int
+
+
+class IntelStats(BaseModel):
+    days: int = Field(description="За сколько последних дней статистика.")
+    total: int
+    verdicts: dict[str, int]
+    categories: list[CategoryCount]
+    per_day: list[DayCount]
+
+
+class Room(BaseModel):
+    code: str = Field(description="4 буквы — их вводят участники.", examples=["KQZT"])
+    host_key: str = Field(description="Секрет ведущего: передайте его в сообщении join, чтобы управлять игрой.")

@@ -57,12 +57,13 @@ def test_quiz_and_blitz(content):
 
 def test_cyber_iq(content):
     assert scoring.cyber_iq({}, content) == {"value": 0, "level": "novice",
-                                             "parts": {"simulation": 0, "incident": 0, "academy": 0, "blitz": 0}}
+                                             "parts": {"simulation": 0, "incident": 0, "academy": 0, "blitz": 0, "call": 0}}
     full = {
         "simulation": {s["id"]: 100 for s in content["scenarios"]["scenarios"]},
         "incident": {i["id"]: 100 for i in content["incidents"]["incidents"]},
         "academy": {lesson["id"]: 100 for lesson in content["lessons"]["lessons"]},
         "blitz": {"blitz": 100},
+        "call": {c["id"]: 100 for c in content["calls"]["calls"]},
     }
     assert scoring.cyber_iq(full, content)["value"] == 100
     assert scoring.cyber_iq(full, content)["level"] == "expert"

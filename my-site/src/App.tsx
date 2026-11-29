@@ -1,0 +1,157 @@
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { AppContext, type AppState, type Page } from "./appContext";
+import { DICTS, LangContext, type TKey } from "./i18n";
+import { api } from "./lib/api";
+import { load, mergeBest, save, type Saved } from "./lib/store";
+import type { BestScores, Lang, Module, ScanResult } from "./types";
+import Home from "./pages/Home";
+import Scanner from "./pages/Scanner";
+import Simulator from "./pages/Simulator";
+import IncidentLab from "./pages/IncidentLab";
+import Academy from "./pages/Academy";
+import Challenge from "./pages/Challenge";
+import Intel from "./pages/Intel";
+
+const PAGES: { id: Page; key: TKey; icon: string }[] = [
+  { id: "home", key: "nav_home", icon: "🏠" },
+  { id: "scan", key: "nav_scan", icon: "🔍" },
+  { id: "sim", key: "nav_sim", icon: "💬" },
+  { id: "lab", key: "nav_lab", icon: "🚨" },
+  { id: "academy", key: "nav_academy", icon: "🎓" },
+  { id: "challenge", key: "nav_challenge", icon: "🏆" },
+  { id: "intel", key: "nav_intel", icon: "📊" },
+];
+
+const pageFromHash = (): Page => {
+  const h = window.location.hash.replace("#", "") as Page;
+  return PAGES.some((p) => p.id === h) ? h : "home";
+};
+
+function unionBest(a: BestScores, b: BestScores): BestScores {
+  let out = a;
+  for (const [m, items] of Object.entries(b) as [Module, Record<string, number>][]) {
+    for (const [id, s] of Object.entries(items)) out = mergeBest(out, m, id, s);
+  }
+  return out;
+}
+
+export default function App() {
+  const [saved, setSaved] = useState<Saved>(() => load());
+  const [page, setPage] = useState<Page>(pageFromHash);
+  const [engines, setEngines] = useState<ScanResult["engines"] | null>(null);
+  const lang = saved.lang;
+  const t = (k: TKey) => DICTS[lang][k];
+
+  useEffect(() => save(saved), [saved]);
+  useEffect(() => {
+    document.documentElement.lang = lang === "tg" ? "tg" : lang;
+  }, [lang]);
+  useEffect(() => {
+    const onHash = () => setPage(pageFromHash());
+    window.addEventListener("hashchange", onHash);
+    return () => window.removeEventListener("hashchange", onHash);
+  }, []);
+
+  // Detect the backend once, then re-check every 30 s (it may be started mid-demo).
+  useEffect(() => {
+    let alive = true;
+    const check = async () => {
+      const h = await api.health();
+      if (alive) setEngines(h ? h.engines : null);
+    };
+    check();
+    const id = setInterval(check, 30000);
+    return () => {
+      alive = false;
+      clearInterval(id);
+    };
+  }, []);
+  const online = engines !== null;
+
+  // Pull server progress for this nickname when we come online.
+  useEffect(() => {
+    if (!online || !saved.nickname) return;
+    api.player(saved.nickname)
+      .then((p) => setSaved((s) => ({ ...s, best: unionBest(s.best, p.best) })))
+      .catch(() => undefined);
+  }, [online, saved.nickname]);
+
+  const go = useCallback((p: Page) => {
+    window.location.hash = p === "home" ? "" : p;
+    setPage(p);
+    window.scrollTo({ top: 0 });
+  }, []);
+
+  const record = useCallback<AppState["record"]>((module, itemId, score, serverBody) => {
+    setSaved((s) => ({
+      ...s,
+      best: mergeBest(s.best, module, itemId, score),
+      runs: s.nickname ? [...s.runs, { nickname: s.nickname, module, score }] : s.runs,
+    }));
+    if (online && saved.nickname && serverBody) {
+      api.submit(module, { nickname: saved.nickname, ...serverBody })
+        .then((r) => setSaved((s) => ({ ...s, best: unionBest(s.best, r.progress.best) })))
+        .catch(() => undefined);
+    }
+  }, [online, saved.nickname]);
+
+  const logScan = useCallback((r: ScanResult) => {
+    setSaved((s) => ({ ...s, scans: [...s.scans, { verdict: r.verdict, categories: r.categories, day: new Date().toISOString().slice(0, 10) }] }));
+  }, []);
+
+  const ctx = useMemo<AppState>(() => ({
+    online, engines, nickname: saved.nickname, best: saved.best, scans: saved.scans,
+    setNickname: (n) => setSaved((s) => ({ ...s, nickname: n })),
+    record, logScan, go,
+  }), [online, engines, saved.nickname, saved.best, saved.scans, record, logScan, go]);
+
+  const setLang = (l: Lang) => setSaved((s) => ({ ...s, lang: l }));
+
+  return (
+    <LangContext.Provider value={lang}>
+      <AppContext.Provider value={ctx}>
+        <div className="shell">
+          <header className="topbar">
+            <button className="brand" onClick={() => go("home")} aria-label="CYBERGUARD TJ">
+              <span className="brand-mark">🛡️</span>
+              <span className="brand-text">CYBERGUARD <b>TJ</b></span>
+            </button>
+            <nav className="topnav" aria-label="main">
+              {PAGES.slice(1).map((p) => (
+                <button key={p.id} className={page === p.id ? "active" : ""} onClick={() => go(p.id)}>{t(p.key)}</button>
+              ))}
+            </nav>
+            <div className="topbar-right">
+              <span className={`status ${online ? "on" : "off"}`} title={online ? t("online") : t("offline_hint")}>
+                <i />{online ? t("online") : t("offline")}
+              </span>
+              <div className="langs" role="group" aria-label="language">
+                {(["tg", "ru", "en"] as Lang[]).map((l) => (
+                  <button key={l} className={l === lang ? "active" : ""} onClick={() => setLang(l)}>{l === "tg" ? "ТҶ" : l.toUpperCase()}</button>
+                ))}
+              </div>
+            </div>
+          </header>
+
+          <main className="content">
+            {page === "home" && <Home />}
+            {page === "scan" && <Scanner />}
+            {page === "sim" && <Simulator />}
+            {page === "lab" && <IncidentLab />}
+            {page === "academy" && <Academy />}
+            {page === "challenge" && <Challenge />}
+            {page === "intel" && <Intel />}
+          </main>
+
+          <nav className="bottomnav" aria-label="mobile">
+            {PAGES.slice(0, 6).map((p) => (
+              <button key={p.id} className={page === p.id ? "active" : ""} onClick={() => go(p.id)}>
+                <span>{p.icon}</span><small>{t(p.key)}</small>
+              </button>
+            ))}
+          </nav>
+        </div>
+      </AppContext.Provider>
+    </LangContext.Provider>
+  );
+}

@@ -1,0 +1,142 @@
+import { useRef, useState } from "react";
+import { useApp } from "../appContext";
+import { PageHead, RiskGauge } from "../components/ui";
+import { CHALLENGE, RULES, tr } from "../content";
+import { useT, type TKey } from "../i18n";
+import { scanOffline } from "../lib/analyzer";
+import { api } from "../lib/api";
+import type { ScanResult } from "../types";
+
+const EXAMPLES = ["c1", "c2", "c9", "c6"].map((id) => CHALLENGE.items.find((i) => i.id === id)!);
+const ADVICE: Record<ScanResult["verdict"], TKey[]> = {
+  safe: ["adv_safe_1", "adv_safe_2"],
+  suspicious: ["adv_sus_1", "adv_sus_2", "adv_sus_3"],
+  dangerous: ["adv_dan_1", "adv_dan_2", "adv_dan_3", "adv_dan_4"],
+};
+const VERDICT_ICON = { safe: "✅", suspicious: "⚠️", dangerous: "⛔" };
+
+interface BarcodeDetectorLike { detect(src: ImageBitmapSource): Promise<{ rawValue: string }[]> }
+
+export default function Scanner() {
+  const { t, lang } = useT();
+  const app = useApp();
+  const [text, setText] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [result, setResult] = useState<ScanResult | null>(null);
+  const [note, setNote] = useState("");
+  const fileRef = useRef<HTMLInputElement>(null);
+
+  async function run(value = text) {
+    const input = value.trim().slice(0, 4000);
+    if (!input) return;
+    setBusy(true);
+    setNote("");
+    let r: ScanResult;
+    try {
+      r = app.online ? await api.scan(input, lang) : scanOffline(input, lang);
+    } catch {
+      r = scanOffline(input, lang); // server hiccup: never leave the user without an answer
+    }
+    setResult(r);
+    if (!app.online) app.logScan(r);
+    setBusy(false);
+  }
+
+  async function onQr(file: File) {
+    const Detector = (window as unknown as { BarcodeDetector?: new (o: object) => BarcodeDetectorLike }).BarcodeDetector;
+    if (!Detector) return setNote(t("qr_unsupported"));
+    try {
+      const bitmap = await createImageBitmap(file);
+      const codes = await new Detector({ formats: ["qr_code"] }).detect(bitmap);
+      if (!codes.length) return setNote(t("qr_none"));
+      setText(codes[0].rawValue);
+      run(codes[0].rawValue);
+    } catch {
+      setNote(t("qr_unsupported"));
+    }
+  }
+
+  const catLabel = (c: string) => t(`cat_${c}` as TKey) || c;
+
+  return (
+    <div>
+      <PageHead title={t("scan_title")} sub={t("scan_sub")} />
+      <div className="card scan-box">
+        <textarea value={text} onChange={(e) => setText(e.target.value)} placeholder={t("scan_ph")} rows={5} maxLength={4000}
+          onKeyDown={(e) => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) run(); }} />
+        <div className="scan-actions">
+          <button className="btn primary" onClick={() => run()} disabled={busy || !text.trim()}>{busy ? "…" : t("scan_btn")}</button>
+          <button className="btn ghost" onClick={() => fileRef.current?.click()}>📷 {t("scan_qr")}</button>
+          <input ref={fileRef} type="file" accept="image/*" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) onQr(f); e.target.value = ""; }} />
+        </div>
+        <div className="examples">
+          <span>{t("scan_examples")}:</span>
+          {EXAMPLES.map((ex, i) => (
+            <button key={ex.id} className="chip" onClick={() => { const v = tr(ex.text, lang); setText(v); run(v); }}>#{i + 1} {tr(ex.text, lang).slice(0, 34)}…</button>
+          ))}
+        </div>
+        {note && <p className="note warn">{note}</p>}
+      </div>
+
+      {result && (
+        <div className={`card verdict-card v-${result.verdict}`} aria-live="polite">
+          <div className="verdict-head">
+            <span className="verdict-icon">{VERDICT_ICON[result.verdict]}</span>
+            <div>
+              <h2>{t(`verdict_${result.verdict}` as TKey)}</h2>
+              <div className="engine-tags">
+                <span>{t("engines")}:</span>
+                <em className="on">{t("eng_rules")}</em>
+                <em className={result.engines.ml ? "on" : ""}>{t("eng_ml")}{result.ml_probability !== null ? ` ${Math.round(result.ml_probability * 100)}%` : ""}</em>
+                <em className={result.ai ? "on" : ""}>{t("eng_llm")}</em>
+              </div>
+            </div>
+          </div>
+          <RiskGauge score={result.score} verdict={result.verdict} />
+
+          {result.ai && (
+            <div className="ai-box">
+              <h4>🤖 {t("ai_label")}</h4>
+              <p>{result.ai.summary}</p>
+              {result.ai.advice.length > 0 && <ul>{result.ai.advice.map((a) => <li key={a}>{a}</li>)}</ul>}
+            </div>
+          )}
+
+          <h3>{t("findings")}</h3>
+          {result.findings.length === 0 && <p className="muted">{t("no_findings")}</p>}
+          <ul className="findings">
+            {result.findings.map((f) => (
+              <li key={f.id} className={f.weight < 0 ? "good" : f.weight >= 25 ? "high" : "mid"}>
+                <div className="f-head">
+                  <b>{f.title}</b>
+                  <span className="tag">{catLabel(f.category)} · {f.weight > 0 ? "+" : ""}{f.weight}</span>
+                </div>
+                <p>{f.explain}</p>
+                {f.evidence.length > 0 && <div className="evidence">{f.evidence.map((e) => <code key={e}>{e}</code>)}</div>}
+              </li>
+            ))}
+          </ul>
+
+          {result.urls.length > 0 && (
+            <>
+              <h3>{t("links")}</h3>
+              <ul className="urls">
+                {result.urls.map((u) => (
+                  <li key={u.url}>
+                    <code>{u.host}</code>
+                    {u.checks.length ? u.checks.map((c) => <span key={c} className="tag bad">{tr(RULES.url_checks.checks[c].title, lang)}</span>)
+                      : <span className="tag ok">{t("link_ok")}</span>}
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+
+          <h3>{t("advice")}</h3>
+          <ol className="advice">{ADVICE[result.verdict].map((k) => <li key={k}>{t(k)}</li>)}</ol>
+          <p className="fine">🔒 {t("privacy")}</p>
+        </div>
+      )}
+    </div>
+  );
+}

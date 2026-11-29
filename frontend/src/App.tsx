@@ -42,7 +42,10 @@ const pageFromHash = (): Page => {
 
 function unionBest(a: BestScores, b: BestScores): BestScores {
   let out = a;
-  for (const [m, items] of Object.entries(b) as [Module, Record<string, number>][]) {
+  for (const [m, items] of Object.entries(b) as [
+    Module,
+    Record<string, number>
+  ][]) {
     for (const [id, s] of Object.entries(items)) out = mergeBest(out, m, id, s);
   }
   return out;
@@ -90,7 +93,8 @@ export default function App() {
   // Pull server progress for this nickname when we come online.
   useEffect(() => {
     if (!online || !saved.nickname) return;
-    api.player(saved.nickname)
+    api
+      .player(saved.nickname)
       .then((p) => setSaved((s) => ({ ...s, best: unionBest(s.best, p.best) })))
       .catch(() => undefined);
   }, [online, saved.nickname]);
@@ -101,30 +105,71 @@ export default function App() {
     window.scrollTo({ top: 0 });
   }, []);
 
-  const record = useCallback<AppState["record"]>((module, itemId, score, serverBody) => {
-    setSaved((s) => ({
-      ...s,
-      best: mergeBest(s.best, module, itemId, score),
-      runs: s.nickname ? [...s.runs, { nickname: s.nickname, module, score }] : s.runs,
-    }));
-    if (online && saved.nickname && serverBody) {
-      api.submit(module, { nickname: saved.nickname, ...serverBody })
-        .then((r) => setSaved((s) => ({ ...s, best: unionBest(s.best, r.progress.best) })))
-        .catch(() => undefined);
-    }
-  }, [online, saved.nickname]);
+  const record = useCallback<AppState["record"]>(
+    (module, itemId, score, serverBody) => {
+      setSaved((s) => ({
+        ...s,
+        best: mergeBest(s.best, module, itemId, score),
+        runs: s.nickname
+          ? [...s.runs, { nickname: s.nickname, module, score }]
+          : s.runs,
+      }));
+      if (online && saved.nickname && serverBody) {
+        api
+          .submit(module, { nickname: saved.nickname, ...serverBody })
+          .then((r) =>
+            setSaved((s) => ({
+              ...s,
+              best: unionBest(s.best, r.progress.best),
+            }))
+          )
+          .catch(() => undefined);
+      }
+    },
+    [online, saved.nickname]
+  );
 
   const logScan = useCallback((r: ScanResult) => {
-    setSaved((s) => ({ ...s, scans: [...s.scans, { verdict: r.verdict, categories: r.categories, day: new Date().toISOString().slice(0, 10) }] }));
+    setSaved((s) => ({
+      ...s,
+      scans: [
+        ...s.scans,
+        {
+          verdict: r.verdict,
+          categories: r.categories,
+          day: new Date().toISOString().slice(0, 10),
+        },
+      ],
+    }));
   }, []);
 
-  const ctx = useMemo<AppState>(() => ({
-    online, engines, nickname: saved.nickname, best: saved.best, scans: saved.scans,
-    setNickname: (n) => setSaved((s) => ({ ...s, nickname: n })),
-    record, logScan, go,
-    huntBest: saved.hunt,
-    recordHunt: (score) => setSaved((s) => ({ ...s, hunt: Math.max(s.hunt, score) })),
-  }), [online, engines, saved.nickname, saved.best, saved.scans, saved.hunt, record, logScan, go]);
+  const ctx = useMemo<AppState>(
+    () => ({
+      online,
+      engines,
+      nickname: saved.nickname,
+      best: saved.best,
+      scans: saved.scans,
+      setNickname: (n) => setSaved((s) => ({ ...s, nickname: n })),
+      record,
+      logScan,
+      go,
+      huntBest: saved.hunt,
+      recordHunt: (score) =>
+        setSaved((s) => ({ ...s, hunt: Math.max(s.hunt, score) })),
+    }),
+    [
+      online,
+      engines,
+      saved.nickname,
+      saved.best,
+      saved.scans,
+      saved.hunt,
+      record,
+      logScan,
+      go,
+    ]
+  );
 
   const setLang = (l: Lang) => setSaved((s) => ({ ...s, lang: l }));
 
@@ -133,39 +178,88 @@ export default function App() {
       <AppContext.Provider value={ctx}>
         <div className="shell">
           <header className="topbar">
-            <button className="brand" onClick={() => go("home")} aria-label="CYBERGUARD TJ">
+            <button
+              className="brand"
+              onClick={() => go("home")}
+              aria-label="CYBERGUARD TJ"
+            >
               <span className="brand-mark" aria-hidden>
-                <svg viewBox="0 0 32 32" width="32" height="32"><path d="M16 2 4 6.5v8.2c0 7.6 5.1 13.2 12 15.3 6.9-2.1 12-7.7 12-15.3V6.5L16 2Z" fill="var(--accent)" /><path d="m10.5 16 4 4 7-8" fill="none" stroke="var(--accent-ink)" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" /></svg>
+                <svg viewBox="0 0 32 32" width="32" height="32">
+                  <path
+                    d="M16 2 4 6.5v8.2c0 7.6 5.1 13.2 12 15.3 6.9-2.1 12-7.7 12-15.3V6.5L16 2Z"
+                    fill="var(--accent)"
+                  />
+                  <path
+                    d="m10.5 16 4 4 7-8"
+                    fill="none"
+                    stroke="var(--accent-ink)"
+                    strokeWidth="3"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
               </span>
-              <span className="brand-text">CYBERGUARD <b>TJ</b></span>
+              <span className="brand-text">
+                CYBERGUARD <b>TJ</b>
+              </span>
             </button>
             <nav className="topnav" aria-label="main">
               {PAGES.slice(1).map((p) => (
-                <button key={p.id} className={page === p.id ? "active" : ""} aria-current={page === p.id ? "page" : undefined} onClick={() => go(p.id)}>
-                  <span aria-hidden>{p.icon}</span>{t(p.key)}
+                <button
+                  key={p.id}
+                  className={page === p.id ? "active" : ""}
+                  aria-current={page === p.id ? "page" : undefined}
+                  onClick={() => go(p.id)}
+                >
+                  <span aria-hidden>{p.icon}</span>
+                  {t(p.key)}
                 </button>
               ))}
             </nav>
             <div className="topbar-right">
-              <span className={`status ${online ? "on" : "off"}`} title={online ? t("online") : t("offline_hint")}>
-                <i />{online ? t("online") : t("offline")}
+              <span
+                className={`status ${online ? "on" : "off"}`}
+                title={online ? t("online") : t("offline_hint")}
+              >
+                <i />
+                {online ? t("online") : t("offline")}
               </span>
-              <div className="seg theme-switch" role="group" aria-label={t("theme")}>
+              <div
+                className="seg theme-switch"
+                role="group"
+                aria-label={t("theme")}
+              >
                 {THEMES.map((th) => (
-                  <button key={th.id} className={saved.theme === th.id ? "active" : ""} onClick={() => setSaved((s) => ({ ...s, theme: th.id }))}
-                    title={t(th.key)} aria-label={t(th.key)} aria-pressed={saved.theme === th.id}>{th.icon}</button>
+                  <button
+                    key={th.id}
+                    className={saved.theme === th.id ? "active" : ""}
+                    onClick={() => setSaved((s) => ({ ...s, theme: th.id }))}
+                    title={t(th.key)}
+                    aria-label={t(th.key)}
+                    aria-pressed={saved.theme === th.id}
+                  >
+                    {th.icon}
+                  </button>
                 ))}
               </div>
               <div className="seg langs" role="group" aria-label="language">
                 {(["tg", "ru", "en"] as Lang[]).map((l) => (
-                  <button key={l} className={l === lang ? "active" : ""} onClick={() => setLang(l)}>{l === "tg" ? "ТҶ" : l.toUpperCase()}</button>
+                  <button
+                    key={l}
+                    className={l === lang ? "active" : ""}
+                    onClick={() => setLang(l)}
+                  >
+                    {l === "tg" ? "ТҶ" : l.toUpperCase()}
+                  </button>
                 ))}
               </div>
             </div>
           </header>
 
           {!online && page !== "home" && (
-            <div className="offline-strip" role="status">{t("offline")}: {t("offline_hint")}</div>
+            <div className="offline-strip" role="status">
+              {t("offline")}: {t("offline_hint")}
+            </div>
           )}
           <main className="content">
             {page === "home" && <Home />}
@@ -181,8 +275,13 @@ export default function App() {
 
           <nav className="bottomnav" aria-label="mobile">
             {PAGES.filter((p) => MOBILE.includes(p.id)).map((p) => (
-              <button key={p.id} className={page === p.id ? "active" : ""} onClick={() => go(p.id)}>
-                <span>{p.icon}</span><small>{t(p.key)}</small>
+              <button
+                key={p.id}
+                className={page === p.id ? "active" : ""}
+                onClick={() => go(p.id)}
+              >
+                <span>{p.icon}</span>
+                <small>{t(p.key)}</small>
               </button>
             ))}
           </nav>

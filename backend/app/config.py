@@ -8,13 +8,21 @@ from pathlib import Path
 _DEFAULT_CONTENT = Path(__file__).resolve().parents[2] / "shared"
 
 
+def _default_database_url() -> str:
+    # Serverless hosts (Vercel, AWS Lambda) only allow writing to /tmp. SQLite there is temporary:
+    # set DATABASE_URL to a PostgreSQL database (Neon, Supabase, Vercel Postgres) to keep data.
+    if os.getenv("VERCEL") or os.getenv("AWS_LAMBDA_FUNCTION_NAME"):
+        return "sqlite:////tmp/cyberguard.db"
+    return "sqlite:///./cyberguard.db"
+
+
 def _split(value: str) -> list[str]:
     return [v.strip() for v in value.split(",") if v.strip()]
 
 
 @dataclass(frozen=True)
 class Settings:
-    database_url: str = field(default_factory=lambda: os.getenv("DATABASE_URL", "sqlite:///./cyberguard.db"))
+    database_url: str = field(default_factory=lambda: os.getenv("DATABASE_URL") or _default_database_url())
     content_dir: Path = field(default_factory=lambda: Path(os.getenv("CONTENT_DIR", str(_DEFAULT_CONTENT))))
     cors_origins: list[str] = field(default_factory=lambda: _split(os.getenv("CORS_ORIGINS", "http://localhost:5173,http://localhost:8080")))
     # Optional LLM explanations: "anthropic", "openai" or "" (disabled)

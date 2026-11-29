@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import logging
+import threading
 from contextlib import asynccontextmanager
 from typing import Any, AsyncIterator
 
@@ -23,6 +24,7 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name
 
 
 class State:
+    ready = False
     content: dict[str, Any]
     db: Database
     scanner: ThreatScanner
@@ -30,21 +32,47 @@ class State:
 
 
 state = State()
+_init_lock = threading.Lock()
+
+
+def ensure_ready() -> None:
+    """Load content, open the DB and train the ML model once.
+
+    Called from the lifespan hook and, as a fallback, from the first request: serverless platforms
+    (Vercel) may not run lifespan events.
+    """
+    if state.ready:
+        return
+    with _init_lock:
+        if state.ready:
+            return
+        if not settings.content_dir.is_dir():
+            raise RuntimeError(f"Content folder not found: {settings.content_dir}. Set CONTENT_DIR to the 'shared' folder.")
+        state.content = load_all(str(settings.content_dir))
+        state.db = Database(settings.database_url)
+        state.db.init()
+        state.scanner = ThreatScanner(state.content, settings)
+        ch = state.content["challenge"]
+        state.hub = Hub(RoomManager(ch["items"], duration=ch["time_per_question"]))
+        state.ready = True
+        logging.getLogger("cyberguard").info("Ready: engines=%s db=%s", state.scanner.engines, state.db.dialect)
 
 
 @asynccontextmanager
 async def lifespan(_: FastAPI) -> AsyncIterator[None]:
-    state.content = load_all(str(settings.content_dir))
-    state.db = Database(settings.database_url)
-    state.db.init()
-    state.scanner = ThreatScanner(state.content, settings)
-    ch = state.content["challenge"]
-    state.hub = Hub(RoomManager(ch["items"], duration=ch["time_per_question"]))
-    logging.getLogger("cyberguard").info("Ready: engines=%s db=%s", state.scanner.engines, state.db.dialect)
+    ensure_ready()
     yield
 
 
 app = FastAPI(title="CYBERGUARD TJ API", version=VERSION, lifespan=lifespan)
+
+
+@app.middleware("http")
+async def _ready(request: Request, call_next):  # type: ignore[no-untyped-def]
+    ensure_ready()
+    return await call_next(request)
+
+
 app.add_middleware(CORSMiddleware, allow_origins=settings.cors_origins, allow_methods=["*"], allow_headers=["*"])
 
 
@@ -146,4 +174,5 @@ def create_room() -> dict[str, str]:
 
 @app.websocket("/ws/challenge/{code}")
 async def challenge_ws(ws: WebSocket, code: str) -> None:
+    ensure_ready()
     await state.hub.handle(ws, code)

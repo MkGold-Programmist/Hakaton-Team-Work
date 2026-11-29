@@ -1,6 +1,4 @@
-// Offline brain of the «Хирад» owl helper: used when the server or the AI is unavailable.
-// A forwarded message is checked with the same rule engine as the scanner; questions are matched to the
-// most common situations by keywords in all three languages.
+// Ответы совы Хирад без интернета: проверка правилами и готовые советы.
 import type { TKey } from "../i18n";
 import type { Lang, ScanResult } from "../types";
 import { scanOffline } from "./analyzer";
@@ -10,7 +8,7 @@ export const ACTIONS: Action[] = ["scan", "hunt", "call", "sim", "lab", "academy
 
 interface Intent { key: TKey; words: string[]; actions: Action[] }
 
-// Order matters: the most urgent situation wins.
+// Порядок важен: самая срочная ситуация первой.
 const INTENTS: Intent[] = [
   { key: "as_paid", actions: ["help", "lab"], words: ["перевел", "перевёл", "перевела", "отправил деньги", "отправила деньги", "заплатил", "заплатила", "списали", "украли деньги", "пул фиристод", "пул гузарон", "пулро гирифт", "sent money", "paid", "transferred", "money was taken"] },
   { key: "as_hacked", actions: ["lab"], words: ["взлом", "взломали", "угнали", "чужой вход", "ҳак", "hacked", "stolen account", "someone logged"] },
@@ -23,7 +21,6 @@ const INTENTS: Intent[] = [
 
 const URL_HINT = /(https?:\/\/|www\.|\b[a-z0-9-]+\.(tj|ru|com|xyz|top|click|site|online|info|me)\b)/i;
 
-/** Long text or text with a link reads like a forwarded message rather than a question. */
 export function looksForwarded(text: string): boolean {
   return text.length >= 25 && (URL_HINT.test(text) || text.length >= 80 || text.includes("\n"));
 }

@@ -28,9 +28,8 @@ import com.google.mlkit.vision.common.InputImage
 import java.io.ByteArrayOutputStream
 
 /**
- * The 4:3 check window over the home screen. It shows the site's widget page (widget.html),
- * so the verdict is exactly the same as on the site.
- * Modes: paste (clipboard), type, photo (gallery; QR is read on the phone), qr (camera), share.
+ * Окно проверки 4×3 поверх главного экрана. Внутри — widget.html с сайта, поэтому вердикт тот же.
+ * Режимы: paste (буфер), type (написать), photo (галерея; QR читается на телефоне), qr (камера), «Поделиться».
  */
 class CheckActivity : Activity() {
 
@@ -82,7 +81,7 @@ class CheckActivity : Activity() {
         web.webViewClient = object : WebViewClient() {
             override fun shouldOverrideUrlLoading(view: WebView, req: WebResourceRequest): Boolean {
                 if (req.url.path?.endsWith("/widget.html") == true) return false
-                // «Details» / «Open the site»: continue in the full app
+                // «Подробнее» / «Открыть сайт» — в полном приложении
                 startActivity(Intent(this@CheckActivity, MainActivity::class.java).setData(req.url))
                 finish()
                 return true
@@ -123,7 +122,7 @@ class CheckActivity : Activity() {
         }
     }
 
-    // Android lets an app read the clipboard only once its window has focus.
+    // Буфер обмена можно прочитать только когда окно в фокусе.
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
         if (hasFocus && waitingForPaste) paste()
@@ -151,7 +150,7 @@ class CheckActivity : Activity() {
         GmsBarcodeScanning.getClient(this, options).startScan()
             .addOnSuccessListener { code -> code.rawValue?.let { load(Site.widget(text = it)) } }
             .addOnFailureListener {
-                // No Google Play services: pick a photo of the QR code instead
+                // Нет Google Play — выбрать фото QR-кода
                 Toast.makeText(this, R.string.qr_unavailable, Toast.LENGTH_LONG).show()
                 startActivityForResult(pickImage(), PICK_IMAGE)
             }
@@ -161,7 +160,7 @@ class CheckActivity : Activity() {
         if (Build.VERSION.SDK_INT >= 33) Intent(MediaStore.ACTION_PICK_IMAGES)
         else Intent(Intent.ACTION_GET_CONTENT).setType("image/*").addCategory(Intent.CATEGORY_OPENABLE)
 
-    @Deprecated("Plain Activity result API keeps the app free of extra libraries")
+    @Deprecated("Простой Activity API — без лишних библиотек")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
         val uri = if (resultCode == RESULT_OK) data?.data else null
@@ -175,7 +174,7 @@ class CheckActivity : Activity() {
         if (Build.VERSION.SDK_INT >= 33) i.getParcelableExtra(Intent.EXTRA_STREAM, Uri::class.java)
         else @Suppress("DEPRECATION") i.getParcelableExtra(Intent.EXTRA_STREAM)
 
-    /** A photo: a QR code in it is read right here; otherwise the server reads the text on the screenshot. */
+    /** Фото: QR читается на телефоне, иначе текст со скриншота читает сервер. */
     private fun photo(uri: Uri) {
         val bmp = readBitmap(uri)
         if (bmp == null) {
@@ -199,7 +198,7 @@ class CheckActivity : Activity() {
         load(Site.widget()) { web.evaluateJavascript("window.cyberguard && window.cyberguard.photo('$b64','image/jpeg')", null) }
     }
 
-    /** Decode a picture no larger than 1600 px on its long side (enough to read the text). */
+    /** Картинка до 1600 px по длинной стороне — текст читается, запрос лёгкий. */
     private fun readBitmap(uri: Uri): Bitmap? = try {
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, bounds) }
@@ -216,7 +215,7 @@ class CheckActivity : Activity() {
         null
     }
 
-    /** Called from widget.html. */
+    /** Вызывается из widget.html. */
     inner class Bridge {
         @JavascriptInterface
         fun onVerdict(verdict: String, score: Int) {

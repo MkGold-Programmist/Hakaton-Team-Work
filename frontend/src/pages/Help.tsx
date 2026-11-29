@@ -1,4 +1,4 @@
-// A standalone «Where to report» page: the same plan, opened from the home «What happened?» tiles and the helper.
+// Страница «Куда обращаться».
 import { PageHead } from "../components/ui";
 import { ReportPlan } from "../components/ReportPlan";
 import { useT } from "../i18n";

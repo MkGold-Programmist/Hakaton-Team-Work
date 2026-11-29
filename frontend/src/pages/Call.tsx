@@ -1,7 +1,4 @@
-// «Входящий звонок» — a voice scam-call trainer. The phone rings, the "scammer" speaks (browser speech
-// synthesis + subtitles), pressure grows every second, and the red "Hang up" button is always there.
-// After the call: a debrief of the scammer's tricks and the point of no return.
-// Scoring mirrors backend score_call(): the worst reply on the path.
+// Тренажёр «Входящий звонок»: голос мошенника, давление, кнопка «Сбросить», разбор.
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useApp } from "../appContext";
 import { handoff } from "../lib/handoff";
@@ -10,7 +7,6 @@ import { Icon } from "../components/Icon";
 import { Avatar, type Look } from "../components/Avatar";
 import { ROGUE_LOOKS } from "../data/characters";
 
-// The friendly face the scammer shows on the caller screen (same masks as in «Faces of fraud»).
 const CALLER_LOOK: Record<string, Look> = {
   bank_security: ROGUE_LOOKS.bank.mask,
   relative_police: ROGUE_LOOKS.police.mask,
@@ -22,7 +18,7 @@ import { canSpeak, loadSound, ring, saveSound, speak } from "../lib/phone";
 import { scoreCall } from "../lib/scoring";
 import type { Call as CallT, CallBeat, CallOption } from "../types";
 
-const CHARS_PER_SEC = 17; // subtitle speed, close to calm speech
+const CHARS_PER_SEC = 17; // скорость субтитров
 
 function useNow(active: boolean) {
   const [now, setNow] = useState(() => Date.now());
@@ -41,7 +37,6 @@ const mmss = (ms: number) => {
 
 const tone = (points: number) => (points >= 90 ? "right" : points >= 50 ? "partial" : "wrong");
 
-/** A heart-rate line that beats faster as the pressure grows. */
 function Pulse({ pressure }: { pressure: number }) {
   const { t } = useT();
   const bpm = Math.round(72 + pressure * 0.68);
@@ -85,13 +80,11 @@ function PhoneCall({ call, onExit }: { call: CallT; onExit: () => void }) {
   const beat = beats.get(beatId) as CallBeat;
   const line = beat.lines.map((l) => tr(l, lang)).join(" ");
 
-  // Ringtone while ringing.
   useEffect(() => {
     if (phase !== "ring" || !sound) return;
     return ring();
   }, [phase, sound]);
 
-  // Voice for each beat.
   useEffect(() => {
     if (phase !== "talk" || chosen) return;
     setSpoken(false);
@@ -121,7 +114,7 @@ function PhoneCall({ call, onExit }: { call: CallT; onExit: () => void }) {
   }
 
   function hangUp() {
-    // While reading feedback the scammer is about to speak again: hanging up now = hanging up on the next beat.
+    // Пока игрок читает подсказку, «Сбросить» засчитывается на следующую реплику.
     if (chosen) {
       if (chosen.next === null) return finish(answers);
       const nextBeat = beats.get(chosen.next)!;
@@ -166,7 +159,7 @@ function PhoneCall({ call, onExit }: { call: CallT; onExit: () => void }) {
     </button>
   );
 
-  /* ---------------- debrief ---------------- */
+  /* ---------- разбор ---------- */
   if (phase === "ended") {
     const r = scoreCall(call, answers);
     return (
@@ -215,7 +208,7 @@ function PhoneCall({ call, onExit }: { call: CallT; onExit: () => void }) {
     );
   }
 
-  /* ---------------- ringing ---------------- */
+  /* ---------- звонок ---------- */
   if (phase === "ring") {
     return (
       <div className="call-wrap">
@@ -237,7 +230,7 @@ function PhoneCall({ call, onExit }: { call: CallT; onExit: () => void }) {
     );
   }
 
-  /* ---------------- talking ---------------- */
+  /* ---------- разговор ---------- */
   const replies = beat.options.filter((o) => o.id !== "hangup");
   return (
     <div className="call-wrap talking">
@@ -300,7 +293,6 @@ function PhoneCall({ call, onExit }: { call: CallT; onExit: () => void }) {
 export default function CallPage() {
   const { t, lang } = useT();
   const app = useApp();
-  // Opened from the story or the rogues gallery: start that item right away, «Back» returns there.
   const [start] = useState(() => handoff.takeItem("call"));
   const [active, setActive] = useState<CallT | null>(() => (start ? CALLS.find((x) => x.id === start.id) ?? null : null));
   const exit = () => (start?.back ? app.go(start.back) : setActive(null));

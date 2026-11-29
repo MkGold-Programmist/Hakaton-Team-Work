@@ -1,8 +1,9 @@
+// Аватары игрока, вымышленная семья и маски мошенников.
 import type { Look } from "../components/Avatar";
 
 const SKIN = { light: "#f3d2b3", mid: "#e2b28c", warm: "#c98f68", deep: "#9a6646" };
 
-/** Avatars a player can pick for their profile. */
+/** Аватары игрока. */
 export const PLAYER_AVATARS: Look[] = [
   { bg: "#cfe9db", skin: SKIN.mid, hair: "short", hat: "tubeteika", outfit: "shirt", outfitColor: "#2f6fb0" },
   { bg: "#f6dccf", skin: SKIN.light, hair: "long", hairColor: "#3a2618", outfit: "dress", outfitColor: "#b23a48", mood: "smile" },
@@ -14,7 +15,7 @@ export const PLAYER_AVATARS: Look[] = [
   { bg: "#e2ecd2", skin: SKIN.light, hair: "none", beard: true, hairColor: "#bdbdbd", hat: "tubeteika", glasses: true, outfit: "jacket", outfitColor: "#4a5a3a" },
 ];
 
-/** A fictional family — heroes of the story (names are invented: fruits and trees of a Tajik garden). */
+/** Вымышленная семья — герои «Истории». */
 export const FAMILY: Record<string, Look> = {
   anor: { bg: "#fde3cf", skin: SKIN.warm, hat: "scarf", hatColor: "#b23a48", glasses: true, outfit: "dress", outfitColor: "#7a3b2e", mood: "smile" },
   chinor: { bg: "#e2ecd2", skin: SKIN.mid, hair: "none", beard: true, hairColor: "#9e9e9e", hat: "tubeteika", outfit: "jacket", outfitColor: "#4a5a3a", mood: "calm" },
@@ -25,7 +26,7 @@ export const FAMILY: Record<string, Look> = {
 
 const HOOD = (bg: string): Look => ({ bg, skin: "#c9a48a", hat: "hood", hatColor: "#26262b", outfit: "hoodie", outfitColor: "#26262b", mask: true, mood: "sly" });
 
-/** Scammer personas: the mask they wear and who is really behind it. */
+/** Маски мошенников. */
 export const ROGUE_LOOKS: Record<string, { mask: Look; real: Look }> = {
   bank: { mask: { bg: "#dbe7f7", skin: SKIN.light, hair: "short", outfit: "suit", outfitColor: "#24384f", tie: "#c0362c", headset: true, mood: "smile" }, real: HOOD("#3a2b2b") },
   police: { mask: { bg: "#dfe6ee", skin: SKIN.mid, hat: "police", outfit: "uniform", outfitColor: "#24384f", mood: "calm" }, real: HOOD("#2f2a3a") },

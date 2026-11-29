@@ -1,6 +1,4 @@
-// «Онлайн-комната» over plain HTTP: create a room, friends join by a 4-letter code, the host moves the game on,
-// everyone answers on their phone. The page polls the room about once a second, so it works on any hosting
-// (including serverless, where WebSocket is not available). Rejoins the same room after a page reload.
+// Онлайн-комната для класса: вход по коду из 4 букв, опрос сервера раз в секунду.
 import { useEffect, useRef, useState } from "react";
 import { useApp } from "../appContext";
 import { Icon } from "../components/Icon";
@@ -30,7 +28,7 @@ export default function LiveRoom() {
   const [left, setLeft] = useState(0);
   const deadline = useRef(0);
 
-  // Poll the room once a second (skipped while the tab is hidden); stop when the game is finished.
+  // Опрос комнаты раз в секунду.
   useEffect(() => {
     if (!seat) return;
     let alive = true;
@@ -56,7 +54,6 @@ export default function LiveRoom() {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [seat]);
 
-  // Smooth local countdown between polls.
   useEffect(() => {
     if (view?.state !== "question") return;
     const id = window.setInterval(() => setLeft(Math.max(0, deadline.current - Date.now()) / 1000), 200);
@@ -89,7 +86,7 @@ export default function LiveRoom() {
   }
   async function answer(scam: boolean) {
     if (!seat || !view) return;
-    setView({ ...view, you: { ...view.you, answered: true } }); // instant feedback, the poll confirms
+    setView({ ...view, you: { ...view.you, answered: true } }); // сразу показываем, опрос подтвердит
     try { const r = await liveApi.answer(seat.code, seat.playerId, scam); setView((v) => v && { ...v, you: { ...v.you, answered: true, points: r.points } }); }
     catch { /* too late or already answered: the next poll shows the truth */ }
   }

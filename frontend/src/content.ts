@@ -1,4 +1,4 @@
-// Shared content: the same JSON files the backend validates and scores against.
+// Учебный контент из shared/*.json (его же проверяет сервер).
 import scenariosJson from "../../shared/scenarios.json";
 import incidentsJson from "../../shared/incidents.json";
 import lessonsJson from "../../shared/lessons.json";

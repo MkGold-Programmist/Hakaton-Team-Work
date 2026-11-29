@@ -1,8 +1,4 @@
-"""Duels: everyone who opens the same code answers the same messages; the server scores the raw answers.
-
-A correct answer is worth 100 points plus up to 50 for speed (answer time is reported by the client and
-capped at the question time); a wrong or missing answer is worth 0.
-"""
+"""Дуэли: одинаковые сообщения у обоих игроков, баллы считает сервер."""
 from __future__ import annotations
 
 import random

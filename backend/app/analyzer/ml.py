@@ -1,10 +1,4 @@
-"""Lightweight ML classifier: character n-gram TF-IDF + logistic regression.
-
-Character n-grams work across Russian, Tajik and English without tokenizers and are robust
-to typos and creative spelling ("п0дтвердите", "bl0cked"). Training takes well under a second,
-so the model is trained at startup from a seed dataset plus the scam texts in the shared content.
-Grow SEED_DATA (or load a CSV) to improve quality.
-"""
+"""ML-классификатор: TF-IDF по буквосочетаниям + логистическая регрессия (ru/tg/en)."""
 from __future__ import annotations
 
 import logging
@@ -12,9 +6,9 @@ from typing import Any
 
 log = logging.getLogger(__name__)
 
-# label 1 = scam / phishing, 0 = legitimate
+# 1 — мошенничество, 0 — обычное сообщение
 SEED_DATA: list[tuple[str, int]] = [
-    # --- scam (ru) ---
+    # --- мошенничество (ru) ---
     ("Ваша карта заблокирована. Для разблокировки перейдите по ссылке и введите данные", 1),
     ("Служба безопасности банка. Продиктуйте код из смс для отмены операции", 1),
     ("Поздравляем! Вы выиграли приз. Оплатите доставку по ссылке", 1),
@@ -30,20 +24,20 @@ SEED_DATA: list[tuple[str, int]] = [
     ("Получите бесплатный интернет, перейдите по ссылке и авторизуйтесь", 1),
     ("Ваш номер участвует в розыгрыше, для получения подарка внесите взнос", 1),
     ("Привет, проголосуй за меня в конкурсе, нужно войти через телеграм", 1),
-    # --- scam (tg) ---
+    # --- мошенничество (tg) ---
     ("Корти шумо баста шуд. Барои кушодан аз рӯи истинод гузаред", 1),
     ("Коди SMS-ро ба мо гӯед, то амалиётро бекор кунем", 1),
     ("Табрик! Шумо ҷоиза бурдед, интиқолро пардохт кунед", 1),
     ("Фавран пул гузаронед, ман ба мушкил афтодам", 1),
     ("Кор дар Русия, маоши баланд, пешпардохт барои расмиятдарорӣ", 1),
     ("Маълумоти кортро ворид кунед, то ҷуброн гиред", 1),
-    # --- scam (en) ---
+    # --- мошенничество (en) ---
     ("Your account has been suspended, verify your identity at the link", 1),
     ("You have won a prize, pay a small fee to claim it", 1),
     ("Send me the verification code you just received", 1),
     ("Guaranteed profit, double your money in a week", 1),
     ("Your parcel is on hold, pay the customs fee now", 1),
-    # --- legitimate (ru) ---
+    # --- обычные (ru) ---
     ("Код для входа 4821. Никому не сообщайте этот код", 0),
     ("Пополнение счета на 200 сомони. Баланс 1500 сомони", 0),
     ("Покупка 45 сомони в супермаркете. Доступно 830 сомони", 0),
@@ -59,14 +53,14 @@ SEED_DATA: list[tuple[str, int]] = [
     ("Пары завтра начинаются с девяти, не опаздывайте", 0),
     ("Зарплата зачислена на карту", 0),
     ("Не забудь купить хлеб и молоко", 0),
-    # --- legitimate (tg) ---
+    # --- обычные (tg) ---
     ("Суратҳисоб ба 100 сомонӣ пур шуд", 0),
     ("Пагоҳ соати 9 вохӯрем", 0),
     ("Модар, ман расидам, бегоҳ занг мезанам", 0),
     ("Фармоиши шумо омода аст, дар барнома санҷед", 0),
     ("Ҷаласаи волидон рӯзи ҷумъа", 0),
     ("Ташаккур барои харид", 0),
-    # --- legitimate (en) ---
+    # --- обычные (en) ---
     ("Your login code is 5512. Do not share this code", 0),
     ("Meeting moved to 3pm tomorrow", 0),
     ("Your order has shipped, track it in the app", 0),
@@ -89,7 +83,7 @@ class ScamClassifier:
             from sklearn.feature_extraction.text import TfidfVectorizer
             from sklearn.linear_model import LogisticRegression
             from sklearn.pipeline import make_pipeline
-        except ImportError:  # scikit-learn not installed: rules-only mode
+        except ImportError:  # без scikit-learn — только правила
             log.warning("scikit-learn not available; ML classifier disabled")
             return False
         data = SEED_DATA + (extra or [])
@@ -111,7 +105,7 @@ class ScamClassifier:
 
 
 def extra_training_from_content(content: dict[str, Any]) -> list[tuple[str, int]]:
-    """Use scenario messages (all scams) as additional labelled examples in every language."""
+    """Сообщения из сценариев — дополнительные примеры мошенничества для обучения."""
     rows: list[tuple[str, int]] = []
     for sc in content["scenarios"]["scenarios"]:
         for step in sc["steps"]:

@@ -1,4 +1,4 @@
-// «Widget & app»: a live 4:3 widget other sites can embed with one line, and how to install the site as an app (PWA).
+// Страница «Виджет и приложение»: живой виджет 4×3, код для сайтов, установка.
 import { useState } from "react";
 import { PageHead } from "../components/ui";
 import { Icon, IconTile, type IconName } from "../components/Icon";
@@ -7,6 +7,29 @@ import { isIos, usePwa } from "../lib/pwa";
 import type { Lang } from "../types";
 
 type Mode = "inline" | "button";
+
+const APK = "https://github.com/MkGold-Programmist/Hakaton-Team-Work/releases/download/android-latest/cyberguard-tj.apk";
+
+/** Как выглядит Android-виджет 4×3 на рабочем столе. */
+function PhoneWidgetMock() {
+  const { t } = useT();
+  return (
+    <div className="pw-phone" aria-hidden>
+      <div className="pw-clock"><b>09:41</b><span>Душанбе · +12°</span></div>
+      <div className="pw-widget">
+        <div className="pw-head"><span className="pw-logo"><Icon name="shield" size={18} /></span><div><b>CYBERGUARD TJ</b><small>{t("wgm_sub")}</small></div></div>
+        <div className="pw-paste"><Icon name="mail" size={20} /> {t("wgm_paste")}</div>
+        <div className="pw-tiles">
+          <span><Icon name="sim" size={20} />{t("wgm_type")}</span>
+          <span><Icon name="image" size={20} />{t("wgm_photo")}</span>
+          <span><Icon name="widget" size={20} />QR</span>
+        </div>
+        <div className="pw-last"><Icon name="dangerous" size={14} /> {t("wgm_last")}</div>
+      </div>
+      <div className="pw-apps">{[0, 1, 2, 3].map((i) => <i key={i} />)}</div>
+    </div>
+  );
+}
 type WTheme = "auto" | "light" | "dark";
 
 function CopyCode({ code }: { code: string }) {
@@ -49,6 +72,18 @@ export default function Widget() {
   return (
     <div className="wg-page">
       <PageHead title={t("wg_title")} sub={t("wg_sub")} />
+
+      <section className="card pw-section" data-aos="fade-up">
+        <PhoneWidgetMock />
+        <div className="pw-text">
+          <h2>{t("wg_phone")}</h2>
+          <p className="muted">{t("wg_phone_sub")}</p>
+          <a className="btn primary big" href={APK}><Icon name="arrow" size={18} style={{ transform: "rotate(90deg)" }} /> {t("wg_apk")}</a>
+          <p className="small muted">{t("wg_apk_note")}</p>
+          <p className="wg-hint"><Icon name="sparkles" size={16} /> {t("wg_iphone")}</p>
+          <code className="pw-url">{origin}/widget.html</code>
+        </div>
+      </section>
 
       <section className="wg-grid">
         <div className="card wg-preview" data-aos="fade-up">

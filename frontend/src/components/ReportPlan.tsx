@@ -1,5 +1,4 @@
-// «Что делать и куда обращаться»: pick what happened, steps appear one by one, contacts, and a ready
-// police-report draft filled from the scan (digits masked). Everything stays in the browser.
+// «Что делать и куда обращаться» (по законам РТ): шаги, контакты, черновик заявления.
 import { useMemo, useState } from "react";
 import { useT, type TKey } from "../i18n";
 import type { ScanResult } from "../types";
@@ -41,7 +40,7 @@ export function ReportPlan({ scan, text, initial = "seen" }: { scan?: ScanResult
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
-      /* clipboard blocked: the text is still visible to select by hand */
+      /* буфер недоступен — текст можно выделить вручную */
     }
   }
   function download() {

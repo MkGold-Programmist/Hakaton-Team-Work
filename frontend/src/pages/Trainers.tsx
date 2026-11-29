@@ -1,4 +1,4 @@
-// Hub of all trainers, so the main menu stays short and nobody has to guess where things are.
+// Список всех тренажёров.
 import { useApp, type Page } from "../appContext";
 import { Icon, IconTile, type IconName } from "../components/Icon";
 import { PageHead } from "../components/ui";

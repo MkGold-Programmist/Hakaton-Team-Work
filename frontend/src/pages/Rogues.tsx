@@ -1,5 +1,4 @@
-// «Лица обмана» — flip cards. Front: the trustworthy mask. Back: the hooded person behind it,
-// their typical phrases and how to recognise them, with a link to the matching trainer.
+// «Лица обмана»: карточки-перевёртыши мошенников.
 import { useState } from "react";
 import { useApp } from "../appContext";
 import { Avatar } from "../components/Avatar";

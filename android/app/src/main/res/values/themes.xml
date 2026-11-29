@@ -5,7 +5,7 @@
         <item name="android:colorAccent">@color/w_accent</item>
         <item name="android:windowBackground">@color/w_bg</item>
     </style>
-    <!-- Floating 4:3 card; a tap outside closes it -->
+    <!-- плавающая карточка 4×3; нажатие мимо закрывает -->
     <style name="Theme.Cyberguard.Popup" parent="android:Theme.Material.Light.Dialog.NoActionBar">
         <item name="android:colorAccent">@color/w_accent</item>
         <item name="android:windowBackground">@android:color/transparent</item>

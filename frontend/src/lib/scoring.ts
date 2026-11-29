@@ -1,8 +1,8 @@
-// Offline scoring. Mirrors backend/app/scoring.py — the server result is authoritative when online.
+// Подсчёт баллов без интернета (копия backend/app/scoring.py).
 import { CALLS, CHALLENGE, INCIDENTS, LESSONS, SCENARIOS } from "../content";
 import type { BestScores, Call, CyberIQ, Incident, IncidentScoring, Lesson, Module, Scenario } from "../types";
 
-/** Python's round(): halves go to the nearest even number, so offline scores equal server scores. */
+/** round() как в Python, чтобы баллы совпадали с сервером. */
 export function pyRound(x: number): number {
   const r = Math.round(x);
   return Math.abs(x % 1) === 0.5 && r % 2 !== 0 ? r - 1 : r;
@@ -55,7 +55,6 @@ export function scoreBlitz(answers: { id: string; scam: boolean }[]) {
 
 export interface CallStep { beat: string; option: string; points: number }
 
-/** Mirrors score_call(): the worst choice on the path; the last answer must end the call. */
 export function scoreCall(call: Call, answers: string[]) {
   const path: CallStep[] = [];
   let beat: string | null = call.start;

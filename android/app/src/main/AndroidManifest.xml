@@ -10,10 +10,10 @@
         android:theme="@style/Theme.Cyberguard"
         android:supportsRtl="true">
 
-        <!-- ML Kit downloads the QR model together with the app -->
+        <!-- модель QR скачивается вместе с приложением -->
         <meta-data android:name="com.google.mlkit.vision.DEPENDENCIES" android:value="barcode" />
 
-        <!-- The whole site -->
+        <!-- весь сайт -->
         <activity
             android:name=".MainActivity"
             android:exported="true"
@@ -27,7 +27,7 @@
             <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
         </activity>
 
-        <!-- 4:3 check window over the home screen: opened by the widget, shortcuts and «Share» -->
+        <!-- окно проверки 4×3: из виджета, ярлыков и «Поделиться» -->
         <activity
             android:name=".CheckActivity"
             android:exported="true"
@@ -50,7 +50,7 @@
             </intent-filter>
         </activity>
 
-        <!-- Home-screen widget 4x3 -->
+        <!-- виджет 4×3 на главном экране -->
         <receiver
             android:name=".CheckWidget"
             android:exported="false"

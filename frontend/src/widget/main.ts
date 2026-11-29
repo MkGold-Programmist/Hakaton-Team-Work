@@ -1,5 +1,4 @@
-// Widget 4:3 (widget.html): embedded in other sites (public/embed.js) and opened by the Android
-// home-screen widget (android/). No React: loads fast. Offline it checks with the same rules.
+// Виджет 4×3 (widget.html): для чужих сайтов (embed.js) и Android-виджета (android/).
 import "./widget.css";
 import { api, ApiError } from "../lib/api";
 import { scanOffline } from "../lib/analyzer";
@@ -53,7 +52,7 @@ const theme = params.get("theme");
 if (theme === "light" || theme === "dark") document.documentElement.dataset.theme = theme;
 document.documentElement.lang = lang;
 
-// Inside the Android app (android/CheckActivity.kt): the app gives this bridge.
+// Мост из Android-приложения (android/CheckActivity.kt).
 type Android = { onVerdict(v: string, score: number): void; close(): void };
 const android = (window as unknown as { CyberguardAndroid?: Android }).CyberguardAndroid;
 
@@ -142,7 +141,7 @@ function renderResult(r: ScanResult, text: string) {
   root.querySelector("#w-again")!.addEventListener("click", () => { draft = ""; renderInput(); });
   root.querySelectorAll<HTMLButtonElement>(".w-mark").forEach((b) =>
     b.addEventListener("click", () => { root.querySelector("#w-why")!.textContent = b.dataset.why ?? ""; }));
-  // Only the verdict leaves the widget: to the host page and to the Android home-screen widget.
+  // Наружу уходит только вердикт: сайту-хозяину и Android-виджету.
   try { parent.postMessage({ type: "cyberguard:verdict", verdict: v, score: r.score }, "*"); } catch { /* not embedded */ }
   android?.onVerdict(v, r.score);
 }
@@ -156,7 +155,7 @@ async function check(value: string) {
     r = await api.scan(text, lang);
     online = true;
   } catch {
-    r = scanOffline(text, lang); // no server: the same rules, right here
+    r = scanOffline(text, lang); // нет сервера — те же правила в браузере
     online = false;
   }
   renderResult(r, text);
@@ -175,7 +174,6 @@ async function photo(file: File) {
   return screenshot(img.base64, img.mime);
 }
 
-/** Text on a screenshot is read by the server (Gemini). */
 async function screenshot(base64: string, mime: string) {
   renderBusy(t("reading"));
   try {
@@ -198,9 +196,9 @@ root.addEventListener("click", (e) => {
   if (root.querySelector(".w-verdict") && draft) check(draft); else renderInput();
 });
 
-// The Android app hands over a photo it already prepared.
+// Android-приложение передаёт готовое фото.
 (window as unknown as { cyberguard: object }).cyberguard = { photo: screenshot, text: (s: string) => { draft = s; check(s); } };
 
-// Text in the address: /widget.html?text=…
+// Текст из адреса: widget.html?text=…
 const pre = params.get("text");
 if (pre) { draft = pre; check(pre); } else renderInput();

@@ -1,5 +1,4 @@
-// Signed-in account (nickname + session token) kept in the browser. Shared between components via a tiny
-// subscription so the Game tab, header and others update together.
+// Аккаунт для дуэлей (ник + PIN): токен хранится в браузере.
 import { useEffect, useState } from "react";
 
 const KEY = "cyberguard-tj:auth";
@@ -21,7 +20,7 @@ export function setAuth(a: Auth | null) {
     if (a) window.localStorage.setItem(KEY, JSON.stringify(a));
     else window.localStorage.removeItem(KEY);
   } catch {
-    /* storage blocked: stays signed in for this tab only */
+    /* хранилище недоступно */
   }
   listeners.forEach((l) => l(a));
 }

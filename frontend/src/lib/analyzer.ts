@@ -1,4 +1,4 @@
-// Offline rule engine. Mirrors backend/app/analyzer/rules_engine.py — keep them in sync.
+// Проверка сообщений по правилам без интернета (копия backend/app/analyzer/rules_engine.py).
 import { RULES, tr } from "../rules";
 import type { Finding, Lang, RulesFile, ScanResult, UrlReport, Verdict } from "../types";
 
@@ -110,7 +110,6 @@ export function verdictFor(score: number, t = RULES.thresholds): Verdict {
   return "safe";
 }
 
-/** Offline scan: rules only (the ML model and the LLM run on the server). */
 export function scanOffline(text: string, lang: Lang): ScanResult {
   const r = analyzeRules(text, lang);
   return {

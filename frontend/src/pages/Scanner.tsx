@@ -1,3 +1,4 @@
+// Сканер: текст, ссылка или фото → вердикт, «Рентген», объяснение ИИ, куда обращаться.
 import { useEffect, useRef, useState } from "react";
 import { useApp } from "../appContext";
 import { HowTo, PageHead, RiskGauge } from "../components/ui";
@@ -33,7 +34,6 @@ export default function Scanner() {
   const [reading, setReading] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
 
-  // Text typed on the home screen: check it right away.
   useEffect(() => {
     const v = handoff.take();
     if (v) { setText(v); run(v); }
@@ -49,13 +49,13 @@ export default function Scanner() {
     try {
       r = app.online ? await api.scan(input, lang) : scanOffline(input, lang);
     } catch {
-      r = scanOffline(input, lang); // server hiccup: never leave the user without an answer
+      r = scanOffline(input, lang); // сбой сервера — всё равно даём ответ
     }
     setResult(r);
     setScanned(input);
     if (!app.online) app.logScan(r);
     setBusy(false);
-    // The verdict is already on screen; the AI explanation arrives a few seconds later.
+    // Вердикт уже на экране; объяснение ИИ приходит через пару секунд.
     if (app.online && app.engines?.llm && !r.ai) {
       setAiState("loading");
       try {
@@ -68,7 +68,6 @@ export default function Scanner() {
     } else setAiState("idle");
   }
 
-  /** A photo: QR code → its link; otherwise (online, with an AI key) read the text off the screenshot. */
   async function onImage(file: File) {
     setNote("");
     const qr = await readQr(file);

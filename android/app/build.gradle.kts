@@ -3,7 +3,7 @@ plugins {
     id("org.jetbrains.kotlin.android")
 }
 
-// Site address the app opens. Change with: ./gradlew assembleDebug -PsiteUrl=https://your-site
+// Адрес сайта. Свой: ./gradlew assembleDebug -PsiteUrl=https://ваш-сайт
 val siteUrl = (findProperty("siteUrl") as String?) ?: "https://cyberguardtj.vercel.app"
 
 android {
@@ -27,6 +27,6 @@ android {
 }
 
 dependencies {
-    implementation("com.google.android.gms:play-services-code-scanner:16.1.0")          // camera QR scanner, no permission needed
-    implementation("com.google.android.gms:play-services-mlkit-barcode-scanning:18.3.1") // QR inside a picked photo
+    implementation("com.google.android.gms:play-services-code-scanner:16.1.0")          // сканер QR камерой (без разрешений)
+    implementation("com.google.android.gms:play-services-mlkit-barcode-scanning:18.3.1") // QR на выбранном фото
 }

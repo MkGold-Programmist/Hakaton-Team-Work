@@ -4,7 +4,7 @@ import android.content.Context
 import android.net.Uri
 import java.util.Locale
 
-/** Addresses of the site and the last check result shown on the widget. */
+/** Адреса сайта и результат последней проверки (его показывает виджет). */
 object Site {
     val home: String get() = BuildConfig.SITE_URL
 
@@ -14,7 +14,7 @@ object Site {
         else -> "ru"
     }
 
-    /** The 4:3 checker page; text is checked right away, focus opens the keyboard. */
+    /** Страница-проверка 4×3: text проверяется сразу, focus открывает клавиатуру. */
     fun widget(text: String? = null, focus: Boolean = false): String {
         val b = Uri.parse(home).buildUpon().path("/widget.html")
             .appendQueryParameter("app", "1")

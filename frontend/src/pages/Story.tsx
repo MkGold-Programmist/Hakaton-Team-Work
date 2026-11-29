@@ -1,5 +1,4 @@
-// «История одной семьи» — a level map. Each level is one family member's scam story and opens the
-// matching trainer; passing it (60+) unlocks the next. Progress comes from the same best scores as Cyber IQ.
+// «История»: карта уровней, каждый открывает свой тренажёр.
 import { useApp, type Page } from "../appContext";
 import { Avatar } from "../components/Avatar";
 import { Icon } from "../components/Icon";
@@ -13,13 +12,13 @@ import { handoff } from "../lib/handoff";
 export default function Story() {
   const { t, lang } = useT();
   const app = useApp();
-  const narrow = window.matchMedia("(max-width: 900px)").matches; // phones: cards slide up, not sideways
+  const narrow = window.matchMedia("(max-width: 900px)").matches; // на телефоне — анимация снизу, а не сбоку
 
   const scoreOf = (l: Level): number | undefined =>
     l.module === "hunt" ? (app.huntBest || undefined) : l.module === "blitz" ? app.best.blitz?.blitz : app.best[l.module]?.[l.item!];
   const stars = LEVELS.map((l) => starsFor(scoreOf(l)));
   const passed = stars.filter((s) => s > 0).length;
-  const current = stars.findIndex((s) => s === 0); // first level not yet passed; -1 = all done
+  const current = stars.findIndex((s) => s === 0); // первый непройденный уровень; -1 — все пройдены
   const totalStars = stars.reduce((a, b) => a + b, 0);
 
   function play(l: Level) {

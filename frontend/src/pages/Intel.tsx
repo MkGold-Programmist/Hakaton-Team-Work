@@ -1,3 +1,4 @@
+// Статистика проверок (без текстов сообщений).
 import { useEffect, useState } from "react";
 import { useApp } from "../appContext";
 import { Bar, PageHead } from "../components/ui";

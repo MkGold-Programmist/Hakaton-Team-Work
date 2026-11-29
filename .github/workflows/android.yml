@@ -1,4 +1,4 @@
-# Builds the Android app with the home-screen widget (android/) and publishes the APK.
+# Сборка Android-приложения с виджетом (android/) и публикация APK.
 name: Android widget app
 
 on:
@@ -29,7 +29,7 @@ jobs:
         with:
           name: cyberguard-tj-apk
           path: cyberguard-tj.apk
-      # On main: a stable download link — releases/download/android-latest/cyberguard-tj.apk
+      # В main: постоянная ссылка releases/download/android-latest/cyberguard-tj.apk
       - name: Publish release
         if: github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2

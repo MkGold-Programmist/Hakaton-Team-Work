@@ -1,7 +1,4 @@
-"""Live multiplayer 'Scam or Safe?' rooms. Pure logic, no I/O, so it is unit-testable.
-
-The WebSocket layer (ws_hub.py) only moves JSON between sockets and this state machine.
-"""
+"""Игра «Обман или нет?» для комнат по WebSocket: только логика."""
 from __future__ import annotations
 
 import random
@@ -37,12 +34,12 @@ class Room:
     duration: int
     clock: Callable[[], float] = time.monotonic
     players: dict[str, Player] = field(default_factory=dict)
-    state: str = "lobby"  # lobby -> question -> reveal -> ... -> finished
+    state: str = "lobby"  # лобби → вопрос → ответ → … → конец
     index: int = -1
     started_at: float = 0.0
     host_id: str | None = None
 
-    # ----- lobby -----
+    # ----- лобби -----
     def join(self, name: str, host_key: str | None = None) -> Player:
         name = " ".join(name.split())[:24]
         if len(name) < 2:
@@ -59,13 +56,13 @@ class Room:
 
     def leave(self, player_id: str) -> None:
         self.players.pop(player_id, None)
-        if player_id == self.host_id:  # promote the next player so the game never gets stuck
+        if player_id == self.host_id:  # новый ведущий, чтобы игра не зависла
             self.host_id = next(iter(self.players), None)
 
     def is_host(self, player_id: str) -> bool:
         return player_id == self.host_id
 
-    # ----- game flow -----
+    # ----- ход игры -----
     def next_question(self, player_id: str) -> dict[str, Any]:
         if not self.is_host(player_id):
             raise RoomError("host_only")

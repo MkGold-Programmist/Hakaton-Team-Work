@@ -1,5 +1,4 @@
-// One consistent line-icon set (24×24, 1.8 stroke, round joins) instead of mixed emoji,
-// so every icon matches the type weight and takes the current text colour in both themes.
+// Набор линейных иконок 24×24.
 import type { CSSProperties } from "react";
 
 type Shape = [tag: "path" | "circle" | "rect", attrs: Record<string, string | number>];
@@ -53,7 +52,6 @@ export function Icon({ name, size = 20, className, style, label }: {
   );
 }
 
-/** An icon on a soft tinted tile — used on cards and list items. */
 export function IconTile({ name, tone = "accent", size = 22 }: { name: IconName; tone?: "accent" | "ok" | "warn" | "bad"; size?: number }) {
   return <span className={`icon-tile t-${tone}`} aria-hidden><Icon name={name} size={size} /></span>;
 }

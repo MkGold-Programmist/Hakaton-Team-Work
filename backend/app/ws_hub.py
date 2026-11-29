@@ -1,4 +1,4 @@
-"""WebSocket glue for live challenge rooms. Game rules live in challenge.py."""
+"""WebSocket для комнат «Обман или нет?» (правила игры — в challenge.py)."""
 from __future__ import annotations
 
 import asyncio
@@ -16,7 +16,7 @@ log = logging.getLogger(__name__)
 class Hub:
     def __init__(self, manager: RoomManager) -> None:
         self.manager = manager
-        self.sockets: dict[str, dict[str, WebSocket]] = {}  # room code -> player id -> socket
+        self.sockets: dict[str, dict[str, WebSocket]] = {}  # код комнаты → игрок → сокет
         self.timers: dict[str, asyncio.Task[None]] = {}
 
     async def broadcast(self, code: str, message: dict[str, Any]) -> None:
@@ -24,7 +24,7 @@ class Hub:
         for pid, ws in list(self.sockets.get(code, {}).items()):
             try:
                 await ws.send_json(message)
-            except Exception:  # client vanished mid-send
+            except Exception:  # клиент отключился
                 dead.append(pid)
         for pid in dead:
             self.sockets.get(code, {}).pop(pid, None)

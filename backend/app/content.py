@@ -1,4 +1,4 @@
-"""Loads and validates the shared JSON content (rules, scenarios, lessons, incidents, challenge, calls)."""
+"""Загрузка и проверка учебного контента из shared/*.json."""
 from __future__ import annotations
 
 import json
@@ -45,7 +45,7 @@ def _check_i18n(obj: Any, where: str, errors: list[str]) -> None:
 
 
 def validate(data: dict[str, dict[str, Any]]) -> list[str]:
-    """Return a list of human-readable problems. Empty list means the content is valid."""
+    """Список найденных ошибок; пустой — контент в порядке."""
     errors: list[str] = []
 
     rules = data["rules"]
@@ -123,7 +123,7 @@ MAX_CALL_DEPTH = 10
 
 
 def _validate_call(call: dict[str, Any], errors: list[str]) -> None:
-    """A call is a tree of beats. Every beat must offer "hangup" (100 points, ends the call)."""
+    """Звонок — дерево реплик; в каждой должен быть вариант «Сбросить»."""
     cid = call.get("id", "?")
     for key in ("title", "caller", "briefing"):
         _check_i18n(call.get(key), f"calls.{cid}.{key}", errors)
@@ -153,7 +153,7 @@ def _validate_call(call: dict[str, Any], errors: list[str]) -> None:
                 errors.append(f"{where}.{o.get('id')}: points must be 0..100")
             _check_i18n(o.get("text"), f"{where}.{o.get('id')}.text", errors)
             _check_i18n(o.get("feedback"), f"{where}.{o.get('id')}.feedback", errors)
-    # No loops: every path must end within MAX_CALL_DEPTH beats.
+    # Без циклов: каждый путь заканчивается за MAX_CALL_DEPTH реплик.
     def depth(bid: str, seen: tuple[str, ...]) -> int:
         if bid in seen or len(seen) > MAX_CALL_DEPTH:
             return MAX_CALL_DEPTH + 1

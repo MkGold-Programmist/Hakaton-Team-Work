@@ -1,8 +1,6 @@
+// Сова «Хирад» — помощник в углу: ИИ на сервере или локальные ответы без интернета.
 import { Icon } from "./Icon";
 import { Owl } from "./Avatar";
-// «Хирад» (Tajik: wisdom) — the owl helper in the corner of every page.
-// Online with an AI key: answers come from the server (Gemini or another LLM), and a forwarded message is checked
-// by the scanner first. Otherwise it answers locally with the same rule engine and ready-made advice.
 import { useEffect, useRef, useState } from "react";
 import { useApp } from "../appContext";
 import { useT, type TKey } from "../i18n";
@@ -13,11 +11,11 @@ import type { ScanResult } from "../types";
 
 interface Msg {
   role: "user" | "assistant";
-  text?: string;      // free text (user input or an AI reply)
-  key?: TKey;         // local ready-made answer, re-translated when the language changes
-  note?: TKey;        // small note above the answer (e.g. "the AI didn't answer")
+  text?: string;      // текст (ввод или ответ ИИ)
+  key?: TKey;         // готовый локальный ответ
+  note?: TKey;        // пометка над ответом
   scan?: ScanResult;
-  source?: string;    // the checked message, to open it in the scanner
+  source?: string;    // проверенное сообщение (открыть в сканере)
   actions?: Action[];
 }
 
@@ -37,7 +35,7 @@ export default function Assistant() {
     listRef.current?.scrollTo({ top: listRef.current.scrollHeight, behavior: "smooth" });
   }, [msgs, busy]);
   useEffect(() => {
-    // On phones the panel is a full-screen sheet: lock the page behind it and don't pop the keyboard up uninvited.
+    // На телефоне — панель на весь экран.
     document.body.classList.toggle("as-open", open);
     if (open && window.matchMedia("(min-width: 901px)").matches) inputRef.current?.focus();
     return () => document.body.classList.remove("as-open");
@@ -48,7 +46,6 @@ export default function Assistant() {
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  // Other parts of the site can ask a question for the user (e.g. the «What happened?» buttons).
   const sendRef = useRef<(text: string) => void>(() => undefined);
   useEffect(() => {
     const onAsk = (e: Event) => {

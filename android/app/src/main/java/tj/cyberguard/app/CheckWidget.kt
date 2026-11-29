@@ -8,7 +8,7 @@ import android.content.Context
 import android.content.Intent
 import android.widget.RemoteViews
 
-/** Home-screen widget 4x3: paste / type / photo / QR, plus the last result. */
+/** Виджет 4×3 на главном экране: вставить / написать / фото / QR + последний результат. */
 class CheckWidget : AppWidgetProvider() {
 
     override fun onUpdate(ctx: Context, manager: AppWidgetManager, ids: IntArray) {
@@ -16,7 +16,7 @@ class CheckWidget : AppWidgetProvider() {
     }
 
     companion object {
-        /** Redraw all widgets (after a check). */
+        /** Перерисовать виджеты после проверки. */
         fun refresh(ctx: Context) {
             val m = AppWidgetManager.getInstance(ctx)
             m.getAppWidgetIds(ComponentName(ctx, CheckWidget::class.java)).forEach { m.updateAppWidget(it, views(ctx)) }

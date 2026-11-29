@@ -1,5 +1,4 @@
-"""Simple accounts: nickname + PIN. Only salted PBKDF2 hashes of PINs and SHA-256 hashes of session tokens
-are stored, so a leaked database reveals neither PINs nor usable tokens."""
+"""Аккаунты: ник + PIN. В базе только хеши PIN и токенов."""
 from __future__ import annotations
 
 import hashlib
@@ -32,7 +31,7 @@ def check_pin(pin: str, pin_hash: str, salt: str) -> bool:
 
 
 def new_token() -> tuple[str, str]:
-    """(token for the client, hash for the database)."""
+    """(токен для клиента, хеш для базы)"""
     token = secrets.token_urlsafe(32)
     return token, token_hash(token)
 

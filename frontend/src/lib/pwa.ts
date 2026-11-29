@@ -1,4 +1,4 @@
-// PWA install: catch the browser's install offer once and let any page show an «Install» button.
+// PWA: кнопка «Установить» и приём текста через «Поделиться».
 import { useEffect, useState } from "react";
 
 interface InstallEvent extends Event { prompt(): Promise<void>; userChoice: Promise<{ outcome: "accepted" | "dismissed" }> }
@@ -35,11 +35,9 @@ export function usePwa() {
   };
 }
 
-/** Text shared to the app from another one (Android «Share» → CYBERGUARD), see share_target in the manifest. */
 export function takeShared(): string {
   const q = new URLSearchParams(window.location.search);
   const parts = [q.get("title"), q.get("text"), q.get("url")].map((v) => (v ?? "").trim()).filter(Boolean);
-  // Some apps put the same words into title and text: keep each piece once.
   const text = parts.filter((p, i) => !parts.some((o, j) => j !== i && o.length > p.length && o.includes(p)))
     .filter((p, i, a) => a.indexOf(p) === i).join("\n");
   if (q.has("text") || q.has("url") || q.has("title") || q.has("source")) {

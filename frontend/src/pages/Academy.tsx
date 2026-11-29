@@ -1,5 +1,4 @@
-// Cyber Academy as a guided player: one idea per card with Khirad the owl, then a short quiz with
-// instant feedback and a streak, then stars and the next lesson. Arrow keys flip the cards.
+// «Уроки»: карточки с совой, тест (в том числе от ИИ) и звёзды.
 import { useEffect, useState } from "react";
 import { useApp } from "../appContext";
 import { Owl } from "../components/Avatar";
@@ -35,7 +34,6 @@ function LessonView({ lesson, onExit, onNext, quizOnly = false, note }: { lesson
   const picked = answers[qi];
   const cards = lesson.points.length;
 
-  // ← → flip the cards while learning.
   useEffect(() => {
     if (mode !== "learn") return;
     const onKey = (e: KeyboardEvent) => {
@@ -54,14 +52,13 @@ function LessonView({ lesson, onExit, onNext, quizOnly = false, note }: { lesson
   function next() {
     if (qi + 1 < lesson.quiz.length) return setQi(qi + 1);
     const r = scoreQuiz(lesson, answers);
-    if (!quizOnly) app.record("academy", lesson.id, r.score, { lesson_id: lesson.id, answers }); // AI quizzes are practice only
+    if (!quizOnly) app.record("academy", lesson.id, r.score, { lesson_id: lesson.id, answers }); // тесты ИИ — только для практики
     setMode("done");
   }
   function restart() {
     setAnswers([]); setQi(0); setStreak(0); setCard(0); setMode(quizOnly ? "intro" : "learn");
   }
 
-  // progress across the whole lesson: cards, then questions
   const total = cards + lesson.quiz.length;
   const done = mode === "learn" ? card : mode === "intro" ? cards : mode === "quiz" ? cards + qi : total;
 
@@ -174,7 +171,7 @@ function ProgressRing({ value }: { value: number }) {
 
 const same = (x: string): I18n => ({ ru: x, tg: x, en: x });
 
-/** A practice quiz from the AI (online) or from the lessons' own questions (offline / AI unavailable). */
+/** Тест от ИИ (онлайн) или из вопросов уроков (офлайн). */
 function AiQuiz({ onReady }: { onReady: (l: Lesson, note?: string) => void }) {
   const { t, lang } = useT();
   const app = useApp();

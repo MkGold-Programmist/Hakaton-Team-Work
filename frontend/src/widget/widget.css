@@ -1,4 +1,4 @@
-/* CYBERGUARD TJ widget: fills its frame (the host gives it a 4:3 box). Same «Арча» palette as the site. */
+/* Стили виджета 4×3 (те же цвета «Арча», что у сайта). */
 :root {
   --bg: #f2f8f4; --surface: #ffffff; --surface2: #e6f2ea; --line: #d1e5d8; --ink: #0d291d; --muted: #4c695a;
   --accent: #0f7a4f; --accent-ink: #ffffff; --accent-soft: #d4efe0;

@@ -11,7 +11,7 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.FrameLayout
 
-/** The whole site in the app. Other sites open in the browser. */
+/** Весь сайт в приложении. Чужие ссылки открываются в браузере. */
 class MainActivity : Activity() {
 
     private lateinit var web: WebView
@@ -20,7 +20,7 @@ class MainActivity : Activity() {
     override fun onCreate(state: Bundle?) {
         super.onCreate(state)
         web = WebView(this)
-        // Android 15 draws apps under the status bar: keep the page below it.
+        // Android 15 рисует под строкой состояния — сдвигаем страницу.
         val root = FrameLayout(this).apply {
             fitsSystemWindows = true
             setBackgroundColor(getColor(R.color.w_accent))
@@ -59,14 +59,14 @@ class MainActivity : Activity() {
         web.saveState(out)
     }
 
-    @Deprecated("Plain Activity result API")
+    @Deprecated("Простой Activity API")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
         fileCallback?.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(resultCode, data))
         fileCallback = null
     }
 
-    @Deprecated("Back inside the site first")
+    @Deprecated("«Назад» сначала внутри сайта")
     override fun onBackPressed() {
         if (web.canGoBack()) web.goBack() else super.onBackPressed()
     }

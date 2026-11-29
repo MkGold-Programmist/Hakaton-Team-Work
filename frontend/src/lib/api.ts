@@ -1,4 +1,4 @@
-// Backend client. Every call has a timeout so the UI falls back to offline mode quickly.
+// Запросы к серверу (FastAPI) с таймаутами; если сервер молчит — сайт работает офлайн.
 import type { BestScores, CyberIQ, I18n, Lang, ScanResult } from "../types";
 
 const env = (import.meta as unknown as { env?: Record<string, string | undefined> }).env;
@@ -52,19 +52,18 @@ export interface IntelStats {
 }
 
 export const api = {
-  /** A sleeping serverless backend (Vercel) can take several seconds to wake up: wait long enough and retry once. */
+  /** Сервер на Vercel «просыпается» несколько секунд: ждём и пробуем ещё раз. */
   async health(): Promise<Health | null> {
     for (const timeout of [8000, 12000]) {
       try {
         const h = await request<Health>("/api/health", undefined, timeout);
         if (h.status === "ok") return h;
       } catch {
-        /* try again */
+        /* повтор */
       }
     }
     return null;
   },
-  /** Instant verdict (rules + ML). The slower AI explanation is fetched separately with explain(). */
   scan: (text: string, lang: Lang) => post<ScanResult>("/api/scan", { text, lang, use_ai: false }, 15000),
   explain: (text: string, lang: Lang) => post<{ ai: ScanResult["ai"] }>("/api/scan/explain", { text, lang }, 30000),
   scanImage: (image_base64: string, mime: string, lang: Lang) =>
@@ -104,7 +103,7 @@ export interface LiveState {
   question: I18n | null; reveal: { scam: boolean; explain: I18n; last: boolean } | null;
 }
 
-/** Live rooms over plain HTTP (polling), so they work on serverless hosting too. */
+/** Онлайн-комнаты через обычный HTTP (работают и на Vercel). */
 export const liveApi = {
   create: () => post<{ code: string; host_key: string }>("/api/live", {}),
   join: (code: string, name: string, host_key?: string) =>

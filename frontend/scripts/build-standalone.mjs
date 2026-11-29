@@ -1,6 +1,5 @@
-// Builds ONE self-contained HTML file (JS + CSS inlined) that runs fully offline.
-// Handy as a backup for the demo if the venue Wi-Fi or the server fails.
-// Usage: node scripts/build-standalone.mjs [outFile]
+// Сборка сайта в ОДИН HTML-файл, работает без интернета (запасной вариант для демо).
+// Запуск: node scripts/build-standalone.mjs [файл]
 import { build } from "esbuild";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";

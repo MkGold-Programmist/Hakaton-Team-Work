@@ -90,7 +90,7 @@ export default function App() {
   }, []);
   const online = engines !== null;
 
-  // Pull server progress for this nickname when we come online.
+  // Pull server progress for this nickname when we come onl  ine.
   useEffect(() => {
     if (!online || !saved.nickname) return;
     api

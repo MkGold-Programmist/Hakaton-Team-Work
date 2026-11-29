@@ -4,7 +4,18 @@
 // Scoring mirrors backend score_call(): the worst reply on the path.
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useApp } from "../appContext";
+import { handoff } from "../lib/handoff";
 import { Dots, HowTo, PageHead } from "../components/ui";
+import { Icon } from "../components/Icon";
+import { Avatar, type Look } from "../components/Avatar";
+import { ROGUE_LOOKS } from "../data/characters";
+
+// The friendly face the scammer shows on the caller screen (same masks as in «Faces of fraud»).
+const CALLER_LOOK: Record<string, Look> = {
+  bank_security: ROGUE_LOOKS.bank.mask,
+  relative_police: ROGUE_LOOKS.police.mask,
+  sim_operator: { ...ROGUE_LOOKS.bank.mask, bg: "#e6f2da", tie: "#0f7a4f", hair: "bun", hairColor: "#3a2618" },
+};
 import { CALLS, tr } from "../content";
 import { useT } from "../i18n";
 import { canSpeak, loadSound, ring, saveSound, speak } from "../lib/phone";
@@ -151,7 +162,7 @@ function PhoneCall({ call, onExit }: { call: CallT; onExit: () => void }) {
 
   const soundBtn = (
     <button className="btn ghost small-btn" onClick={toggleSound} aria-pressed={sound}>
-      {sound ? "🔊" : "🔇"} {sound ? t("call_sound_on") : t("call_sound_off")}
+      <Icon name={sound ? "volume" : "mute"} size={17} /> {sound ? t("call_sound_on") : t("call_sound_off")}
     </button>
   );
 
@@ -193,7 +204,7 @@ function PhoneCall({ call, onExit }: { call: CallT; onExit: () => void }) {
         </ol>
 
         <div className="card">
-          <h3>🚩 {t("red_flags")}</h3>
+          <h3><Icon name="flag" size={18} /> {t("red_flags")}</h3>
           <ul className="flags">{call.red_flags.map((f) => <li key={f.ru}>{tr(f, lang)}</li>)}</ul>
           <div className="row" style={{ marginTop: "1rem" }}>
             <button className="btn primary" onClick={() => { recorded.current = false; setAnswers([]); setBeatId(call.start); setDeclined(false); setPhase("ring"); }}>{t("again")}</button>
@@ -211,14 +222,14 @@ function PhoneCall({ call, onExit }: { call: CallT; onExit: () => void }) {
         <div className="call-top"><button className="link" onClick={onExit}>← {t("back")}</button>{soundBtn}</div>
         <div className="handset ringing">
           <p className="hs-status">{t("call_incoming")}</p>
-          <div className="caller-ava" aria-hidden><span>📞</span></div>
+          <div className="caller-ava" aria-hidden>{CALLER_LOOK[call.id] ? <Avatar look={CALLER_LOOK[call.id]} size={108} /> : <Icon name="call" size={42} />}</div>
           <h2 className="caller-name">{tr(call.caller, lang)}</h2>
           <p className="caller-num">{call.number}</p>
           <p className="spoof">⚠️ {t("call_spoof")}</p>
           {declined && <p className="note warn">{t("call_declined")}</p>}
           <div className="hs-actions">
-            <button className="round decline" onClick={() => setDeclined(true)} aria-label={t("call_decline")}><span aria-hidden>✕</span>{t("call_decline")}</button>
-            <button className="round accept" onClick={answer} aria-label={t("call_answer")}><span aria-hidden>✆</span>{t("call_answer")}</button>
+            <button className="round decline" onClick={() => setDeclined(true)} aria-label={t("call_decline")}><span aria-hidden><Icon name="close" size={28} /></span>{t("call_decline")}</button>
+            <button className="round accept" onClick={answer} aria-label={t("call_answer")}><span aria-hidden><Icon name="call" size={28} /></span>{t("call_answer")}</button>
           </div>
         </div>
         <p className="muted small center">{tr(call.briefing, lang)}</p>
@@ -234,7 +245,7 @@ function PhoneCall({ call, onExit }: { call: CallT; onExit: () => void }) {
       <div className="call-grid">
         <div className="handset">
           <div className="hs-head">
-            <div className="caller-ava small" aria-hidden><span>📞</span></div>
+            <div className="caller-ava small" aria-hidden>{CALLER_LOOK[call.id] ? <Avatar look={CALLER_LOOK[call.id]} size={44} /> : <Icon name="call" size={20} />}</div>
             <div>
               <b>{tr(call.caller, lang)}</b>
               <span className="hs-timer">{mmss(now - answeredAt)}</span>
@@ -245,7 +256,7 @@ function PhoneCall({ call, onExit }: { call: CallT; onExit: () => void }) {
               : <p>{fullyShown ? line : line.slice(0, typed)}<span className="caret" aria-hidden /></p>}
           </div>
           <Pulse pressure={pressure} />
-          <button className="round decline big-hang" onClick={hangUp}><span aria-hidden>✆</span>{t("call_hangup")}</button>
+          <button className="round decline big-hang" onClick={hangUp}><span aria-hidden><Icon name="call" size={30} /></span>{t("call_hangup")}</button>
           {!canSpeak() && <p className="fine center">{t("call_no_voice")}</p>}
         </div>
 
@@ -264,7 +275,7 @@ function PhoneCall({ call, onExit }: { call: CallT; onExit: () => void }) {
                     </button>
                   ))}
                   <button className="option hang-opt" onClick={hangUp}>
-                    <span className="opt-key">✆</span><span>{tr(beat.options.find((o) => o.id === "hangup")!.text, lang)}</span>
+                    <span className="opt-key"><Icon name="call" size={15} /></span><span>{tr(beat.options.find((o) => o.id === "hangup")!.text, lang)}</span>
                   </button>
                 </div>
               )}
@@ -289,8 +300,11 @@ function PhoneCall({ call, onExit }: { call: CallT; onExit: () => void }) {
 export default function CallPage() {
   const { t, lang } = useT();
   const app = useApp();
-  const [active, setActive] = useState<CallT | null>(null);
-  if (active) return <PhoneCall key={active.id} call={active} onExit={() => setActive(null)} />;
+  // Opened from the story or the rogues gallery: start that item right away, «Back» returns there.
+  const [start] = useState(() => handoff.takeItem("call"));
+  const [active, setActive] = useState<CallT | null>(() => (start ? CALLS.find((x) => x.id === start.id) ?? null : null));
+  const exit = () => (start?.back ? app.go(start.back) : setActive(null));
+  if (active) return <PhoneCall key={active.id} call={active} onExit={exit} />;
   return (
     <div>
       <PageHead title={t("call_title")} sub={t("call_sub")} />
@@ -300,7 +314,7 @@ export default function CallPage() {
           const best = app.best.call?.[c.id];
           return (
             <button key={c.id} className="card scenario call-card" onClick={() => setActive(c)}>
-              <div className="sc-top"><span className="ch">📞 {tr(c.caller, lang)}</span><Dots n={c.difficulty} of={3} /></div>
+              <div className="sc-top"><span className="ch"><Icon name="call" size={15} /> {tr(c.caller, lang)}</span><Dots n={c.difficulty} of={3} /></div>
               <h3>{tr(c.title, lang)}</h3>
               <p className="muted clamp">{tr(c.briefing, lang)}</p>
               <div className="sc-foot">

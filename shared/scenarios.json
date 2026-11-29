@@ -100,7 +100,7 @@
       "difficulty": 1,
       "channel": "telegram",
       "title": { "ru": "Друг просит проголосовать", "tg": "Дӯст хоҳиши овоз доданро дорад", "en": "A friend asks for a vote" },
-      "sender": { "ru": "Фаррух (друг)", "tg": "Фаррух (дӯст)", "en": "Farrukh (friend)" },
+      "sender": { "ru": "Друг из чата", "tg": "Дӯсти чат", "en": "A chat friend" },
       "steps": [
         {
           "messages": [
@@ -208,7 +208,7 @@
       "difficulty": 3,
       "channel": "chat",
       "title": { "ru": "Покупатель с «безопасной сделкой»", "tg": "Харидор бо «аҳдномаи бехатар»", "en": "A buyer with a 'safe deal'" },
-      "sender": { "ru": "Покупатель Алишер", "tg": "Харидор Алишер", "en": "Buyer Alisher" },
+      "sender": { "ru": "Покупатель с объявления", "tg": "Харидор аз эълон", "en": "Buyer from the ad" },
       "steps": [
         {
           "messages": [

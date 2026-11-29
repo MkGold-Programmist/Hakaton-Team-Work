@@ -110,12 +110,14 @@ flowchart LR
 |---|---|---|
 | `DATABASE_URL` | `sqlite:///./cyberguard.db`, на Vercel `sqlite:////tmp/cyberguard.db` | `postgresql://user:pass@host:5432/db` для продакшена |
 | `CORS_ORIGINS` | `http://localhost:5173,http://localhost:8080` | С каких сайтов браузеру можно обращаться к API (через запятую) |
-| `LLM_PROVIDER` | пусто | `anthropic` или `openai` — включает объяснения ИИ |
+| `GEMINI_API_KEY` | пусто | Самый простой способ включить ИИ: ключ Google Gemini. Включает объяснения, помощника — сову «Хирад» и чтение скриншотов |
+| `LLM_PROVIDER` | пусто (`gemini`, если задан `GEMINI_API_KEY`) | `gemini`, `anthropic` или `openai` |
 | `LLM_API_KEY` | пусто | Ключ выбранного провайдера |
-| `LLM_MODEL` | `claude-sonnet-5-5` / `gpt-4o-mini` | Другая модель |
-| `LLM_TIMEOUT` | `8` | Сколько секунд ждать LLM, потом ответ без объяснения |
+| `LLM_MODEL` | `gemini-3.5-flash` / `claude-sonnet-5-5` / `gpt-4o-mini` | Другая модель. Если модель Gemini перегружена или снята, сервер сам пробует `gemini-3.5-flash-lite` |
+| `LLM_TIMEOUT` | `12` | Сколько секунд ждать LLM, потом ответ без объяснения |
 | `SCAN_RATE_LIMIT` | `30` | Проверок в минуту с одного IP (`0` — без лимита) |
 | `ROOM_RATE_LIMIT` | `10` | Новых комнат в минуту с одного IP |
+| `ASSISTANT_RATE_LIMIT` | `20` | Сообщений помощнику и объяснений ИИ в минуту с одного IP |
 | `CONTENT_DIR` | `<репозиторий>/shared` | Где лежат JSON с контентом |
 
 Лимиты считаются по IP клиента. За прокси (nginx в Docker, Vercel) берётся последний адрес из `X-Forwarded-For` — его добавляет сам прокси, поэтому подделать его клиент не может. Счётчики живут в памяти процесса: на нескольких серверах каждый считает отдельно.
@@ -143,6 +145,9 @@ flowchart LR
 |---|---|---|
 | GET | `/api/health` | Состояние сервера и включённые движки |
 | POST | `/api/scan` | Проверить сообщение |
+| POST | `/api/scan/explain` | Объяснение ИИ к проверке (сайт догружает его после вердикта) |
+| POST | `/api/scan/image` | Проверить скриншот: ИИ читает текст, сканер проверяет |
+| POST | `/api/assistant` | Чат-помощник — сова «Хирад» |
 | GET | `/api/intel/stats?days=7` | Анонимная статистика проверок (1–90 дней) |
 | POST | `/api/players` | Создать игрока или получить его прогресс |
 | GET | `/api/players/{nickname}/progress` | Прогресс игрока |
@@ -152,6 +157,12 @@ flowchart LR
 | POST | `/api/blitz/submit` | Результат блица |
 | POST | `/api/call/submit` | Результат «Входящего звонка» |
 | GET | `/api/leaderboard?limit=20` | Рейтинг по Cyber IQ (1–100 строк) |
+| POST | `/api/auth/register` · `/api/auth/login` | Регистрация и вход по нику и PIN → токен |
+| GET | `/api/auth/me` · POST `/api/auth/logout` | Кто я · выйти |
+| POST | `/api/duels` | Создать дуэль (нужен вход) |
+| GET | `/api/duels/{code}` · `/api/duels/mine` | Открыть дуэль по коду · мои дуэли |
+| POST | `/api/duels/{code}/submit` | Отправить ответы дуэли |
+| POST | `/api/quiz/generate` | Новый тест от ИИ (без ИИ — из готовых вопросов) |
 | POST | `/api/challenge/rooms` | Создать онлайн-комнату |
 | WS | `/ws/challenge/{code}` | Игра в комнате |
 
@@ -193,6 +204,28 @@ curl -X POST http://localhost:8000/api/scan \
 }
 ```
 
+### Объяснение ИИ, скриншоты и помощник
+
+Нужен ключ LLM (проще всего `GEMINI_API_KEY`). Без него `/api/scan/explain` возвращает `{"ai": null}`, `/api/scan/image` — `503`, а `/api/assistant` — `reply: null`, и сайт отвечает сам, по правилам.
+
+```bash
+# сайт сначала показывает вердикт (/api/scan с use_ai=false), затем догружает объяснение
+curl -X POST localhost:8000/api/scan/explain -H 'content-type: application/json' \
+  -d '{"text": "Ваша карта заблокирована, перейдите http://x.xyz", "lang": "ru"}'
+
+# скриншот: base64 без префикса data:, png/jpeg/webp, до ~3 МБ (сайт сам сжимает до 1600 px)
+curl -X POST localhost:8000/api/scan/image -H 'content-type: application/json' \
+  -d "{\"image_base64\": \"$(base64 -w0 sms.png)\", \"mime\": \"image/png\", \"lang\": \"ru\"}"
+# → {"text": "распознанный текст", "result": { …как у /api/scan… }}
+
+# помощник: последние реплики чата, последняя — от пользователя
+curl -X POST localhost:8000/api/assistant -H 'content-type: application/json' \
+  -d '{"messages": [{"role": "user", "content": "Мне звонят из банка и просят код из SMS"}], "lang": "ru"}'
+# → {"reply": "Не называйте код…", "actions": ["call"], "scan": null, "source": "llm"}
+```
+
+Если последняя реплика похожа на пересланное сообщение (длинная или со ссылкой), помощник сначала проверяет её сканером: результат приходит в `scan` и передаётся модели, чтобы ответ опирался на найденные признаки. `actions` — разделы сайта, куда стоит перейти: `scan`, `hunt`, `call`, `sim`, `lab`, `academy`.
+
 ### Результаты тренировок
 
 Клиент отправляет **сырые ответы**, а не баллы. Сервер сам проверяет каждый ответ и считает баллы, поэтому отправить себе «100» не получится.
@@ -200,23 +233,23 @@ curl -X POST http://localhost:8000/api/scan \
 ```bash
 # переписка: id выбранного варианта на каждом шаге
 curl -X POST localhost:8000/api/simulation/submit -H 'content-type: application/json' \
-  -d '{"nickname": "Parviz", "scenario_id": "bank_sms", "answers": ["c"]}'
+  -d '{"nickname": "Guardian_01", "scenario_id": "bank_sms", "answers": ["c"]}'
 
 # «Если взломали»: id действий в порядке выбора
 curl -X POST localhost:8000/api/incident/submit -H 'content-type: application/json' \
-  -d '{"nickname": "Parviz", "incident_id": "card_leak", "actions": ["block_card", "call_bank"]}'
+  -d '{"nickname": "Guardian_01", "incident_id": "card_leak", "actions": ["block_card", "call_bank"]}'
 
 # тест урока: индекс выбранного ответа на каждый вопрос
 curl -X POST localhost:8000/api/academy/submit -H 'content-type: application/json' \
-  -d '{"nickname": "Parviz", "lesson_id": "phishing_basics", "answers": [1, 0, 2]}'
+  -d '{"nickname": "Guardian_01", "lesson_id": "phishing_basics", "answers": [1, 0, 2]}'
 
 # блиц: для каждого сообщения — мошенник или нет
 curl -X POST localhost:8000/api/blitz/submit -H 'content-type: application/json' \
-  -d '{"nickname": "Parviz", "answers": [{"id": "c1", "scam": true}, {"id": "c2", "scam": false}]}'
+  -d '{"nickname": "Guardian_01", "answers": [{"id": "c1", "scam": true}, {"id": "c2", "scam": false}]}'
 
 # звонок: id выбранных реплик по ходу разговора, последняя завершает звонок
 curl -X POST localhost:8000/api/call/submit -H 'content-type: application/json' \
-  -d '{"nickname": "Parviz", "call_id": "bank_security", "answers": ["verify", "hangup"]}'
+  -d '{"nickname": "Guardian_01", "call_id": "bank_security", "answers": ["verify", "hangup"]}'
 ```
 
 Ответ любого `submit`:
@@ -240,6 +273,33 @@ Id сценариев, уроков, звонков и вариантов отв
 
 ---
 
+### Аккаунты и дуэли
+
+Регистрация нужна только для дуэлей: ник и PIN (4–32 символа), без телефона и почты. В базе хранятся только хеш PIN (PBKDF2-SHA256, 120 000 итераций, своя соль) и хеш токена сессии, поэтому утечка базы не раскрывает ни PIN, ни рабочие токены. Попытки входа ограничены: 10 в минуту с одного IP.
+
+```bash
+TOKEN=$(curl -s -X POST localhost:8000/api/auth/register -H 'content-type: application/json' \
+  -d '{"nickname": "Guardian_01", "pin": "2468"}' | python3 -c 'import json,sys; print(json.load(sys.stdin)["token"])')
+curl -X POST localhost:8000/api/duels -H "authorization: Bearer $TOKEN"
+# → {"code": "E23Z98", "items": [{"id": "c4", "text": {...}, "scam": null}, …], "results": [], …}
+```
+
+Дуэль — это вызов по коду, она работает через обычные HTTP-запросы (без WebSocket), поэтому подходит и для Vercel:
+1. Игрок A создаёт дуэль: сервер выбирает 8 случайных сообщений и выдаёт код из 6 символов.
+2. A отвечает и отправляет `POST /api/duels/{code}/submit` с `{"answers": [{"id", "scam", "ms"}]}` — в том же порядке.
+3. Игрок B открывает ссылку `#challenge?duel=КОД` или вводит код, отвечает на те же сообщения.
+4. Оба видят таблицу; страница A сама обновляется раз в 5 секунд.
+
+Очки: верный ответ — 100 + до 50 за скорость, неверный или пропущенный — 0. Правильные ответы и объяснения сервер отдаёт только тем, кто уже сыграл эту дуэль. Результат дуэли также засчитывается как блиц в Cyber IQ.
+
+Для дуэлей между разными устройствами на Vercel нужен общий `DATABASE_URL` (PostgreSQL): SQLite в `/tmp` у каждого экземпляра функции свой.
+
+### Тест от ИИ
+
+`POST /api/quiz/generate` с `{"topic": "звонки из банка", "lang": "ru", "count": 5}` — модель придумывает вопросы-ситуации, сервер проверяет формат (вопрос, 2–4 варианта, индекс верного, объяснение). Если ИИ недоступен, ответил не по формату или исчерпана квота бесплатного ключа (ошибка 429), тест собирается из готовых вопросов уроков и помечается `"source": "bank"`. Тесты от ИИ — тренировка, в Cyber IQ они не идут.
+
+---
+
 ## 5. Как считается риск сообщения
 
 1. **Правила** (`shared/rules.json`). У каждого правила есть ключевые фразы на трёх языках или регулярное выражение и **вес**. Если правило сработало, его вес добавляется к риску. Есть и отрицательные веса: фраза «никому не сообщайте код» встречается в настоящих SMS и снижает риск.
@@ -250,6 +310,8 @@ Id сценариев, уроков, звонков и вариантов отв
    ML может только **поднять** риск и никогда не скрывает сработавшее правило.
 5. **Вердикт.** От 25 баллов — `suspicious`, от 60 — `dangerous`.
 6. **LLM** (если задан ключ) пишет короткое объяснение и советы на языке пользователя. Перед отправкой в LLM все цифры в тексте маскируются. Если LLM не ответил за `LLM_TIMEOUT` секунд, ответ уходит без объяснения.
+
+**Gemini.** Модели Gemini 3 перед ответом «думают», и эти токены входят в лимит ответа. Поэтому сервер просит `thinkingLevel: low` и оставляет запас токенов, иначе JSON-ответ обрывался бы на середине.
 
 ---
 
@@ -277,36 +339,27 @@ Id сценариев, уроков, звонков и вариантов отв
 
 ---
 
-## 7. Онлайн-комнаты: протокол WebSocket
+## 7. Онлайн-комнаты
 
-1. Ведущий создаёт комнату: `POST /api/challenge/rooms` → `{"code": "KQZT", "host_key": "…"}`.
-2. Все подключаются к `ws://<сервер>/ws/challenge/KQZT`.
-3. Первое сообщение каждого игрока — `join`. Ведущий передаёт `host_key`, чтобы управлять игрой.
+Сайт использует **HTTP-комнаты**: состояние игры хранится в базе, а игроки опрашивают его примерно раз в секунду. Такая комната работает на любом хостинге, включая Vercel, где WebSocket нет.
 
-**Клиент → сервер**
-
-| Сообщение | Кто | Что делает |
+| Метод | Путь | Что делает |
 |---|---|---|
-| `{"type": "join", "name": "Parviz", "host_key": "…"}` | все | Войти в комнату (`host_key` — только ведущий) |
-| `{"type": "next"}` | ведущий | Начать игру или показать следующий вопрос |
-| `{"type": "answer", "scam": true}` | игрок | Ответить на текущий вопрос |
+| POST | `/api/live` | Создать комнату → `{code, host_key}` |
+| POST | `/api/live/{code}/join` | `{name, host_key?}` → `{player_id, is_host}`. Ведущий передаёт `host_key` |
+| GET | `/api/live/{code}?player=ID` | Состояние: `lobby` → `question` → `reveal` → … → `finished` |
+| POST | `/api/live/{code}/next` | `{player_id}`, только ведущий: начать, следующий вопрос, показать ответ сейчас |
+| POST | `/api/live/{code}/answer` | `{player_id, scam}` → `{points}` |
 
-**Сервер → клиент**
-
-| Сообщение | Когда |
-|---|---|
-| `joined` `{player_id, is_host}` | Вы вошли |
-| `lobby` `{code, state, players[]}` | Кто-то вошёл или вышел |
-| `question` `{index, total, text, duration}` | Новый вопрос (по умолчанию 15 секунд) |
-| `answer_ack` `{points}` | Ваш ответ принят |
-| `progress` `{answered, total}` | Сколько игроков уже ответили |
-| `reveal` `{scam, explain, last, leaderboard[]}` | Правильный ответ: все ответили или время вышло |
-| `finished` `{leaderboard[]}` | Игра окончена |
-| `error` `{message}` | Например `room_not_found`, `already_answered`, `too_late` |
+Таймер не требует фоновых задач: когда время вопроса вышло или ответили все, первый же запрос состояния переводит комнату в `reveal`. Время считается по часам сервера, поэтому все игроки видят одинаковый остаток. Комнаты живут 6 часов, в комнате до 50 игроков.
 
 Очки за верный ответ: 500 + до 500 за скорость + 50 за каждый ответ подряд (до +200). За неверный — 0, серия сбрасывается.
 
-Комнаты хранятся в памяти одного процесса. Для нескольких серверов нужен общий брокер (например, Redis). На Vercel WebSocket не работает.
+На Vercel у каждого экземпляра функции своя SQLite в `/tmp`, поэтому для комнат с нескольких устройств нужен общий `DATABASE_URL` (PostgreSQL). Локально и в Docker всё работает сразу.
+
+### Старый протокол WebSocket
+
+Для совместимости остались `POST /api/challenge/rooms` и `WS /ws/challenge/{code}` (сообщения `join`, `next`, `answer` → `lobby`, `question`, `reveal`, `finished`). Эти комнаты живут в памяти одного процесса и на Vercel не работают; сайт их больше не использует.
 
 ---
 
@@ -396,5 +449,6 @@ python scripts/check_parity.py
 | Сайт пишет «Офлайн-режим» | Сервер не запущен, другой порт или адрес сайта не указан в `CORS_ORIGINS` |
 | `429 Too many requests` | Сработал лимит. Подождите `Retry-After` секунд или увеличьте `SCAN_RATE_LIMIT` |
 | `engines.ml: false` | Не установлен scikit-learn (так задумано на Vercel) |
-| `engines.llm: false` | Не заданы `LLM_PROVIDER` и `LLM_API_KEY` |
+| `engines.llm: false` | Не задан `GEMINI_API_KEY` (или `LLM_PROVIDER` + `LLM_API_KEY`) |
+| Помощник отвечает «подсказкой без ИИ» | LLM не ответил вовремя или ключ неверный. Смотрите логи сервера: строка `LLM call failed` |
 | На Vercel `FUNCTION_INVOCATION_FAILED` | Root Directory должен быть пустым, а не `backend`. Смотрите Deployments → Logs |

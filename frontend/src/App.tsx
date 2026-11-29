@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from "react";
+import AOS from "aos";
 import { AppContext, type AppState, type Page } from "./appContext";
 import { DICTS, LangContext, type TKey } from "./i18n";
 import { api } from "./lib/api";
@@ -6,37 +7,53 @@ import { load, mergeBest, save, type Saved, type Theme } from "./lib/store";
 import type { BestScores, Lang, Module, ScanResult } from "./types";
 import Home from "./pages/Home";
 import Scanner from "./pages/Scanner";
-import Simulator from "./pages/Simulator";
-import IncidentLab from "./pages/IncidentLab";
-import Academy from "./pages/Academy";
-import Challenge from "./pages/Challenge";
-import Intel from "./pages/Intel";
-import Hunt from "./pages/Hunt";
-import CallPage from "./pages/Call";
+import Assistant from "./components/Assistant";
+// Pages load on demand (code splitting): the first screen downloads only Home and the scanner.
+const Simulator = lazy(() => import("./pages/Simulator"));
+const IncidentLab = lazy(() => import("./pages/IncidentLab"));
+const Academy = lazy(() => import("./pages/Academy"));
+const Challenge = lazy(() => import("./pages/Challenge"));
+const Intel = lazy(() => import("./pages/Intel"));
+const Hunt = lazy(() => import("./pages/Hunt"));
+const CallPage = lazy(() => import("./pages/Call"));
+const Story = lazy(() => import("./pages/Story"));
+const Rogues = lazy(() => import("./pages/Rogues"));
+const Trainers = lazy(() => import("./pages/Trainers"));
+const Help = lazy(() => import("./pages/Help"));
 
-const PAGES: { id: Page; key: TKey; icon: string }[] = [
-  { id: "home", key: "nav_home", icon: "🏠" },
-  { id: "scan", key: "nav_scan", icon: "🔍" },
-  { id: "hunt", key: "nav_hunt", icon: "🖍️" },
-  { id: "call", key: "nav_call", icon: "📞" },
-  { id: "sim", key: "nav_sim", icon: "💬" },
-  { id: "lab", key: "nav_lab", icon: "🚨" },
-  { id: "academy", key: "nav_academy", icon: "🎓" },
-  { id: "challenge", key: "nav_challenge", icon: "🏆" },
-  { id: "intel", key: "nav_intel", icon: "📊" },
+import { Icon, type IconName } from "./components/Icon";
+
+const PAGES: { id: Page; key: TKey; icon: IconName }[] = [
+  { id: "home", key: "nav_home", icon: "home" },
+  { id: "scan", key: "nav_scan", icon: "scan" },
+  { id: "hunt", key: "nav_hunt", icon: "hunt" },
+  { id: "call", key: "nav_call", icon: "call" },
+  { id: "sim", key: "nav_sim", icon: "sim" },
+  { id: "lab", key: "nav_lab", icon: "lab" },
+  { id: "academy", key: "nav_academy", icon: "academy" },
+  { id: "challenge", key: "nav_challenge", icon: "challenge" },
+  { id: "intel", key: "nav_intel", icon: "intel" },
+  { id: "story", key: "nav_story", icon: "flag" },
+  { id: "trainers", key: "nav_trainers", icon: "bolt" },
+  { id: "rogues", key: "nav_rogues", icon: "shield" },
+  { id: "help", key: "nav_help", icon: "lab" },
 ];
 
 // Phones get the five most used sections; the rest are one tap away on the home screen.
-const MOBILE: Page[] = ["home", "scan", "call", "hunt", "sim"];
+const MOBILE: Page[] = ["home", "scan", "story", "trainers", "challenge"];
+// Short top menu: the trainers live in one hub page.
+const NAV: Page[] = ["scan", "story", "trainers", "rogues", "academy", "challenge"];
+const IN_TRAINERS: Page[] = ["hunt", "call", "sim", "lab"];
+const navActive = (id: Page, page: Page) => id === page || (id === "trainers" && IN_TRAINERS.includes(page));
 
-const THEMES: { id: Theme; icon: string; key: TKey }[] = [
-  { id: "light", icon: "☀️", key: "theme_light" },
-  { id: "auto", icon: "🌓", key: "theme_auto" },
-  { id: "dark", icon: "🌙", key: "theme_dark" },
+const THEMES: { id: Theme; icon: IconName; key: TKey }[] = [
+  { id: "light", icon: "sun", key: "theme_light" },
+  { id: "auto", icon: "auto", key: "theme_auto" },
+  { id: "dark", icon: "moon", key: "theme_dark" },
 ];
 
 const pageFromHash = (): Page => {
-  const h = window.location.hash.replace("#", "") as Page;
+  const h = window.location.hash.replace("#", "").split("?")[0] as Page; // "#challenge?duel=ABC123"
   return PAGES.some((p) => p.id === h) ? h : "home";
 };
 
@@ -55,6 +72,8 @@ export default function App() {
   const [saved, setSaved] = useState<Saved>(() => load());
   const [page, setPage] = useState<Page>(pageFromHash);
   const [engines, setEngines] = useState<ScanResult["engines"] | null>(null);
+  const [checked, setChecked] = useState(false); // the first health check has finished
+  const [stripHidden, setStripHidden] = useState(false);
   const lang = saved.lang;
   const t = (k: TKey) => DICTS[lang][k];
 
@@ -79,10 +98,14 @@ export default function App() {
     let alive = true;
     const check = async () => {
       const h = await api.health();
-      if (alive) setEngines(h ? h.engines : null);
+      if (alive) {
+        setEngines(h ? h.engines : null);
+        setChecked(true);
+      }
     };
     check();
-    const id = setInterval(check, 30000);
+    // Re-check every 30 s, but not while the tab is hidden (saves battery and serverless invocations).
+    const id = setInterval(() => { if (document.visibilityState === "visible") check(); }, 30000);
     return () => {
       alive = false;
       clearInterval(id);
@@ -98,6 +121,11 @@ export default function App() {
       .then((p) => setSaved((s) => ({ ...s, best: unionBest(s.best, p.best) })))
       .catch(() => undefined);
   }, [online, saved.nickname]);
+
+  useEffect(() => {
+    const id = window.setTimeout(() => AOS.refreshHard(), 80);
+    return () => window.clearTimeout(id);
+  }, [page]);
 
   const go = useCallback((p: Page) => {
     window.location.hash = p === "home" ? "" : p;
@@ -155,6 +183,8 @@ export default function App() {
       logScan,
       go,
       huntBest: saved.hunt,
+      avatar: saved.avatar,
+      setAvatar: (i) => setSaved((s) => ({ ...s, avatar: i })),
       recordHunt: (score) =>
         setSaved((s) => ({ ...s, hunt: Math.max(s.hunt, score) })),
     }),
@@ -165,6 +195,7 @@ export default function App() {
       saved.best,
       saved.scans,
       saved.hunt,
+      saved.avatar,
       record,
       logScan,
       go,
@@ -204,25 +235,25 @@ export default function App() {
               </span>
             </button>
             <nav className="topnav" aria-label="main">
-              {PAGES.slice(1).map((p) => (
+              {NAV.map((id) => PAGES.find((p) => p.id === id)!).map((p) => (
                 <button
                   key={p.id}
-                  className={page === p.id ? "active" : ""}
-                  aria-current={page === p.id ? "page" : undefined}
+                  className={navActive(p.id, page) ? "active" : ""}
+                  aria-current={navActive(p.id, page) ? "page" : undefined}
                   onClick={() => go(p.id)}
                 >
-                  <span aria-hidden>{p.icon}</span>
+                  <Icon name={p.icon} size={17} />
                   {t(p.key)}
                 </button>
               ))}
             </nav>
             <div className="topbar-right">
               <span
-                className={`status ${online ? "on" : "off"}`}
+                className={`status ${online ? "on" : checked ? "off" : "wait"}`}
                 title={online ? t("online") : t("offline_hint")}
               >
                 <i />
-                {online ? t("online") : t("offline")}
+                {online ? t("online") : checked ? t("offline") : t("connecting")}
               </span>
               <div
                 className="seg theme-switch"
@@ -238,7 +269,7 @@ export default function App() {
                     aria-label={t(th.key)}
                     aria-pressed={saved.theme === th.id}
                   >
-                    {th.icon}
+                    <Icon name={th.icon} size={16} />
                   </button>
                 ))}
               </div>
@@ -256,12 +287,16 @@ export default function App() {
             </div>
           </header>
 
-          {!online && page !== "home" && (
+          {!online && checked && !stripHidden && (
             <div className="offline-strip" role="status">
-              {t("offline")}: {t("offline_hint")}
+              <span>{t("offline_short")}</span>
+              <button className="link" onClick={() => setStripHidden(true)}>
+                {t("hide")}
+              </button>
             </div>
           )}
           <main className="content">
+            <Suspense fallback={<div className="page-loading" aria-busy="true"><span className="spinner" /></div>}>
             {page === "home" && <Home />}
             {page === "scan" && <Scanner />}
             {page === "sim" && <Simulator />}
@@ -271,16 +306,23 @@ export default function App() {
             {page === "intel" && <Intel />}
             {page === "hunt" && <Hunt />}
             {page === "call" && <CallPage />}
+            {page === "story" && <Story />}
+            {page === "rogues" && <Rogues />}
+            {page === "trainers" && <Trainers />}
+            {page === "help" && <Help />}
+            </Suspense>
           </main>
 
+          <Assistant />
+
           <nav className="bottomnav" aria-label="mobile">
-            {PAGES.filter((p) => MOBILE.includes(p.id)).map((p) => (
+            {MOBILE.map((id) => PAGES.find((p) => p.id === id)!).map((p) => (
               <button
                 key={p.id}
-                className={page === p.id ? "active" : ""}
+                className={navActive(p.id, page) ? "active" : ""}
                 onClick={() => go(p.id)}
               >
-                <span>{p.icon}</span>
+                <Icon name={p.icon} size={22} />
                 <small>{t(p.key)}</small>
               </button>
             ))}

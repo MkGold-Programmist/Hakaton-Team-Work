@@ -83,13 +83,13 @@ def test_streak_bonus(room):
 def test_database_roundtrip():
     db = Database("sqlite:///:memory:")
     db.init()
-    pid = db.get_or_create_player("Парвиз")
-    assert db.get_or_create_player("Парвиз") == pid
+    pid = db.get_or_create_player("Страж")
+    assert db.get_or_create_player("Страж") == pid
     db.add_result(pid, "simulation", "bank_sms", 40)
     db.add_result(pid, "simulation", "bank_sms", 100)
     db.add_result(pid, "academy", "phishing_basics", 67)
     assert db.best_scores(pid) == {"simulation": {"bank_sms": 100}, "academy": {"phishing_basics": 67}}
-    assert db.all_best_scores()["Парвиз"]["simulation"]["bank_sms"] == 100
+    assert db.all_best_scores()["Страж"]["simulation"]["bank_sms"] == 100
     assert db.find_player("nobody") is None
 
     db.record_scan("dangerous", 90, ["credentials", "url"], "ru")
@@ -114,7 +114,7 @@ def test_unsupported_db_url():
 
 def test_llm_helpers():
     assert llm.mask_sensitive("карта 4276 1234 5678 9012, код 4821") == "карта ###################, код ####"
-    assert llm._extract_json('Sure: {"summary": "Scam", "advice": ["a", "b", "c", "d"]}') == {"summary": "Scam", "advice": ["a", "b", "c"]}
+    assert llm._extract_json('Sure: {"summary": "Scam", "advice": ["a"]}') == {"summary": "Scam", "advice": ["a"]}
     assert llm._extract_json("no json") is None
     assert llm.explain("x", "ru", "safe", [], Settings(llm_provider="", llm_api_key="")) is None
 

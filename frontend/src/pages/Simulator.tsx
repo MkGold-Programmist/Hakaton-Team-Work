@@ -1,12 +1,14 @@
 import { useState } from "react";
 import { useApp } from "../appContext";
+import { handoff } from "../lib/handoff";
 import { Dots, HowTo, PageHead } from "../components/ui";
+import { Icon, type IconName } from "../components/Icon";
 import { SCENARIOS, tr } from "../content";
 import { useT, type TKey } from "../i18n";
 import { scoreSimulation } from "../lib/scoring";
 import type { Scenario } from "../types";
 
-const CHANNEL_ICON: Record<string, string> = { sms: "✉️", call: "📞", telegram: "✈️", whatsapp: "🟢", chat: "💬" };
+const CHANNEL_ICON: Record<string, IconName> = { sms: "mail", call: "call", telegram: "plane", whatsapp: "sim", chat: "sim" };
 
 function Play({ sc, onExit }: { sc: Scenario; onExit: () => void }) {
   const { t, lang } = useT();
@@ -36,7 +38,7 @@ function Play({ sc, onExit }: { sc: Scenario; onExit: () => void }) {
       <div className="card result-card">
         <div className={`big-score ${r.score === 100 ? "ok" : r.score >= 40 ? "mid" : "bad"}`}>{r.score}<small>/100</small></div>
         <h2>{tr(sc.title, lang)}</h2>
-        <h3>🚩 {t("red_flags")}</h3>
+        <h3><Icon name="flag" size={18} /> {t("red_flags")}</h3>
         <ul className="flags">{sc.red_flags.map((f) => <li key={f.ru}>{tr(f, lang)}</li>)}</ul>
         <div className="row">
           <button className="btn" onClick={() => { setStepIdx(0); setAnswers([]); setDone(false); }}>{t("again")}</button>
@@ -53,7 +55,7 @@ function Play({ sc, onExit }: { sc: Scenario; onExit: () => void }) {
     <div className="sim-layout">
       <div className="phone">
         <div className="phone-top">
-          <span className="ch">{CHANNEL_ICON[sc.channel]} {t(`ch_${sc.channel}` as TKey)}</span>
+          <span className="ch"><Icon name={CHANNEL_ICON[sc.channel]} size={15} /> {t(`ch_${sc.channel}` as TKey)}</span>
           <b>{tr(sc.sender, lang)}</b>
         </div>
         <div className="phone-body">
@@ -98,8 +100,11 @@ function Play({ sc, onExit }: { sc: Scenario; onExit: () => void }) {
 export default function Simulator() {
   const { t, lang } = useT();
   const app = useApp();
-  const [active, setActive] = useState<Scenario | null>(null);
-  if (active) return <Play sc={active} onExit={() => setActive(null)} />;
+  // Opened from the story or the rogues gallery: start that item right away, «Back» returns there.
+  const [start] = useState(() => handoff.takeItem("sim"));
+  const [active, setActive] = useState<Scenario | null>(() => (start ? SCENARIOS.find((x) => x.id === start.id) ?? null : null));
+  const exit = () => (start?.back ? app.go(start.back) : setActive(null));
+  if (active) return <Play key={active.id} sc={active} onExit={exit} />;
   return (
     <div>
       <PageHead title={t("sim_title")} sub={t("sim_sub")} />
@@ -109,7 +114,7 @@ export default function Simulator() {
           const best = app.best.simulation?.[sc.id];
           return (
             <button key={sc.id} className="card scenario" onClick={() => setActive(sc)}>
-              <div className="sc-top"><span className="ch">{CHANNEL_ICON[sc.channel]} {t(`ch_${sc.channel}` as TKey)}</span><Dots n={sc.difficulty} of={3} /></div>
+              <div className="sc-top"><span className="ch"><Icon name={CHANNEL_ICON[sc.channel]} size={15} /> {t(`ch_${sc.channel}` as TKey)}</span><Dots n={sc.difficulty} of={3} /></div>
               <h3>{tr(sc.title, lang)}</h3>
               <p className="muted clamp">{tr(sc.steps[0].messages[0].text, lang)}</p>
               <div className="sc-foot">

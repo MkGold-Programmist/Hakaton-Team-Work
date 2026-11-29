@@ -1,4 +1,3 @@
-"""Аккаунты: ник + PIN. В базе только хеши PIN и токенов."""
 from __future__ import annotations
 
 import hashlib

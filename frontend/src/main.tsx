@@ -20,3 +20,9 @@ createRoot(document.getElementById("root")!).render(
     <App />
   </StrictMode>,
 );
+
+// PWA: the service worker caches the app so it opens and checks messages offline.
+// Only in production builds (the dev server and the single-file build don't have /sw.js).
+if (import.meta.env.PROD && "serviceWorker" in navigator && location.protocol !== "file:") {
+  window.addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => undefined));
+}

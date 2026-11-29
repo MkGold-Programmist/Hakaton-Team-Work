@@ -3,6 +3,8 @@ import AOS from "aos";
 import { AppContext, type AppState, type Page } from "./appContext";
 import { DICTS, LangContext, type TKey } from "./i18n";
 import { api } from "./lib/api";
+import { handoff } from "./lib/handoff";
+import { takeShared } from "./lib/pwa";
 import { load, mergeBest, save, type Saved, type Theme } from "./lib/store";
 import type { BestScores, Lang, Module, ScanResult } from "./types";
 import Home from "./pages/Home";
@@ -20,6 +22,7 @@ const Story = lazy(() => import("./pages/Story"));
 const Rogues = lazy(() => import("./pages/Rogues"));
 const Trainers = lazy(() => import("./pages/Trainers"));
 const Help = lazy(() => import("./pages/Help"));
+const Widget = lazy(() => import("./pages/Widget"));
 
 import { Icon, type IconName } from "./components/Icon";
 
@@ -37,7 +40,12 @@ const PAGES: { id: Page; key: TKey; icon: IconName }[] = [
   { id: "trainers", key: "nav_trainers", icon: "bolt" },
   { id: "rogues", key: "nav_rogues", icon: "shield" },
   { id: "help", key: "nav_help", icon: "lab" },
+  { id: "widget", key: "nav_widget", icon: "widget" },
 ];
+
+// Shared from another app (PWA share_target: SMS → Share → CYBERGUARD): open the scanner with that text.
+const shared = takeShared();
+if (shared) handoff.put(shared);
 
 // Phones get the five most used sections; the rest are one tap away on the home screen.
 const MOBILE: Page[] = ["home", "scan", "story", "trainers", "challenge"];
@@ -310,6 +318,7 @@ export default function App() {
             {page === "rogues" && <Rogues />}
             {page === "trainers" && <Trainers />}
             {page === "help" && <Help />}
+            {page === "widget" && <Widget />}
             </Suspense>
           </main>
 

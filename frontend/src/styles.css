@@ -4171,3 +4171,36 @@ h3 .icon-tile {
 .live .btn.ghost.small-btn {
   justify-self: center;
 }
+
+/* ---------- Widget & app page ---------- */
+.wg-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 1.2rem; align-items: start; }
+.wg-bar { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin-bottom: .8rem; }
+.wg-bar b { flex: 1; }
+.wg-frame { aspect-ratio: 4 / 3; border-radius: 18px; overflow: hidden; border: 1px solid var(--line);
+  box-shadow: 0 18px 40px -24px rgba(13, 41, 29, .55); background: var(--bg); }
+.wg-frame iframe { width: 100%; height: 100%; border: 0; display: block; }
+.wg-preview p { margin: .7rem 0 0; }
+.wg-preview a { color: var(--accent); font-weight: 700; text-decoration: none; }
+.wg-embed h2, .wg-pwa h2 { margin: 0 0 .3rem; }
+.wg-mode { display: inline-flex; margin: .4rem 0 .2rem; }
+.wg-mode button { padding: .4rem .9rem; }
+.wg-code { position: relative; margin: .6rem 0; }
+.wg-code pre { margin: 0; padding: .9rem 1rem 3.3rem; border-radius: 14px; background: var(--ink); color: #c9f2da;
+  font: 13px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; white-space: pre-wrap; word-break: break-all; }
+.wg-code .btn { position: absolute; bottom: .5rem; right: .5rem; background: rgba(255,255,255,.1); color: #fff; border-color: rgba(255,255,255,.2); }
+.wg-more summary { cursor: pointer; font-weight: 600; color: var(--muted); }
+.wg-steps { margin: .8rem 0 0; padding-left: 1.2rem; color: var(--muted); display: grid; gap: .3rem; }
+.wg-pwa { margin-top: 1.2rem; }
+.wg-pwa-head { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
+.wg-pwa-head > div { flex: 1; min-width: 220px; }
+.wg-pwa-head img { border-radius: 16px; box-shadow: var(--shadow); }
+.wg-pwa-head p { margin: 0; }
+.wg-done { display: inline-flex; align-items: center; gap: .4rem; color: var(--ok); font-weight: 700; }
+.wg-hint { display: flex; gap: .5rem; align-items: flex-start; margin: 1rem 0 0; padding: .7rem .9rem; border-radius: 12px; background: var(--accent-soft); }
+.wg-perks { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .8rem; margin-top: 1.1rem; }
+.wg-perk { display: flex; gap: .6rem; align-items: center; padding: .7rem; border-radius: 14px; background: var(--surface2); font-size: .92rem; }
+@media (max-width: 860px) {
+  .wg-grid { grid-template-columns: 1fr; }
+  .wg-perks { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 480px) { .wg-perks { grid-template-columns: 1fr; } }

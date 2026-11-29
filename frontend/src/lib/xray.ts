@@ -1,6 +1,6 @@
 // "X-ray": finds WHERE in the text each rule fired, so the UI can underline the exact words.
 // Uses the same rules.json and URL checks as analyzer.ts, so the highlight always matches the verdict.
-import { RULES, tr } from "../content";
+import { RULES, tr } from "../rules";
 import type { Lang, RulesFile } from "../types";
 import { checkUrl, extractUrls, normalize } from "./analyzer";
 

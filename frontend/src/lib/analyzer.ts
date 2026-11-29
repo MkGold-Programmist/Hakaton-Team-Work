@@ -1,5 +1,5 @@
 // Offline rule engine. Mirrors backend/app/analyzer/rules_engine.py — keep them in sync.
-import { RULES, tr } from "../content";
+import { RULES, tr } from "../rules";
 import type { Finding, Lang, RulesFile, ScanResult, UrlReport, Verdict } from "../types";
 
 const URL_TOKEN = new RegExp(

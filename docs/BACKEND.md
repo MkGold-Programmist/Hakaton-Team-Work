@@ -110,12 +110,14 @@ flowchart LR
 |---|---|---|
 | `DATABASE_URL` | `sqlite:///./cyberguard.db`, на Vercel `sqlite:////tmp/cyberguard.db` | `postgresql://user:pass@host:5432/db` для продакшена |
 | `CORS_ORIGINS` | `http://localhost:5173,http://localhost:8080` | С каких сайтов браузеру можно обращаться к API (через запятую) |
-| `LLM_PROVIDER` | пусто | `anthropic` или `openai` — включает объяснения ИИ |
+| `GEMINI_API_KEY` | пусто | Самый простой способ включить ИИ: ключ Google Gemini. Включает объяснения, помощника «Посбон» и чтение скриншотов |
+| `LLM_PROVIDER` | пусто (`gemini`, если задан `GEMINI_API_KEY`) | `gemini`, `anthropic` или `openai` |
 | `LLM_API_KEY` | пусто | Ключ выбранного провайдера |
-| `LLM_MODEL` | `claude-sonnet-5-5` / `gpt-4o-mini` | Другая модель |
-| `LLM_TIMEOUT` | `8` | Сколько секунд ждать LLM, потом ответ без объяснения |
+| `LLM_MODEL` | `gemini-3.5-flash` / `claude-sonnet-5-5` / `gpt-4o-mini` | Другая модель. Если модель Gemini перегружена или снята, сервер сам пробует `gemini-3.5-flash-lite` |
+| `LLM_TIMEOUT` | `12` | Сколько секунд ждать LLM, потом ответ без объяснения |
 | `SCAN_RATE_LIMIT` | `30` | Проверок в минуту с одного IP (`0` — без лимита) |
 | `ROOM_RATE_LIMIT` | `10` | Новых комнат в минуту с одного IP |
+| `ASSISTANT_RATE_LIMIT` | `20` | Сообщений помощнику и объяснений ИИ в минуту с одного IP |
 | `CONTENT_DIR` | `<репозиторий>/shared` | Где лежат JSON с контентом |
 
 Лимиты считаются по IP клиента. За прокси (nginx в Docker, Vercel) берётся последний адрес из `X-Forwarded-For` — его добавляет сам прокси, поэтому подделать его клиент не может. Счётчики живут в памяти процесса: на нескольких серверах каждый считает отдельно.
@@ -143,6 +145,9 @@ flowchart LR
 |---|---|---|
 | GET | `/api/health` | Состояние сервера и включённые движки |
 | POST | `/api/scan` | Проверить сообщение |
+| POST | `/api/scan/explain` | Объяснение ИИ к проверке (сайт догружает его после вердикта) |
+| POST | `/api/scan/image` | Проверить скриншот: ИИ читает текст, сканер проверяет |
+| POST | `/api/assistant` | Чат-помощник «Посбон» |
 | GET | `/api/intel/stats?days=7` | Анонимная статистика проверок (1–90 дней) |
 | POST | `/api/players` | Создать игрока или получить его прогресс |
 | GET | `/api/players/{nickname}/progress` | Прогресс игрока |
@@ -192,6 +197,28 @@ curl -X POST http://localhost:8000/api/scan \
   "engines": {"rules": true, "ml": true, "llm": false}
 }
 ```
+
+### Объяснение ИИ, скриншоты и помощник
+
+Нужен ключ LLM (проще всего `GEMINI_API_KEY`). Без него `/api/scan/explain` возвращает `{"ai": null}`, `/api/scan/image` — `503`, а `/api/assistant` — `reply: null`, и сайт отвечает сам, по правилам.
+
+```bash
+# сайт сначала показывает вердикт (/api/scan с use_ai=false), затем догружает объяснение
+curl -X POST localhost:8000/api/scan/explain -H 'content-type: application/json' \
+  -d '{"text": "Ваша карта заблокирована, перейдите http://x.xyz", "lang": "ru"}'
+
+# скриншот: base64 без префикса data:, png/jpeg/webp, до ~3 МБ (сайт сам сжимает до 1600 px)
+curl -X POST localhost:8000/api/scan/image -H 'content-type: application/json' \
+  -d "{\"image_base64\": \"$(base64 -w0 sms.png)\", \"mime\": \"image/png\", \"lang\": \"ru\"}"
+# → {"text": "распознанный текст", "result": { …как у /api/scan… }}
+
+# помощник: последние реплики чата, последняя — от пользователя
+curl -X POST localhost:8000/api/assistant -H 'content-type: application/json' \
+  -d '{"messages": [{"role": "user", "content": "Мне звонят из банка и просят код из SMS"}], "lang": "ru"}'
+# → {"reply": "Не называйте код…", "actions": ["call"], "scan": null, "source": "llm"}
+```
+
+Если последняя реплика похожа на пересланное сообщение (длинная или со ссылкой), помощник сначала проверяет её сканером: результат приходит в `scan` и передаётся модели, чтобы ответ опирался на найденные признаки. `actions` — разделы сайта, куда стоит перейти: `scan`, `hunt`, `call`, `sim`, `lab`, `academy`.
 
 ### Результаты тренировок
 
@@ -250,6 +277,8 @@ Id сценариев, уроков, звонков и вариантов отв
    ML может только **поднять** риск и никогда не скрывает сработавшее правило.
 5. **Вердикт.** От 25 баллов — `suspicious`, от 60 — `dangerous`.
 6. **LLM** (если задан ключ) пишет короткое объяснение и советы на языке пользователя. Перед отправкой в LLM все цифры в тексте маскируются. Если LLM не ответил за `LLM_TIMEOUT` секунд, ответ уходит без объяснения.
+
+**Gemini.** Модели Gemini 3 перед ответом «думают», и эти токены входят в лимит ответа. Поэтому сервер просит `thinkingLevel: low` и оставляет запас токенов, иначе JSON-ответ обрывался бы на середине.
 
 ---
 
@@ -396,5 +425,6 @@ python scripts/check_parity.py
 | Сайт пишет «Офлайн-режим» | Сервер не запущен, другой порт или адрес сайта не указан в `CORS_ORIGINS` |
 | `429 Too many requests` | Сработал лимит. Подождите `Retry-After` секунд или увеличьте `SCAN_RATE_LIMIT` |
 | `engines.ml: false` | Не установлен scikit-learn (так задумано на Vercel) |
-| `engines.llm: false` | Не заданы `LLM_PROVIDER` и `LLM_API_KEY` |
+| `engines.llm: false` | Не задан `GEMINI_API_KEY` (или `LLM_PROVIDER` + `LLM_API_KEY`) |
+| Помощник отвечает «подсказкой без ИИ» | LLM не ответил вовремя или ключ неверный. Смотрите логи сервера: строка `LLM call failed` |
 | На Vercel `FUNCTION_INVOCATION_FAILED` | Root Directory должен быть пустым, а не `backend`. Смотрите Deployments → Logs |

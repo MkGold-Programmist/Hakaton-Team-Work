@@ -7,6 +7,7 @@ import { CHALLENGE, RULES, tr } from "../content";
 import { useT, type TKey } from "../i18n";
 import { scanOffline } from "../lib/analyzer";
 import { api } from "../lib/api";
+import { toJpegBase64 } from "../lib/image";
 import type { ScanResult } from "../types";
 
 const EXAMPLES = ["c1", "c2", "c9", "c6"].map((id) => CHALLENGE.items.find((i) => i.id === id)!);
@@ -27,6 +28,8 @@ export default function Scanner() {
   const [result, setResult] = useState<ScanResult | null>(null);
   const [note, setNote] = useState("");
   const [scanned, setScanned] = useState("");
+  const [aiState, setAiState] = useState<"idle" | "loading" | "none">("idle");
+  const [reading, setReading] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
 
   // Text typed on the home screen: check it right away.
@@ -51,19 +54,51 @@ export default function Scanner() {
     setScanned(input);
     if (!app.online) app.logScan(r);
     setBusy(false);
+    // The verdict is already on screen; the AI explanation arrives a few seconds later.
+    if (app.online && app.engines?.llm && !r.ai) {
+      setAiState("loading");
+      try {
+        const { ai } = await api.explain(input, lang);
+        setResult((cur) => (cur && cur === r ? { ...cur, ai } : cur));
+        setAiState(ai ? "idle" : "none");
+      } catch {
+        setAiState("none");
+      }
+    } else setAiState("idle");
   }
 
-  async function onQr(file: File) {
-    const Detector = (window as unknown as { BarcodeDetector?: new (o: object) => BarcodeDetectorLike }).BarcodeDetector;
-    if (!Detector) return setNote(t("qr_unsupported"));
+  /** A photo: QR code → its link; otherwise (online, with an AI key) read the text off the screenshot. */
+  async function onImage(file: File) {
+    setNote("");
+    const qr = await readQr(file);
+    if (qr) {
+      setText(qr);
+      return run(qr);
+    }
+    if (!app.online || !app.engines?.llm) return setNote(t("shot_need_server"));
+    setReading(true);
     try {
-      const bitmap = await createImageBitmap(file);
-      const codes = await new Detector({ formats: ["qr_code"] }).detect(bitmap);
-      if (!codes.length) return setNote(t("qr_none"));
-      setText(codes[0].rawValue);
-      run(codes[0].rawValue);
+      const img = await toJpegBase64(file);
+      const { text: found, result: r } = await api.scanImage(img.base64, img.mime, lang);
+      setText(found);
+      setScanned(found);
+      setResult(r);
+      setAiState(r.ai ? "idle" : "none");
+    } catch (e) {
+      setNote((e as { status?: number }).status === 422 ? t("shot_no_text") : t("shot_failed"));
+    } finally {
+      setReading(false);
+    }
+  }
+
+  async function readQr(file: File): Promise<string | null> {
+    const Detector = (window as unknown as { BarcodeDetector?: new (o: object) => BarcodeDetectorLike }).BarcodeDetector;
+    if (!Detector) return null;
+    try {
+      const codes = await new Detector({ formats: ["qr_code"] }).detect(await createImageBitmap(file));
+      return codes[0]?.rawValue ?? null;
     } catch {
-      setNote(t("qr_unsupported"));
+      return null;
     }
   }
 
@@ -78,8 +113,10 @@ export default function Scanner() {
           onKeyDown={(e) => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) run(); }} />
         <div className="scan-actions">
           <button className="btn primary" onClick={() => run()} disabled={busy || !text.trim()}>{busy ? "…" : t("scan_btn")}</button>
-          <button className="btn ghost" onClick={() => fileRef.current?.click()}>📷 {t("scan_qr")}</button>
-          <input ref={fileRef} type="file" accept="image/*" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) onQr(f); e.target.value = ""; }} />
+          <button className="btn" onClick={() => fileRef.current?.click()} disabled={reading}>
+            {reading ? `⏳ ${t("shot_reading")}` : `🖼️ ${t("shot_btn")}`}
+          </button>
+          <input ref={fileRef} type="file" accept="image/*" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) onImage(f); e.target.value = ""; }} />
         </div>
         <div className="examples">
           <span>{t("scan_examples")}:</span>
@@ -120,9 +157,12 @@ export default function Scanner() {
           <h3>{t("bd_title")}</h3>
           <Breakdown findings={result.findings} score={result.score} ruleScore={result.rule_score} />
 
+          {!result.ai && aiState === "loading" && (
+            <div className="ai-box loading"><h4>✨ {t("ai_label")}</h4><p className="muted">{t("ai_thinking")}</p></div>
+          )}
           {result.ai && (
             <div className="ai-box">
-              <h4>🤖 {t("ai_label")}</h4>
+              <h4>✨ {t("ai_label")}</h4>
               <p>{result.ai.summary}</p>
               {result.ai.advice.length > 0 && <ul>{result.ai.advice.map((a) => <li key={a}>{a}</li>)}</ul>}
             </div>

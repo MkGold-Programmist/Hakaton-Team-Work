@@ -111,7 +111,6 @@ export default function Home() {
           <button className="more-item" onClick={() => app.go("academy")}><span aria-hidden>🎓</span>{t("ac_title")}</button>
           <button className="more-item" onClick={() => app.go("challenge")}><span aria-hidden>🏆</span>{t("chg_title")}</button>
           <button className="more-item" onClick={() => app.go("intel")}><span aria-hidden>📊</span>{t("intel_title")}</button>
-          {!app.online && <p className="note small">{t("offline_hint")}</p>}
         </div>
       </section>
     </div>

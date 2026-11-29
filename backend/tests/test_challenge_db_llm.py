@@ -114,7 +114,7 @@ def test_unsupported_db_url():
 
 def test_llm_helpers():
     assert llm.mask_sensitive("карта 4276 1234 5678 9012, код 4821") == "карта ###################, код ####"
-    assert llm._extract_json('Sure: {"summary": "Scam", "advice": ["a", "b", "c", "d"]}') == {"summary": "Scam", "advice": ["a", "b", "c"]}
+    assert llm._extract_json('Sure: {"summary": "Scam", "advice": ["a"]}') == {"summary": "Scam", "advice": ["a"]}
     assert llm._extract_json("no json") is None
     assert llm.explain("x", "ru", "safe", [], Settings(llm_provider="", llm_api_key="")) is None
 

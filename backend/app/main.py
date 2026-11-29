@@ -14,7 +14,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, RedirectResponse
 
 from . import scoring
-from .analyzer import ThreatScanner
+from .analyzer import ThreatScanner, llm
 from .challenge import RoomManager
 from .config import settings
 from .content import by_id, load_all
@@ -22,10 +22,16 @@ from .db import Database
 from .ratelimit import RateLimiter
 from .schemas import (
     AcademySubmit,
+    AssistantReply,
+    AssistantRequest,
     BlitzSubmit,
     BoardRow,
     CallSubmit,
+    ExplainRequest,
+    ExplainResult,
     Health,
+    ImageScanRequest,
+    ImageScanResult,
     IncidentSubmit,
     IntelStats,
     PlayerProgress,
@@ -63,6 +69,7 @@ TAGS = [
     {"name": "Обучение", "description": "Приём результатов тренировок. Баллы считает сервер по сырым ответам."},
     {"name": "Прогресс", "description": "Профиль игрока, Cyber IQ и общий рейтинг."},
     {"name": "Аналитика", "description": "Анонимная статистика проверок."},
+    {"name": "Помощник", "description": "Чат-помощник и чтение скриншотов. Нужен ключ LLM (например, GEMINI_API_KEY)."},
     {"name": "Онлайн-игра", "description": "Комнаты для игры «мошенник или нет» в реальном времени (WebSocket)."},
 ]
 
@@ -79,6 +86,7 @@ state = State()
 _init_lock = threading.Lock()
 scan_limiter = RateLimiter(settings.scan_rate_limit)
 room_limiter = RateLimiter(settings.room_rate_limit)
+assistant_limiter = RateLimiter(settings.assistant_rate_limit)
 
 
 def ensure_ready() -> None:
@@ -199,6 +207,64 @@ def scan(req: ScanRequest, request: Request) -> dict[str, Any]:
     result = state.scanner.scan(req.text, req.lang, use_llm=req.use_ai)
     state.db.record_scan(result["verdict"], result["score"], result["categories"], req.lang)  # no text stored
     return result
+
+
+@app.post("/api/scan/image", tags=["Обнаружение"], summary="Проверить скриншот сообщения", response_model=ImageScanResult,
+          responses={422: {"description": "На картинке нет текста или файл повреждён."},
+                     429: {"description": "Слишком много проверок."},
+                     503: {"description": "Чтение картинок не настроено: нужен ключ LLM."}})
+def scan_image(req: ImageScanRequest, request: Request) -> dict[str, Any]:
+    """LLM читает текст со скриншота (SMS, чат, письмо), затем обычный сканер проверяет этот текст.
+    Ни картинка, ни текст не сохраняются; в статистику идут только вердикт и категории."""
+    if not settings.llm_enabled:
+        raise HTTPException(503, "Screenshot reading needs an LLM key (GEMINI_API_KEY)")
+    _limit(scan_limiter, request)
+    text = llm.read_image(req.mime, req.image_base64, settings)
+    if text is None:
+        raise HTTPException(503, "Could not read the screenshot right now, try again later")
+    if len(text.strip()) < 3:
+        raise HTTPException(422, "No text found in the image")
+    result = state.scanner.scan(text, req.lang, use_llm=True)
+    state.db.record_scan(result["verdict"], result["score"], result["categories"], req.lang)
+    return {"text": text, "result": result}
+
+
+@app.post("/api/scan/explain", tags=["Обнаружение"], summary="Объяснение ИИ к проверке", response_model=ExplainResult,
+          responses={429: {"description": "Слишком много запросов."}})
+def scan_explain(req: ExplainRequest, request: Request) -> dict[str, Any]:
+    """Отдельный медленный шаг: сайт сначала сразу показывает вердикт (`/api/scan` с `use_ai=false`),
+    а объяснение LLM догружает этим запросом. В статистику не записывается."""
+    _limit(assistant_limiter, request)
+    if not settings.llm_enabled:
+        return {"ai": None}
+    rules = state.scanner.scan(req.text, req.lang, use_llm=False)
+    return {"ai": llm.explain(req.text, req.lang, rules["verdict"], rules["findings"], settings)}
+
+
+def _looks_like_forwarded(text: str) -> bool:
+    return len(text) >= 25 and ("http" in text or "www." in text or ".tj" in text or text.count("\n") >= 1 or len(text) >= 80)
+
+
+@app.post("/api/assistant", tags=["Помощник"], summary="Задать вопрос помощнику", response_model=AssistantReply,
+          responses={429: {"description": "Слишком много сообщений."}})
+def assistant(req: AssistantRequest, request: Request) -> dict[str, Any]:
+    """Короткий чат о безопасности. Если последняя реплика похожа на пересланное сообщение (длинная или со ссылкой),
+    сервер сначала проверяет её сканером и передаёт результат помощнику. Цифры маскируются, переписка не сохраняется.
+
+    Если LLM не настроен или не ответил, `reply` = null и `source` = "none": сайт отвечает сам по правилам."""
+    _limit(assistant_limiter, request)
+    last = req.messages[-1]
+    if last.role != "user":
+        raise HTTPException(422, "The last message must be from the user")
+    scan = None
+    if _looks_like_forwarded(last.content):
+        scan = state.scanner.scan(last.content, req.lang, use_llm=False)
+        if scan["score"] < 25 and not scan["urls"]:
+            scan = None  # an ordinary question, not a forwarded message
+    answer = llm.assistant([m.model_dump() for m in req.messages], req.lang, scan, settings)
+    if answer is None:
+        return {"reply": None, "actions": ["scan"] if scan else [], "scan": scan, "source": "none"}
+    return {**answer, "scan": scan, "source": "llm"}
 
 
 @app.get("/api/intel/stats", tags=["Аналитика"], summary="Статистика проверок", response_model=IntelStats)

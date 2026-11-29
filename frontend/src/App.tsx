@@ -13,6 +13,7 @@ import Challenge from "./pages/Challenge";
 import Intel from "./pages/Intel";
 import Hunt from "./pages/Hunt";
 import CallPage from "./pages/Call";
+import Assistant from "./components/Assistant";
 
 const PAGES: { id: Page; key: TKey; icon: string }[] = [
   { id: "home", key: "nav_home", icon: "🏠" },
@@ -55,6 +56,8 @@ export default function App() {
   const [saved, setSaved] = useState<Saved>(() => load());
   const [page, setPage] = useState<Page>(pageFromHash);
   const [engines, setEngines] = useState<ScanResult["engines"] | null>(null);
+  const [checked, setChecked] = useState(false); // the first health check has finished
+  const [stripHidden, setStripHidden] = useState(false);
   const lang = saved.lang;
   const t = (k: TKey) => DICTS[lang][k];
 
@@ -79,7 +82,10 @@ export default function App() {
     let alive = true;
     const check = async () => {
       const h = await api.health();
-      if (alive) setEngines(h ? h.engines : null);
+      if (alive) {
+        setEngines(h ? h.engines : null);
+        setChecked(true);
+      }
     };
     check();
     const id = setInterval(check, 30000);
@@ -211,18 +217,17 @@ export default function App() {
                   aria-current={page === p.id ? "page" : undefined}
                   onClick={() => go(p.id)}
                 >
-                  <span aria-hidden>{p.icon}</span>
                   {t(p.key)}
                 </button>
               ))}
             </nav>
             <div className="topbar-right">
               <span
-                className={`status ${online ? "on" : "off"}`}
+                className={`status ${online ? "on" : checked ? "off" : "wait"}`}
                 title={online ? t("online") : t("offline_hint")}
               >
                 <i />
-                {online ? t("online") : t("offline")}
+                {online ? t("online") : checked ? t("offline") : t("connecting")}
               </span>
               <div
                 className="seg theme-switch"
@@ -256,9 +261,12 @@ export default function App() {
             </div>
           </header>
 
-          {!online && page !== "home" && (
+          {!online && checked && !stripHidden && (
             <div className="offline-strip" role="status">
-              {t("offline")}: {t("offline_hint")}
+              <span>{t("offline_short")}</span>
+              <button className="link" onClick={() => setStripHidden(true)}>
+                {t("hide")}
+              </button>
             </div>
           )}
           <main className="content">
@@ -272,6 +280,8 @@ export default function App() {
             {page === "hunt" && <Hunt />}
             {page === "call" && <CallPage />}
           </main>
+
+          <Assistant />
 
           <nav className="bottomnav" aria-label="mobile">
             {PAGES.filter((p) => MOBILE.includes(p.id)).map((p) => (

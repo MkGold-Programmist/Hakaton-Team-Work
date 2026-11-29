@@ -1,0 +1,41 @@
+# Builds the Android app with the home-screen widget (android/) and publishes the APK.
+name: Android widget app
+
+on:
+  push:
+    paths: ["android/**", ".github/workflows/android.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Build APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleDebug
+          cp app/build/outputs/apk/debug/app-debug.apk ../cyberguard-tj.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cyberguard-tj-apk
+          path: cyberguard-tj.apk
+      # On main: a stable download link — releases/download/android-latest/cyberguard-tj.apk
+      - name: Publish release
+        if: github.ref == 'refs/heads/main'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: android-latest
+          name: CYBERGUARD TJ — Android
+          body: Android app with the 4x3 home-screen widget (paste / type / photo / QR).
+          files: cyberguard-tj.apk
+          make_latest: true

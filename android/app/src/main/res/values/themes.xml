@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.Cyberguard" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:colorPrimary">@color/w_accent</item>
+        <item name="android:colorAccent">@color/w_accent</item>
+        <item name="android:windowBackground">@color/w_bg</item>
+    </style>
+    <!-- Floating 4:3 card; a tap outside closes it -->
+    <style name="Theme.Cyberguard.Popup" parent="android:Theme.Material.Light.Dialog.NoActionBar">
+        <item name="android:colorAccent">@color/w_accent</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowCloseOnTouchOutside">true</item>
+        <item name="android:backgroundDimAmount">0.5</item>
+    </style>
+</resources>

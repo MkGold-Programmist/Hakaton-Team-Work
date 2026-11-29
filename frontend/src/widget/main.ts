@@ -1,7 +1,5 @@
-// CYBERGUARD TJ widget: a light 4:3 checker other sites can embed (see public/embed.js).
-// Plain TypeScript, no React, and only the scanner's rules: it loads fast inside any page.
-// Text is checked by the server when it answers, otherwise right here in the browser.
-// A photo: a QR code is read locally; a screenshot's text is read by the server (Gemini).
+// Widget 4:3 (widget.html): embedded in other sites (public/embed.js) and opened by the Android
+// home-screen widget (android/). No React: loads fast. Offline it checks with the same rules.
 import "./widget.css";
 import { api, ApiError } from "../lib/api";
 import { scanOffline } from "../lib/analyzer";
@@ -21,7 +19,7 @@ const T: Record<Lang, Dict> = {
     adv_dangerous: "Не переходите, не звоните и не платите. Если ввели данные — сразу звоните в банк по номеру на карте.",
     shot_server: "Фото с текстом проверяет сервер, а он сейчас недоступен. Вставьте текст вручную.",
     shot_empty: "На фото нет текста. Попробуйте более чёткий скриншот.", err: "Не получилось. Попробуйте ещё раз.",
-    offline: "без интернета", tap: "Нажмите на подчёркнутое слово",
+    offline: "без интернета", tap: "Нажмите на подчёркнутое слово", close: "Закрыть",
   },
   tg: {
     title: "Санҷиши паём", ph: "SMS, паём ё истинодро гузоред…", check: "Санҷидан", photo: "Акс",
@@ -33,7 +31,7 @@ const T: Record<Lang, Dict> = {
     adv_dangerous: "Нагузаред, занг назанед ва пул надиҳед. Агар маълумот ворид кардед — фавран ба бонк занг занед.",
     shot_server: "Акси матндорро сервер месанҷад, вале ҳоло дастрас нест. Матнро дастӣ гузоред.",
     shot_empty: "Дар акс матн нест. Скриншоти равшантар кӯшиш кунед.", err: "Нашуд. Боз кӯшиш кунед.",
-    offline: "бе интернет", tap: "Ба калимаи хаттдор пахш кунед",
+    offline: "бе интернет", tap: "Ба калимаи хаттдор пахш кунед", close: "Пӯшидан",
   },
   en: {
     title: "Message check", ph: "Paste an SMS, a message or a link…", check: "Check", photo: "Photo",
@@ -45,7 +43,7 @@ const T: Record<Lang, Dict> = {
     adv_dangerous: "Don't click, call back or pay. If you entered details, call your bank using the number on the card.",
     shot_server: "Photos with text are read by the server, which is unavailable now. Paste the text instead.",
     shot_empty: "No text found in the photo. Try a sharper screenshot.", err: "Something failed. Try again.",
-    offline: "offline", tap: "Tap an underlined word",
+    offline: "offline", tap: "Tap an underlined word", close: "Close",
   },
 };
 
@@ -54,6 +52,10 @@ let lang: Lang = (["ru", "tg", "en"].includes(params.get("lang") ?? "") ? params
 const theme = params.get("theme");
 if (theme === "light" || theme === "dark") document.documentElement.dataset.theme = theme;
 document.documentElement.lang = lang;
+
+// Inside the Android app (android/CheckActivity.kt): the app gives this bridge.
+type Android = { onVerdict(v: string, score: number): void; close(): void };
+const android = (window as unknown as { CyberguardAndroid?: Android }).CyberguardAndroid;
 
 const root = document.getElementById("w")!;
 const t = (k: string) => T[lang][k] ?? T.ru[k] ?? k;
@@ -67,6 +69,7 @@ const ICON = {
   suspicious: '<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/>',
   dangerous: '<path d="M7.9 2h8.2L22 7.9v8.2L16.1 22H7.9L2 16.1V7.9z"/><path d="M12 8v5M12 16h.01"/>',
   out: '<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',
+  x: '<path d="M18 6 6 18M6 6l12 12"/>',
 };
 const icon = (n: keyof typeof ICON, s = 18) =>
   `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[n]}</svg>`;
@@ -80,6 +83,7 @@ function header() {
     <div class="w-title"><b>CYBERGUARD <i>TJ</i></b><small>${t("title")}${online ? "" : ` · ${t("offline")}`}</small></div>
     <div class="w-lang" role="group" aria-label="Language">${(["tg", "ru", "en"] as Lang[])
       .map((l) => `<button data-lang="${l}" class="${l === lang ? "on" : ""}" aria-pressed="${l === lang}">${l === "tg" ? "ТҶ" : l.toUpperCase()}</button>`).join("")}</div>
+    ${android ? `<button class="w-x" id="w-x" aria-label="${t("close")}">${icon("x", 18)}</button>` : ""}
   </header>`;
 }
 
@@ -104,6 +108,7 @@ function renderInput(note = "") {
   const file = root.querySelector<HTMLInputElement>("#w-file")!;
   root.querySelector("#w-photo")!.addEventListener("click", () => file.click());
   file.addEventListener("change", () => { const f = file.files?.[0]; if (f) photo(f); file.value = ""; });
+  if (params.has("focus")) ta.focus();
 }
 
 function renderBusy(label: string) {
@@ -137,8 +142,9 @@ function renderResult(r: ScanResult, text: string) {
   root.querySelector("#w-again")!.addEventListener("click", () => { draft = ""; renderInput(); });
   root.querySelectorAll<HTMLButtonElement>(".w-mark").forEach((b) =>
     b.addEventListener("click", () => { root.querySelector("#w-why")!.textContent = b.dataset.why ?? ""; }));
-  // Let the host page react if it wants to (e.g. show its own banner). Only the verdict leaves the widget.
+  // Only the verdict leaves the widget: to the host page and to the Android home-screen widget.
   try { parent.postMessage({ type: "cyberguard:verdict", verdict: v, score: r.score }, "*"); } catch { /* not embedded */ }
+  android?.onVerdict(v, r.score);
 }
 
 async function check(value: string) {
@@ -165,10 +171,15 @@ async function readQr(file: File): Promise<string | null> {
 async function photo(file: File) {
   const qr = await readQr(file);
   if (qr) { draft = qr; return check(qr); }
+  const img = await toJpegBase64(file);
+  return screenshot(img.base64, img.mime);
+}
+
+/** Text on a screenshot is read by the server (Gemini). */
+async function screenshot(base64: string, mime: string) {
   renderBusy(t("reading"));
   try {
-    const img = await toJpegBase64(file);
-    const { text, result } = await api.scanImage(img.base64, img.mime, lang);
+    const { text, result } = await api.scanImage(base64, mime, lang);
     draft = text;
     renderResult(result, text);
   } catch (e) {
@@ -177,6 +188,7 @@ async function photo(file: File) {
 }
 
 root.addEventListener("click", (e) => {
+  if ((e.target as HTMLElement).closest("#w-x")) return android?.close();
   const b = (e.target as HTMLElement).closest<HTMLButtonElement>("[data-lang]");
   if (!b) return;
   lang = b.dataset.lang as Lang;
@@ -186,6 +198,9 @@ root.addEventListener("click", (e) => {
   if (root.querySelector(".w-verdict") && draft) check(draft); else renderInput();
 });
 
-// Text handed over in the address (from the site or a share): /widget.html?text=…
+// The Android app hands over a photo it already prepared.
+(window as unknown as { cyberguard: object }).cyberguard = { photo: screenshot, text: (s: string) => { draft = s; check(s); } };
+
+// Text in the address: /widget.html?text=…
 const pre = params.get("text");
 if (pre) { draft = pre; check(pre); } else renderInput();

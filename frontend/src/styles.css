@@ -3386,7 +3386,11 @@ h3 .icon-tile {
   .sos-grid { grid-template-columns: 1fr 1fr; }
   .hub { grid-template-columns: 1fr; }
   .trail::before { left: 23px; }
-  .stop { grid-template-columns: 46px 1fr; gap: 0.8rem; align-items: start; }
+  .stop { grid-template-columns: 46px minmax(0, 1fr); gap: 0.8rem; align-items: start; }
+  .stop-card { min-width: 0; padding: 0.9rem; }
+  .stop-card header { flex-wrap: wrap; }
+  .stop-card header > div { min-width: 0; flex: 1 1 120px; }
+  .stop-card footer { flex-wrap: wrap; }
   .stop-node { grid-column: 1; }
   .stop.left .stop-card, .stop.right .stop-card { grid-column: 2; }
   .story-head { flex-direction: column; text-align: center; }
@@ -4204,3 +4208,10 @@ h3 .icon-tile {
   .wg-perks { grid-template-columns: 1fr 1fr; }
 }
 @media (max-width: 480px) { .wg-perks { grid-template-columns: 1fr; } }
+
+/* Side-sliding animations must never widen the page on phones (the browser would zoom out). */
+.shell { overflow-x: clip; }
+/* iPhone zooms in on any text field under 16px: keep them at 16px on phones. */
+@media (max-width: 900px) {
+  input, textarea, select { font-size: 16px !important; }
+}

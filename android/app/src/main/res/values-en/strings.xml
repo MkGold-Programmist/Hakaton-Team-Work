@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">CYBERGUARD TJ</string>
+    <string name="share_label">Check in CYBERGUARD</string>
+    <string name="widget_name">Message check</string>
+    <string name="widget_desc">Paste an SMS, scan a QR code or a screenshot — checked in a second</string>
+    <string name="w_sub">SMS · link · photo · QR</string>
+    <string name="w_paste">Paste and check</string>
+    <string name="w_type">Type</string>
+    <string name="w_photo">Photo</string>
+    <string name="w_qr">QR code</string>
+    <string name="w_last_none">Copy an SMS and tap «Paste»</string>
+    <string name="w_last">Last: %1$s · %2$d/100</string>
+    <string name="v_safe">no scam</string>
+    <string name="v_suspicious">suspicious</string>
+    <string name="v_dangerous">scam</string>
+    <string name="clipboard_empty">Clipboard is empty — paste or type the text</string>
+    <string name="qr_unavailable">QR camera unavailable — pick a photo of the QR code</string>
+    <string name="photo_failed">Couldn\'t open the photo</string>
+    <string name="sc_paste">Check clipboard</string>
+    <string name="sc_qr">Scan QR</string>
+    <string name="sc_photo">Check a photo</string>
+</resources>

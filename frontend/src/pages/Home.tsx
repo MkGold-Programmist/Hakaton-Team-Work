@@ -1,61 +1,104 @@
 import { useState } from "react";
-import { useApp } from "../appContext";
+import { useApp, type Page } from "../appContext";
 import { Ring } from "../components/ui";
+import { XRayText } from "../components/XRay";
+import { SCENARIOS, tr } from "../content";
 import { useT, type TKey } from "../i18n";
+import { handoff } from "../lib/handoff";
 import { cyberIQ } from "../lib/scoring";
 import type { Module } from "../types";
 
 const MODULES: Module[] = ["simulation", "incident", "academy", "blitz"];
+const DEMO = SCENARIOS.find((s) => s.id === "bank_sms") ?? SCENARIOS[0];
+
+// A real learning order: check → spot it yourself → practise → know what to do after.
+const PATH: { page: Page; n: 1 | 2 | 3 | 4; icon: string }[] = [
+  { page: "scan", n: 1, icon: "🔍" },
+  { page: "hunt", n: 2, icon: "🖍️" },
+  { page: "sim", n: 3, icon: "💬" },
+  { page: "lab", n: 4, icon: "🚨" },
+];
 
 export default function Home() {
-  const { t } = useT();
+  const { t, lang } = useT();
   const app = useApp();
   const iq = cyberIQ(app.best);
   const [nick, setNick] = useState(app.nickname);
+  const [draft, setDraft] = useState("");
   const valid = /^[\p{L}\p{N} ._-]{2,24}$/u.test(nick.trim());
+
+  function check(e: React.FormEvent) {
+    e.preventDefault();
+    if (!draft.trim()) return;
+    handoff.put(draft);
+    app.go("scan");
+  }
 
   return (
     <div className="home">
       <section className="hero">
         <div className="hero-copy">
-          <span className="eyebrow">{t("tagline")}</span>
-          <h1>CYBERGUARD <span>TJ</span></h1>
-          <p className="lead">{t("slogan")}</p>
-          <form className="nick" onSubmit={(e) => { e.preventDefault(); if (valid) app.setNickname(nick.trim()); }}>
-            <label htmlFor="nick">{app.nickname ? `${t("hello")}, ${app.nickname}!` : t("nickname")}</label>
-            <div className="row">
-              <input id="nick" value={nick} maxLength={24} placeholder={t("nickname_ph")} onChange={(e) => setNick(e.target.value)} />
-              <button className="btn" disabled={!valid || nick.trim() === app.nickname}>{t("save")}</button>
-            </div>
+          <h1>{t("home_h1")}</h1>
+          <p className="lead">{t("home_lead")}</p>
+          <form className="hero-form" onSubmit={check}>
+            <label htmlFor="quick" className="sr-only">{t("scan_ph")}</label>
+            <textarea id="quick" rows={3} value={draft} placeholder={t("scan_ph")} onChange={(e) => setDraft(e.target.value)}
+              onKeyDown={(e) => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) check(e); }} />
+            <button className="btn primary big" disabled={!draft.trim()}>{t("scan_btn")}</button>
           </form>
-          {!app.online && <p className="note">{t("offline_hint")}</p>}
         </div>
-        <div className="hero-iq card">
-          <Ring value={iq.value} label={t("cyber_iq")} sub={t(`lvl_${iq.level}` as TKey)} size={150} />
-          <ul className="iq-parts">
-            {MODULES.map((m) => (
-              <li key={m}><span>{t(`part_${m}` as TKey)}</span><div className="mini"><div style={{ width: `${iq.parts[m]}%` }} /></div><b>{iq.parts[m]}</b></li>
-            ))}
-          </ul>
-        </div>
+        <figure className="hero-demo">
+          <div className="sms">
+            <div className="sms-from">✉️ {tr(DEMO.sender, lang)}</div>
+            <XRayText text={tr(DEMO.steps[0].messages[0].text, lang)} compact />
+          </div>
+          <figcaption>{t("home_demo")}. {t("xray_hint")}</figcaption>
+        </figure>
       </section>
 
-      <section className="pillars">
-        <button className="pillar learn" onClick={() => app.go("academy")}>
-          <span className="pill-icon">🎓</span><h3>{t("home_learn")}</h3><p>{t("home_learn_d")}</p><span className="go">{t("nav_academy")} →</span>
-        </button>
-        <button className="pillar detect" onClick={() => app.go("scan")}>
-          <span className="pill-icon">🔍</span><h3>{t("home_detect")}</h3><p>{t("home_detect_d")}</p><span className="go">{t("nav_scan")} →</span>
-        </button>
-        <button className="pillar defend" onClick={() => app.go("sim")}>
-          <span className="pill-icon">🛡️</span><h3>{t("home_defend")}</h3><p>{t("home_defend_d")}</p><span className="go">{t("nav_sim")} →</span>
-        </button>
+      <section className="path" aria-labelledby="path-h">
+        <h2 id="path-h">{t("home_path")}</h2>
+        <ol>
+          {PATH.map((p) => (
+            <li key={p.page}>
+              <button className="path-step" onClick={() => app.go(p.page)}>
+                <span className="path-n" aria-hidden>{p.n}</span>
+                <span className="path-body">
+                  <b>{p.icon} {t(`path${p.n}_t` as TKey)}</b>
+                  <span>{t(`path${p.n}_d` as TKey)}</span>
+                </span>
+              </button>
+            </li>
+          ))}
+        </ol>
       </section>
 
-      <section className="quick">
-        <button className="card quick-item" onClick={() => app.go("lab")}><span>🚨</span>{t("lab_title")}</button>
-        <button className="card quick-item" onClick={() => app.go("challenge")}><span>🏆</span>{t("chg_title")}</button>
-        <button className="card quick-item" onClick={() => app.go("intel")}><span>📊</span>{t("intel_title")}</button>
+      <section className="me">
+        <div className="card me-iq">
+          <Ring value={iq.value} label={t("cyber_iq")} sub={t(`lvl_${iq.level}` as TKey)} size={132} />
+          <div className="me-side">
+            <form className="nick" onSubmit={(e) => { e.preventDefault(); if (valid) app.setNickname(nick.trim()); }}>
+              <label htmlFor="nick">{app.nickname ? `${t("hello")}, ${app.nickname}!` : t("nickname")}</label>
+              <div className="row">
+                <input id="nick" value={nick} maxLength={24} placeholder={t("nickname_ph")} onChange={(e) => setNick(e.target.value)} />
+                <button className="btn" disabled={!valid || nick.trim() === app.nickname}>{t("save")}</button>
+              </div>
+            </form>
+            <ul className="iq-parts">
+              {MODULES.map((m) => (
+                <li key={m}><span>{t(`part_${m}` as TKey)}</span><div className="mini"><div style={{ width: `${iq.parts[m]}%` }} /></div><b>{iq.parts[m]}</b></li>
+              ))}
+            </ul>
+            <p className="muted small">{t("iq_hint")}</p>
+          </div>
+        </div>
+        <div className="more">
+          <h2>{t("home_more")}</h2>
+          <button className="more-item" onClick={() => app.go("academy")}><span aria-hidden>🎓</span>{t("ac_title")}</button>
+          <button className="more-item" onClick={() => app.go("challenge")}><span aria-hidden>🏆</span>{t("chg_title")}</button>
+          <button className="more-item" onClick={() => app.go("intel")}><span aria-hidden>📊</span>{t("intel_title")}</button>
+          {!app.online && <p className="note small">{t("offline_hint")}</p>}
+        </div>
       </section>
     </div>
   );

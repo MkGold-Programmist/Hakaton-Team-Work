@@ -70,3 +70,14 @@ export function shuffle<T>(arr: T[], seed = Math.random()): T[] {
   }
   return a;
 }
+
+/** "How it works": the 3 steps of a page, so nobody has to guess what to do. Steps come as "a|b|c". */
+export function HowTo({ steps }: { steps: string }) {
+  const { t } = useT();
+  return (
+    <details className="howto" open>
+      <summary>{t("how")}</summary>
+      <ol>{steps.split("|").map((s) => <li key={s}>{s}</li>)}</ol>
+    </details>
+  );
+}

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useApp } from "../appContext";
-import { PageHead } from "../components/ui";
+import { HowTo, PageHead } from "../components/ui";
 import { LESSONS, tr } from "../content";
 import { useT } from "../i18n";
 import { scoreQuiz } from "../lib/scoring";
@@ -87,6 +87,7 @@ export default function Academy() {
       <PageHead title={t("ac_title")} sub={t("ac_sub")}>
         <div className="progress-pill">{done}/{LESSONS.length}</div>
       </PageHead>
+      <HowTo steps={t("help_ac")} />
       <div className="grid cards">
         {LESSONS.map((l, i) => {
           const best = app.best.academy?.[l.id];

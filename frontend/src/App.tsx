@@ -11,16 +11,21 @@ import IncidentLab from "./pages/IncidentLab";
 import Academy from "./pages/Academy";
 import Challenge from "./pages/Challenge";
 import Intel from "./pages/Intel";
+import Hunt from "./pages/Hunt";
 
 const PAGES: { id: Page; key: TKey; icon: string }[] = [
   { id: "home", key: "nav_home", icon: "🏠" },
   { id: "scan", key: "nav_scan", icon: "🔍" },
+  { id: "hunt", key: "nav_hunt", icon: "🖍️" },
   { id: "sim", key: "nav_sim", icon: "💬" },
   { id: "lab", key: "nav_lab", icon: "🚨" },
   { id: "academy", key: "nav_academy", icon: "🎓" },
   { id: "challenge", key: "nav_challenge", icon: "🏆" },
   { id: "intel", key: "nav_intel", icon: "📊" },
 ];
+
+// Phones get the five most used sections; the rest are one tap away on the home screen.
+const MOBILE: Page[] = ["home", "scan", "hunt", "sim", "challenge"];
 
 const pageFromHash = (): Page => {
   const h = window.location.hash.replace("#", "") as Page;
@@ -103,7 +108,9 @@ export default function App() {
     online, engines, nickname: saved.nickname, best: saved.best, scans: saved.scans,
     setNickname: (n) => setSaved((s) => ({ ...s, nickname: n })),
     record, logScan, go,
-  }), [online, engines, saved.nickname, saved.best, saved.scans, record, logScan, go]);
+    huntBest: saved.hunt,
+    recordHunt: (score) => setSaved((s) => ({ ...s, hunt: Math.max(s.hunt, score) })),
+  }), [online, engines, saved.nickname, saved.best, saved.scans, saved.hunt, record, logScan, go]);
 
   const setLang = (l: Lang) => setSaved((s) => ({ ...s, lang: l }));
 
@@ -113,12 +120,16 @@ export default function App() {
         <div className="shell">
           <header className="topbar">
             <button className="brand" onClick={() => go("home")} aria-label="CYBERGUARD TJ">
-              <span className="brand-mark">🛡️</span>
+              <span className="brand-mark" aria-hidden>
+                <svg viewBox="0 0 32 32" width="30" height="30"><path d="M16 2 4 6.5v8.2c0 7.6 5.1 13.2 12 15.3 6.9-2.1 12-7.7 12-15.3V6.5L16 2Z" fill="var(--green)" /><path d="m10.5 16 4 4 7-8" fill="none" stroke="#fff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" /></svg>
+              </span>
               <span className="brand-text">CYBERGUARD <b>TJ</b></span>
             </button>
             <nav className="topnav" aria-label="main">
               {PAGES.slice(1).map((p) => (
-                <button key={p.id} className={page === p.id ? "active" : ""} onClick={() => go(p.id)}>{t(p.key)}</button>
+                <button key={p.id} className={page === p.id ? "active" : ""} aria-current={page === p.id ? "page" : undefined} onClick={() => go(p.id)}>
+                  <span aria-hidden>{p.icon}</span>{t(p.key)}
+                </button>
               ))}
             </nav>
             <div className="topbar-right">
@@ -133,6 +144,9 @@ export default function App() {
             </div>
           </header>
 
+          {!online && page !== "home" && (
+            <div className="offline-strip" role="status">{t("offline")}: {t("offline_hint")}</div>
+          )}
           <main className="content">
             {page === "home" && <Home />}
             {page === "scan" && <Scanner />}
@@ -141,10 +155,11 @@ export default function App() {
             {page === "academy" && <Academy />}
             {page === "challenge" && <Challenge />}
             {page === "intel" && <Intel />}
+            {page === "hunt" && <Hunt />}
           </main>
 
           <nav className="bottomnav" aria-label="mobile">
-            {PAGES.slice(0, 6).map((p) => (
+            {PAGES.filter((p) => MOBILE.includes(p.id)).map((p) => (
               <button key={p.id} className={page === p.id ? "active" : ""} onClick={() => go(p.id)}>
                 <span>{p.icon}</span><small>{t(p.key)}</small>
               </button>

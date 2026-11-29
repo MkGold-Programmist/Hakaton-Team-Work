@@ -143,6 +143,7 @@ export default function Home() {
           <button className="more-item" onClick={() => app.go("academy")}><IconTile name="academy" size={19} /><span>{t("ac_title")}</span><Icon name="arrow" size={18} className="more-go" /></button>
           <button className="more-item" onClick={() => app.go("challenge")}><IconTile name="challenge" size={19} /><span>{t("chg_title")}</span><Icon name="arrow" size={18} className="more-go" /></button>
           <button className="more-item" onClick={() => app.go("intel")}><IconTile name="intel" size={19} /><span>{t("intel_title")}</span><Icon name="arrow" size={18} className="more-go" /></button>
+          <button className="more-item" onClick={() => app.go("widget")}><IconTile name="widget" size={19} /><span>{t("home_widget")}</span><Icon name="arrow" size={18} className="more-go" /></button>
         </div>
       </section>
     </div>

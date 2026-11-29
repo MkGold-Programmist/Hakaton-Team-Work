@@ -35,6 +35,7 @@ const ICONS = {
   hourglass: [p("M6 2h12"), p("M6 22h12"), p("M7 2v4l5 6 5-6V2"), p("M7 22v-4l5-6 5 6v4")],
   flag: [p("M4 22V4"), p("M4 4h13l-2 4 2 4H4")],
   bolt: [p("M13 2 3 14h9l-1 8 10-12h-9z")],
+  widget: [["rect", { x: 3, y: 3, width: 7, height: 7, rx: 1.5 }], ["rect", { x: 14, y: 3, width: 7, height: 7, rx: 1.5 }], ["rect", { x: 3, y: 14, width: 7, height: 7, rx: 1.5 }], p("M17.5 14v7M14 17.5h7")],
   live: [["circle", { cx: 12, cy: 12, r: 2 }], p("M16.2 7.8a6 6 0 0 1 0 8.4"), p("M7.8 16.2a6 6 0 0 1 0-8.4"), p("M19.1 4.9a10 10 0 0 1 0 14.2"), p("M4.9 19.1a10 10 0 0 1 0-14.2")],
 } satisfies Record<string, Shape[]>;
 

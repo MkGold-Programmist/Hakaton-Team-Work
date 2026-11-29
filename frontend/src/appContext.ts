@@ -2,7 +2,7 @@ import { createContext, useContext } from "react";
 import type { BestScores, Module, ScanResult } from "./types";
 import type { ScanLog } from "./lib/store";
 
-export type Page = "home" | "scan" | "sim" | "lab" | "academy" | "challenge" | "intel" | "hunt" | "call" | "story" | "rogues" | "trainers" | "help";
+export type Page = "home" | "scan" | "sim" | "lab" | "academy" | "challenge" | "intel" | "hunt" | "call" | "story" | "rogues" | "trainers" | "help" | "widget";
 
 export interface AppState {
   online: boolean;

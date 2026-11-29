@@ -60,7 +60,7 @@ const ru = {
   create_room: "Создать комнату", join_room: "Войти", room_code: "Код комнаты", players: "Участники",
   waiting_host: "Ждём, когда ведущий начнёт…", start_game: "Начать игру", next_question: "Следующий вопрос",
   answered: "Ответили", you_got: "Вы получили", game_over: "Игра окончена", rank: "Место",
-  live_offline: "Онлайн-комнаты работают при запущенном backend (WebSocket).",
+  live_offline: "Онлайн-комнаты работают при подключённом сервере.",
   need_nick: "Сначала укажите ник на главной.", connection_lost: "Соединение потеряно",
   global_board: "Общий рейтинг", local_board: "Рейтинг на этом устройстве", no_data: "Пока нет данных",
   // intel
@@ -320,6 +320,15 @@ const ru = {
   rp_channel_default: "SMS / мессенджер / звонок (нужное подчеркнуть)",
   act_help: "Куда обращаться",
   du_draw: "Ничья! Сыграйте ещё одну дуэль.",
+  lr_or: "или",
+  lr_how: "Создайте комнату на компьютере или проекторе, а друзья войдут по коду со своих телефонов. Игра идёт по шагам ведущего.",
+  lr_invite: "Скажите друзьям код комнаты — они откроют «Игра → Онлайн-комната» и введут его.",
+  lr_gone: "Комната не найдена или уже закрыта.",
+  lr_full: "Комната заполнена.",
+  lr_retry: "Связь прервалась, пробую снова…",
+  lr_skip: "Показать ответ сейчас",
+  lr_leave: "Выйти из комнаты",
+  lr_place: "Ваше место",
 };
 
 type Dict = typeof ru;
@@ -378,7 +387,7 @@ const tg: Dict = {
   create_room: "Ҳуҷра сохтан", join_room: "Ворид шудан", room_code: "Коди ҳуҷра", players: "Иштирокчиён",
   waiting_host: "Интизорем, ки баранда оғоз кунад…", start_game: "Оғози бозӣ", next_question: "Саволи навбатӣ",
   answered: "Ҷавоб доданд", you_got: "Шумо гирифтед", game_over: "Бозӣ тамом шуд", rank: "Ҷой",
-  live_offline: "Ҳуҷраҳои онлайн ҳангоми фаъол будани backend (WebSocket) кор мекунанд.",
+  live_offline: "Ҳуҷраҳои онлайн бо сервери пайваст кор мекунанд.",
   need_nick: "Аввал дар саҳифаи асосӣ тахаллус нависед.", connection_lost: "Пайваст қатъ шуд",
   global_board: "Рейтинги умумӣ", local_board: "Рейтинг дар ин дастгоҳ", no_data: "Ҳоло маълумот нест",
   intel_title: "Омори санҷишҳо", intel_sub: "Омори беноми санҷишҳо: кадом нақшаҳо бештар вомехӯранд.",
@@ -637,6 +646,15 @@ const tg: Dict = {
   rp_channel_default: "SMS / мессенҷер / занг (лозимаро қайд кунед)",
   act_help: "Ба куҷо муроҷиат",
   du_draw: "Мусовӣ! Боз як дуэл бозӣ кунед.",
+  lr_or: "ё",
+  lr_how: "Ҳуҷраро дар компютер ё проектор созед, дӯстон бо рамз аз телефонҳояшон ворид мешаванд. Бозӣ бо қадамҳои баранда меравад.",
+  lr_invite: "Рамзи ҳуҷраро ба дӯстон гӯед — онҳо «Бозӣ → Ҳуҷраи онлайн»-ро кушода, рамзро ворид мекунанд.",
+  lr_gone: "Ҳуҷра ёфт нашуд ё пӯшида шуд.",
+  lr_full: "Ҳуҷра пур аст.",
+  lr_retry: "Алоқа қатъ шуд, боз кӯшиш мекунам…",
+  lr_skip: "Ҷавобро ҳозир нишон додан",
+  lr_leave: "Аз ҳуҷра баромадан",
+  lr_place: "Ҷойи шумо",
 };
 
 const en: Dict = {
@@ -693,7 +711,7 @@ const en: Dict = {
   create_room: "Create room", join_room: "Join", room_code: "Room code", players: "Players",
   waiting_host: "Waiting for the host to start…", start_game: "Start game", next_question: "Next question",
   answered: "Answered", you_got: "You got", game_over: "Game over", rank: "Rank",
-  live_offline: "Live rooms need the backend running (WebSocket).",
+  live_offline: "Live rooms need the server to be connected.",
   need_nick: "Set a nickname on the home page first.", connection_lost: "Connection lost",
   global_board: "Global leaderboard", local_board: "Leaderboard on this device", no_data: "No data yet",
   intel_title: "Check statistics", intel_sub: "Anonymous scan statistics: which schemes show up most.",
@@ -952,6 +970,15 @@ const en: Dict = {
   rp_channel_default: "SMS / messenger / call (underline as needed)",
   act_help: "Where to report",
   du_draw: "A draw! Play another duel.",
+  lr_or: "or",
+  lr_how: "Create a room on a laptop or projector and friends join by code from their phones. The host moves the game on.",
+  lr_invite: "Tell friends the room code: they open «Game → Live room» and enter it.",
+  lr_gone: "Room not found or already closed.",
+  lr_full: "The room is full.",
+  lr_retry: "Connection hiccup, retrying…",
+  lr_skip: "Reveal now",
+  lr_leave: "Leave the room",
+  lr_place: "Your place",
 };
 
 export const DICTS: Record<Lang, Dict> = { ru, tg, en };

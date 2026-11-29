@@ -15,6 +15,7 @@ from fastapi import FastAPI, HTTPException, Query, Request, WebSocket
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import JSONResponse, RedirectResponse
+from pydantic import BaseModel, Field
 
 from . import accounts, duels, scoring
 from .analyzer import ThreatScanner, llm
@@ -22,6 +23,7 @@ from .challenge import RoomManager
 from .config import settings
 from .content import by_id, load_all
 from .db import Database
+from .live import LiveError, LiveRooms
 from .ratelimit import RateLimiter
 from .schemas import (
     AcademySubmit,
@@ -92,6 +94,7 @@ class State:
     db: Database
     scanner: ThreatScanner
     hub: Hub
+    live: LiveRooms
 
 
 state = State()
@@ -121,6 +124,7 @@ def ensure_ready() -> None:
         state.scanner = ThreatScanner(state.content, settings)
         ch = state.content["challenge"]
         state.hub = Hub(RoomManager(ch["items"], duration=ch["time_per_question"]))
+        state.live = LiveRooms(state.db, ch["items"], ch["time_per_question"])
         state.ready = True
         log.info("Ready: engines=%s db=%s", state.scanner.engines, state.db.dialect)
 
@@ -500,6 +504,63 @@ def generate_quiz(req: QuizRequest, request: Request) -> dict[str, Any]:
 
 
 # ---------------- CHALLENGE (live) ----------------
+# ---------------- LIVE ROOMS over HTTP (work on serverless hosting too) ----------------
+class LiveJoin(BaseModel):
+    name: str = Field(min_length=1, max_length=24)
+    host_key: str | None = None
+
+
+class LivePlayer(BaseModel):
+    player_id: str = Field(min_length=4, max_length=40)
+
+
+class LiveAnswer(LivePlayer):
+    scam: bool
+
+
+def _live(fn):  # type: ignore[no-untyped-def]
+    try:
+        return fn()
+    except LiveError as exc:
+        raise HTTPException(exc.status, str(exc)) from exc
+
+
+@app.post("/api/live", tags=["Онлайн-игра"], summary="Создать комнату", response_model=Room,
+          responses={429: {"description": "Слишком много комнат с одного адреса."}})
+def live_create(request: Request) -> dict[str, str]:
+    """Комната живёт в базе данных, игроки опрашивают `GET /api/live/{code}` примерно раз в секунду.
+    Работает и на Vercel (нужен общий `DATABASE_URL`, чтобы все экземпляры видели одну комнату)."""
+    _limit(room_limiter, request)
+    return _live(state.live.create)
+
+
+@app.post("/api/live/{code}/join", tags=["Онлайн-игра"], summary="Войти в комнату",
+          responses={404: {"description": "Нет такой комнаты."}, 409: {"description": "Комната заполнена."}})
+def live_join(code: str, req: LiveJoin) -> dict[str, Any]:
+    """Ведущий передаёт `host_key`, полученный при создании. В ответе `player_id` — его передают в остальные запросы."""
+    return _live(lambda: state.live.join(code, req.name, req.host_key))
+
+
+@app.get("/api/live/{code}", tags=["Онлайн-игра"], summary="Состояние комнаты")
+def live_state(code: str, player: str | None = None) -> dict[str, Any]:
+    """state: lobby → question → reveal → … → finished. Пока идёт вопрос, `remaining_ms` — сколько осталось.
+    Когда время вышло или ответили все, первый же запрос переводит комнату в reveal."""
+    return _live(lambda: state.live.state(code, player))
+
+
+@app.post("/api/live/{code}/next", tags=["Онлайн-игра"], summary="Следующий шаг (только ведущий)",
+          responses={403: {"description": "Это может только ведущий."}})
+def live_next(code: str, req: LivePlayer) -> dict[str, Any]:
+    _live(lambda: state.live.next(code, req.player_id))
+    return state.live.state(code, req.player_id)
+
+
+@app.post("/api/live/{code}/answer", tags=["Онлайн-игра"], summary="Ответить на вопрос",
+          responses={409: {"description": "Уже ответили или время вышло."}})
+def live_answer(code: str, req: LiveAnswer) -> dict[str, int]:
+    return {"points": _live(lambda: state.live.answer(code, req.player_id, req.scam))}
+
+
 @app.post("/api/challenge/rooms", tags=["Онлайн-игра"], summary="Создать комнату", response_model=Room,
           responses={429: {"description": "Слишком много комнат с одного адреса."}})
 def create_room(request: Request) -> dict[str, str]:

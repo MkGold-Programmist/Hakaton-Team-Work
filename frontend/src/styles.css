@@ -4134,3 +4134,40 @@ h3 .icon-tile {
 @media (prefers-reduced-motion: reduce) {
   .rp-steps li, .duel-board li, .aq-spark, .du-verdict, .pop-in, .rp-draft { animation: none; }
 }
+
+/* live room over HTTP */
+.lr-name {
+  display: grid;
+  gap: 0.3rem;
+  font-weight: 700;
+  font-size: 0.9rem;
+  width: min(320px, 100%);
+}
+.lr-name input {
+  background: var(--paper);
+  border: 2px solid var(--line);
+  border-radius: 12px;
+  padding: 0.6rem 0.9rem;
+  min-height: 46px;
+  font-size: 16px;
+}
+.lr-name input:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+.lr-ava {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+}
+.live .duel-board li {
+  grid-template-columns: 1.6rem 36px 1fr auto auto;
+}
+.live .btn.ghost.small-btn {
+  justify-self: center;
+}

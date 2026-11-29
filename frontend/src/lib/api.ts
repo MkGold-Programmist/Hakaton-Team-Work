@@ -95,3 +95,23 @@ export function wsUrl(code: string): string {
   u.pathname = `/ws/challenge/${encodeURIComponent(code)}`;
   return u.toString();
 }
+
+export interface LivePlayer { id: string; name: string; score: number; rank: number; host: boolean }
+export interface LiveState {
+  code: string; state: "lobby" | "question" | "reveal" | "finished"; index: number; total: number; duration: number;
+  players: LivePlayer[]; answered: number; remaining_ms: number;
+  you: { is_host: boolean; answered: boolean; points: number | null | undefined };
+  question: I18n | null; reveal: { scam: boolean; explain: I18n; last: boolean } | null;
+}
+
+/** Live rooms over plain HTTP (polling), so they work on serverless hosting too. */
+export const liveApi = {
+  create: () => post<{ code: string; host_key: string }>("/api/live", {}),
+  join: (code: string, name: string, host_key?: string) =>
+    post<{ player_id: string; is_host: boolean; code: string }>(`/api/live/${encodeURIComponent(code)}/join`, { name, host_key }),
+  state: (code: string, player: string) =>
+    request<LiveState>(`/api/live/${encodeURIComponent(code)}?player=${encodeURIComponent(player)}`, undefined, 8000),
+  next: (code: string, player_id: string) => post<LiveState>(`/api/live/${encodeURIComponent(code)}/next`, { player_id }),
+  answer: (code: string, player_id: string, scam: boolean) =>
+    post<{ points: number }>(`/api/live/${encodeURIComponent(code)}/answer`, { player_id, scam }),
+};

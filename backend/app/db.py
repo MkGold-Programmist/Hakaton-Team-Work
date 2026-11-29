@@ -61,6 +61,34 @@ CREATE TABLE IF NOT EXISTS duel_results (
     UNIQUE (code, player_id)
 );
 CREATE INDEX IF NOT EXISTS idx_duel_results_player ON duel_results(player_id);
+CREATE TABLE IF NOT EXISTS live_rooms (
+    code TEXT PRIMARY KEY,
+    host_key_hash TEXT NOT NULL,
+    host_player TEXT,
+    items TEXT NOT NULL,
+    state TEXT NOT NULL,
+    idx INTEGER NOT NULL,
+    started_ms BIGINT NOT NULL,
+    duration INTEGER NOT NULL,
+    created_ms BIGINT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS live_players (
+    id TEXT PRIMARY KEY,
+    code TEXT NOT NULL REFERENCES live_rooms(code) ON DELETE CASCADE,
+    name TEXT NOT NULL,
+    score INTEGER NOT NULL,
+    streak INTEGER NOT NULL,
+    joined_ms BIGINT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_live_players_code ON live_players(code);
+CREATE TABLE IF NOT EXISTS live_answers (
+    code TEXT NOT NULL REFERENCES live_rooms(code) ON DELETE CASCADE,
+    idx INTEGER NOT NULL,
+    player_id TEXT NOT NULL REFERENCES live_players(id) ON DELETE CASCADE,
+    correct INTEGER NOT NULL,
+    points INTEGER NOT NULL,
+    PRIMARY KEY (code, idx, player_id)
+);
 """
 
 

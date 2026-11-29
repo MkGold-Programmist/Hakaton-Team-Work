@@ -1,0 +1,689 @@
+{
+  "version": 1,
+  "thresholds": {
+    "suspicious": 25,
+    "dangerous": 60
+  },
+  "rules": [
+    {
+      "id": "sensitive_data",
+      "category": "credentials",
+      "weight": 35,
+      "keywords": [
+        "cvv",
+        "cvc",
+        "код из смс",
+        "смс-код",
+        "смс код",
+        "sms-код",
+        "sms код",
+        "пин-код",
+        "пин код",
+        "пароль",
+        "срок действия карты",
+        "номер карты",
+        "данные карты",
+        "реквизиты карты",
+        "кодовое слово",
+        "рамзи",
+        "коди sms",
+        "коди смс",
+        "коди тасдиқ",
+        "рақами корт",
+        "маълумоти корт",
+        "password",
+        "one-time code",
+        "verification code",
+        "card number",
+        "pin code",
+        "card details"
+      ],
+      "title": {
+        "ru": "Запрос секретных данных",
+        "tg": "Талаби маълумоти махфӣ",
+        "en": "Request for secret data"
+      },
+      "explain": {
+        "ru": "Банк, оператор и госорганы никогда не просят CVV, ПИН-код, пароль или код из SMS. Это главный признак мошенничества.",
+        "tg": "Бонк, оператор ва мақомоти давлатӣ ҳеҷ гоҳ CVV, PIN, парол ё коди SMS-ро талаб намекунанд. Ин нишонаи асосии қаллобӣ аст.",
+        "en": "Banks, operators and government agencies never ask for a CVV, PIN, password or SMS code. This is the number one scam sign."
+      }
+    },
+    {
+      "id": "card_number",
+      "category": "credentials",
+      "weight": 25,
+      "regex": "\\d{4}[ -]?\\d{4}[ -]?\\d{4}[ -]?\\d{4}",
+      "title": {
+        "ru": "В тексте номер карты",
+        "tg": "Дар матн рақами корт ҳаст",
+        "en": "Card number in the text"
+      },
+      "explain": {
+        "ru": "Номер карты в переписке: либо его у вас выманивают, либо просят перевести деньги на чужую карту.",
+        "tg": "Рақами корт дар мукотиба: ё онро аз шумо мегиранд, ё хоҳиш мекунанд, ки ба корти бегона пул гузаронед.",
+        "en": "A card number in a chat means someone either wants yours or wants you to send money to a stranger's card."
+      }
+    },
+    {
+      "id": "account_block",
+      "category": "threat",
+      "weight": 20,
+      "keywords": [
+        "заблокирован",
+        "блокировк",
+        "приостановлен",
+        "будет закрыт",
+        "арест счета",
+        "арест счёта",
+        "списание средств",
+        "подозрительная операция",
+        "баста шуд",
+        "маҳдуд шуд",
+        "масдуд",
+        "амалиёти шубҳанок",
+        "blocked",
+        "suspended",
+        "will be closed",
+        "locked",
+        "suspicious transaction",
+        "будет удален",
+        "будет удалён",
+        "нест карда мешавад",
+        "will be deleted"
+      ],
+      "title": {
+        "ru": "Угроза блокировкой",
+        "tg": "Таҳдид бо бастан",
+        "en": "Threat of blocking"
+      },
+      "explain": {
+        "ru": "Мошенники пугают блокировкой карты или счёта, чтобы вы действовали на эмоциях и не успели проверить информацию.",
+        "tg": "Қаллобон бо бастани корт ё суратҳисоб метарсонанд, то шумо бо ҳаяҷон амал кунед ва фурсати санҷиш надошта бошед.",
+        "en": "Scammers threaten to block your card or account so you act on fear instead of checking."
+      }
+    },
+    {
+      "id": "urgency",
+      "category": "pressure",
+      "weight": 15,
+      "keywords": [
+        "срочно",
+        "немедленно",
+        "в течение 24",
+        "в течение часа",
+        "в течение 30 минут",
+        "последнее предупреждение",
+        "сегодня же",
+        "успейте",
+        "фавран",
+        "зуд",
+        "дар давоми 24",
+        "огоҳии охирин",
+        "urgent",
+        "immediately",
+        "within 24",
+        "act now",
+        "final warning",
+        "last chance",
+        "через 24 час",
+        "пас аз 24 соат",
+        "in 24 hours",
+        "до конца дня",
+        "то охири рӯз",
+        "by the end of the day"
+      ],
+      "title": {
+        "ru": "Давление срочностью",
+        "tg": "Фишор бо шитоб",
+        "en": "Pressure through urgency"
+      },
+      "explain": {
+        "ru": "Искусственная спешка отключает критическое мышление. Настоящие организации дают время на проверку.",
+        "tg": "Шитоби сунъӣ тафаккури интиқодиро хомӯш мекунад. Ташкилотҳои воқеӣ барои санҷиш вақт медиҳанд.",
+        "en": "Artificial urgency switches off critical thinking. Real organisations give you time to check."
+      }
+    },
+    {
+      "id": "link_call_to_action",
+      "category": "pressure",
+      "weight": 10,
+      "keywords": [
+        "перейдите по ссылке",
+        "по ссылке",
+        "нажмите на",
+        "авторизуйтесь",
+        "подтвердите данные",
+        "подтвердите личность",
+        "обновите данные",
+        "войдите в",
+        "аз рӯи истинод",
+        "истинодро пахш",
+        "пахш кунед",
+        "тасдиқ кунед",
+        "click here",
+        "click the link",
+        "verify your",
+        "log in to",
+        "confirm your",
+        "подтвердите вход",
+        "вурудро тасдиқ",
+        "confirm login"
+      ],
+      "title": {
+        "ru": "Призыв перейти по ссылке",
+        "tg": "Даъват ба гузаштан аз истинод",
+        "en": "Call to follow a link"
+      },
+      "explain": {
+        "ru": "Ссылка в неожиданном сообщении часто ведёт на поддельный сайт, похожий на настоящий. Открывайте сайт банка вручную или через официальное приложение.",
+        "tg": "Истинод дар паёми ногаҳонӣ аксар вақт ба сайти қалбакӣ мебарад. Сайти бонкро худатон ё тавассути барномаи расмӣ кушоед.",
+        "en": "A link in an unexpected message often leads to a fake look-alike site. Open the bank's site yourself or use its official app."
+      }
+    },
+    {
+      "id": "payment_request",
+      "category": "money",
+      "weight": 20,
+      "keywords": [
+        "переведите",
+        "перевести деньги",
+        "оплатите",
+        "предоплат",
+        "комиссию",
+        "внесите",
+        "отправьте деньги",
+        "пополните",
+        "страховой взнос",
+        "оплата за оформление",
+        "пул гузаронед",
+        "пардохт кунед",
+        "пешпардохт",
+        "ҳаққи хизмат",
+        "transfer the money",
+        "pay a fee",
+        "prepayment",
+        "send money",
+        "processing fee",
+        "на эту карту",
+        "на мою карту",
+        "ба ин корт",
+        "ба корти ман",
+        "to this card",
+        "to my card"
+      ],
+      "title": {
+        "ru": "Требование заплатить",
+        "tg": "Талаби пардохт",
+        "en": "Demand for payment"
+      },
+      "explain": {
+        "ru": "Просьба заплатить «комиссию», «предоплату» или «взнос», чтобы что-то получить, — классическая схема обмана.",
+        "tg": "Хоҳиши пардохти «комиссия», «пешпардохт» ё «ҳаққи хизмат» барои гирифтани чизе — нақшаи маъмулии фиреб аст.",
+        "en": "Being asked to pay a 'fee', 'deposit' or 'prepayment' to receive something is a classic fraud pattern."
+      }
+    },
+    {
+      "id": "prize",
+      "category": "bait",
+      "weight": 15,
+      "keywords": [
+        "вы выиграли",
+        "выигрыш",
+        "приз",
+        "розыгрыш",
+        "лотере",
+        "компенсаци",
+        "положена выплата",
+        "бесплатно получить",
+        "бурдед",
+        "ҷоиза",
+        "тӯҳфа",
+        "қуръакашӣ",
+        "you won",
+        "you have won",
+        "winner",
+        "prize",
+        "lottery",
+        "free gift"
+      ],
+      "title": {
+        "ru": "Слишком хорошее предложение",
+        "tg": "Пешниҳоди аз ҳад хуб",
+        "en": "Too good to be true"
+      },
+      "explain": {
+        "ru": "Неожиданный выигрыш или выплата — приманка. В конце почти всегда просят данные карты или «небольшую комиссию».",
+        "tg": "Бурди ногаҳонӣ ё пардохт — дом аст. Дар охир қариб ҳамеша маълумоти корт ё «комиссияи хурд» мепурсанд.",
+        "en": "An unexpected prize or payout is bait. It almost always ends with a request for card details or a 'small fee'."
+      }
+    },
+    {
+      "id": "impersonation",
+      "category": "authority",
+      "weight": 15,
+      "keywords": [
+        "служба безопасности",
+        "сотрудник банка",
+        "специалист банка",
+        "следователь",
+        "полиция",
+        "мвд",
+        "гкнб",
+        "налоговая",
+        "центробанк",
+        "нацбанк",
+        "национальный банк",
+        "хадамоти амният",
+        "корманди бонк",
+        "бонки миллӣ",
+        "милиса",
+        "security department",
+        "security service",
+        "bank employee",
+        "police officer"
+      ],
+      "title": {
+        "ru": "Представляются официальным лицом",
+        "tg": "Худро шахси расмӣ муаррифӣ мекунанд",
+        "en": "Claims to be an official"
+      },
+      "explain": {
+        "ru": "Мошенники часто называют себя сотрудниками банка, полиции или госорганов. Положите трубку и сами перезвоните по официальному номеру.",
+        "tg": "Қаллобон аксар худро корманди бонк, милиса ё мақомоти давлатӣ меноманд. Телефонро гузоред ва худатон ба рақами расмӣ занг занед.",
+        "en": "Scammers often pose as bank staff, police or officials. Hang up and call the official number yourself."
+      }
+    },
+    {
+      "id": "secrecy",
+      "category": "manipulation",
+      "weight": 15,
+      "keywords": [
+        "не кладите трубку",
+        "никому не говорите об этом",
+        "не говорите родным",
+        "не сообщайте родственникам",
+        "держите в тайне",
+        "это конфиденциальн",
+        "телефонро нагузоред",
+        "ба наздиконатон нагӯед",
+        "keep this secret",
+        "don't tell your family",
+        "do not hang up"
+      ],
+      "title": {
+        "ru": "Требование секретности",
+        "tg": "Талаби махфият",
+        "en": "Demand for secrecy"
+      },
+      "explain": {
+        "ru": "Просьба «никому не говорить» и «не класть трубку» нужна, чтобы вас не отговорили близкие.",
+        "tg": "Хоҳиши «ба касе нагӯед» ва «телефонро нагузоред» барои он аст, ки наздикон шуморо бознадоранд.",
+        "en": "'Tell no one' and 'don't hang up' are there so that family can't talk you out of it."
+      }
+    },
+    {
+      "id": "relative_trouble",
+      "category": "emotion",
+      "weight": 20,
+      "keywords": [
+        "мама, это я",
+        "мам, это я",
+        "это я, ",
+        "у меня новый номер",
+        "мой новый номер",
+        "попал в беду",
+        "попал в аварию",
+        "задержала полиция",
+        "срочно нужны деньги",
+        "модар, ин ман",
+        "рақами нави ман",
+        "ба садама",
+        "mom, it's me",
+        "my new number",
+        "i'm in trouble",
+        "телефон сел",
+        "пишу с чужого",
+        "телефон хомӯш шуд",
+        "аз телефони бегона",
+        "my phone died",
+        "someone else's phone"
+      ],
+      "title": {
+        "ru": "Давление на эмоции",
+        "tg": "Фишор ба эҳсосот",
+        "en": "Emotional pressure"
+      },
+      "explain": {
+        "ru": "«Близкий попал в беду и пишет с нового номера» — частая схема. Перезвоните человеку на его старый номер.",
+        "tg": "«Наздикатон ба мушкил афтод ва аз рақами нав менависад» — нақшаи маъмул. Ба рақами кӯҳнаи ӯ занг занед.",
+        "en": "'A relative is in trouble, writing from a new number' is a common trick. Call them back on their old number."
+      }
+    },
+    {
+      "id": "job_offer",
+      "category": "bait",
+      "weight": 15,
+      "keywords": [
+        "работа в россии",
+        "высокая зарплата",
+        "без опыта",
+        "зарплата от",
+        "оформление патента",
+        "патент за",
+        "билет за счет",
+        "кор дар русия",
+        "маоши баланд",
+        "бе таҷриба",
+        "work abroad",
+        "easy money",
+        "high salary",
+        "no experience needed"
+      ],
+      "title": {
+        "ru": "Подозрительная вакансия",
+        "tg": "Ҷои кори шубҳанок",
+        "en": "Suspicious job offer"
+      },
+      "explain": {
+        "ru": "Фейковые вакансии для мигрантов обещают большие деньги, а потом требуют оплату «оформления» или паспортные данные.",
+        "tg": "Ҷойҳои кории қалбакӣ барои муҳоҷирон пули зиёд ваъда медиҳанд, баъд пули «расмиятдарорӣ» ё маълумоти шиносномаро талаб мекунанд.",
+        "en": "Fake jobs for migrant workers promise big pay, then ask for a 'processing' fee or passport details."
+      }
+    },
+    {
+      "id": "remote_access",
+      "category": "credentials",
+      "weight": 30,
+      "keywords": [
+        "anydesk",
+        "teamviewer",
+        "rustdesk",
+        "удаленный доступ",
+        "удалённый доступ",
+        "демонстрацию экрана",
+        "демонстрация экрана",
+        "установите приложение",
+        "скачайте приложение",
+        "барномаро насб",
+        "намоиши экран",
+        "screen sharing",
+        "remote access",
+        "install the app"
+      ],
+      "title": {
+        "ru": "Просят удалённый доступ",
+        "tg": "Дастрасии фосилавӣ мехоҳанд",
+        "en": "Remote access request"
+      },
+      "explain": {
+        "ru": "Через AnyDesk, TeamViewer или демонстрацию экрана мошенник видит ваши коды и управляет телефоном.",
+        "tg": "Тавассути AnyDesk, TeamViewer ё намоиши экран қаллоб кодҳои шуморо мебинад ва телефонро идора мекунад.",
+        "en": "With AnyDesk, TeamViewer or screen sharing a scammer can see your codes and control your phone."
+      }
+    },
+    {
+      "id": "investment",
+      "category": "bait",
+      "weight": 25,
+      "keywords": [
+        "криптовалют",
+        "гарантированный доход",
+        "доход в день",
+        "пассивный доход",
+        "удвоим",
+        "без риска",
+        "инвестируйте",
+        "даромади кафолатнок",
+        "даромад дар як рӯз",
+        "guaranteed profit",
+        "double your money",
+        "risk-free",
+        "% в день",
+        "% дар як рӯз",
+        "% per day",
+        "profit per day",
+        "invest from",
+        "in crypto"
+      ],
+      "title": {
+        "ru": "Обещание лёгкого дохода",
+        "tg": "Ваъдаи даромади осон",
+        "en": "Promise of easy profit"
+      },
+      "explain": {
+        "ru": "Гарантированного дохода без риска не бывает. Так работают финансовые пирамиды и фейковые криптобиржи.",
+        "tg": "Даромади кафолатнок бе хатар вуҷуд надорад. Пирамидаҳои молиявӣ ва биржаҳои криптои қалбакӣ ҳамин тавр кор мекунанд.",
+        "en": "There is no guaranteed risk-free profit. That is how Ponzi schemes and fake crypto exchanges work."
+      }
+    },
+    {
+      "id": "delivery",
+      "category": "bait",
+      "weight": 10,
+      "keywords": [
+        "посылка",
+        "доставк",
+        "курьер",
+        "таможн",
+        "бастаи почта",
+        "интиқол",
+        "parcel",
+        "delivery",
+        "customs"
+      ],
+      "title": {
+        "ru": "Тема доставки",
+        "tg": "Мавзӯи интиқол",
+        "en": "Delivery topic"
+      },
+      "explain": {
+        "ru": "Фейковые «доставки» и «оплата через сайт продавца» — частая ловушка на маркетплейсах и в объявлениях.",
+        "tg": "«Интиқоли» қалбакӣ ва «пардохт тавассути сайти фурӯшанда» — доми маъмул дар эълонҳо.",
+        "en": "Fake 'delivery' and 'pay via the seller's site' links are a common trap on marketplaces."
+      }
+    },
+    {
+      "id": "legit_hint",
+      "category": "reassurance",
+      "weight": -15,
+      "keywords": [
+        "никому не сообщайте код",
+        "никому не сообщайте этот код",
+        "никому не сообщайте пароль",
+        "сотрудники банка никогда не",
+        "кодро ба касе",
+        "ҳеҷ гоҳ кодро",
+        "never share this code",
+        "do not share this code"
+      ],
+      "title": {
+        "ru": "Есть предупреждение о безопасности",
+        "tg": "Огоҳии бехатарӣ ҳаст",
+        "en": "Contains a safety warning"
+      },
+      "explain": {
+        "ru": "Настоящие сервисные сообщения обычно предупреждают никому не сообщать код. Это немного снижает риск, но не гарантирует безопасность.",
+        "tg": "Паёмҳои воқеӣ одатан огоҳ мекунанд, ки кодро ба касе нагӯед. Ин хатарро каме кам мекунад, вале кафолат намедиҳад.",
+        "en": "Genuine service messages usually warn you never to share the code. That lowers the risk a little but is no guarantee."
+      }
+    }
+  ],
+  "url_checks": {
+    "shorteners": [
+      "bit.ly",
+      "tinyurl.com",
+      "goo.gl",
+      "t.co",
+      "cutt.ly",
+      "is.gd",
+      "clck.ru",
+      "vk.cc",
+      "rb.gy",
+      "shorturl.at",
+      "ow.ly",
+      "tiny.cc"
+    ],
+    "risky_tlds": [
+      "xyz",
+      "top",
+      "click",
+      "icu",
+      "live",
+      "online",
+      "site",
+      "tk",
+      "ml",
+      "ga",
+      "cf",
+      "gq",
+      "buzz",
+      "rest",
+      "monster",
+      "cyou",
+      "sbs",
+      "cfd",
+      "zip",
+      "mov",
+      "quest",
+      "fun"
+    ],
+    "host_keywords": [
+      "login",
+      "verify",
+      "secure",
+      "bonus",
+      "update",
+      "account",
+      "wallet",
+      "card",
+      "gift",
+      "prize",
+      "support",
+      "confirm",
+      "unlock",
+      "auth",
+      "kompensac",
+      "vyplat"
+    ],
+    "checks": {
+      "ip_host": {
+        "weight": 30,
+        "title": {
+          "ru": "Ссылка на IP-адрес",
+          "tg": "Истинод ба IP-суроға",
+          "en": "Link to a raw IP address"
+        },
+        "explain": {
+          "ru": "Настоящие сервисы используют доменное имя, а не набор цифр.",
+          "tg": "Хидматҳои воқеӣ номи домен истифода мебаранд, на рақамҳо.",
+          "en": "Real services use a domain name, not a string of digits."
+        }
+      },
+      "shortener": {
+        "weight": 20,
+        "title": {
+          "ru": "Сокращённая ссылка",
+          "tg": "Истиноди кӯтоҳшуда",
+          "en": "Shortened link"
+        },
+        "explain": {
+          "ru": "Сокращатель скрывает настоящий адрес сайта.",
+          "tg": "Кӯтоҳкунанда суроғаи аслии сайтро пинҳон мекунад.",
+          "en": "A link shortener hides the real destination."
+        }
+      },
+      "punycode": {
+        "weight": 30,
+        "title": {
+          "ru": "Домен-двойник (punycode)",
+          "tg": "Домени дугона (punycode)",
+          "en": "Look-alike domain (punycode)"
+        },
+        "explain": {
+          "ru": "Адрес с «xn--» может выглядеть как настоящий, но состоять из похожих букв другого алфавита.",
+          "tg": "Суроға бо «xn--» метавонад ба аслӣ монанд бошад, вале аз ҳарфҳои алифбои дигар иборат аст.",
+          "en": "An 'xn--' address can look like the real one but use look-alike letters from another alphabet."
+        }
+      },
+      "risky_tld": {
+        "weight": 20,
+        "title": {
+          "ru": "Подозрительная доменная зона",
+          "tg": "Минтақаи домени шубҳанок",
+          "en": "Risky domain zone"
+        },
+        "explain": {
+          "ru": "Дешёвые доменные зоны (.xyz, .top, .click и др.) часто используют для одноразовых фишинговых сайтов.",
+          "tg": "Минтақаҳои арзон (.xyz, .top, .click ва ғ.) аксар барои сайтҳои фишингии якрӯза истифода мешаванд.",
+          "en": "Cheap zones like .xyz, .top or .click are often used for throwaway phishing sites."
+        }
+      },
+      "http_only": {
+        "weight": 10,
+        "title": {
+          "ru": "Нет защищённого соединения",
+          "tg": "Пайвасти ҳифзшуда нест",
+          "en": "No secure connection"
+        },
+        "explain": {
+          "ru": "Адрес начинается с http://, а не https://. Вводить на таком сайте данные нельзя.",
+          "tg": "Суроға бо http:// оғоз мешавад, на https://. Дар чунин сайт маълумот ворид накунед.",
+          "en": "The address uses http://, not https://. Never enter data on such a site."
+        }
+      },
+      "at_symbol": {
+        "weight": 25,
+        "title": {
+          "ru": "Символ @ в адресе",
+          "tg": "Аломати @ дар суроға",
+          "en": "@ sign in the address"
+        },
+        "explain": {
+          "ru": "Всё, что стоит до «@», браузер игнорирует. Этим маскируют настоящий адрес.",
+          "tg": "Браузер ҳама чизи пеш аз «@»-ро нодида мегирад. Бо ин суроғаи аслиро пинҳон мекунанд.",
+          "en": "Browsers ignore everything before '@'. It is used to disguise the real address."
+        }
+      },
+      "many_subdomains": {
+        "weight": 15,
+        "title": {
+          "ru": "Слишком много поддоменов",
+          "tg": "Зердоменҳои аз ҳад зиёд",
+          "en": "Too many subdomains"
+        },
+        "explain": {
+          "ru": "Адрес вида bank.tj.secure-login.xyz принадлежит не банку, а последней части — secure-login.xyz.",
+          "tg": "Суроғаи монанди bank.tj.secure-login.xyz ба бонк не, балки ба қисми охир — secure-login.xyz тааллуқ дорад.",
+          "en": "An address like bank.tj.secure-login.xyz belongs to its last part, secure-login.xyz, not to the bank."
+        }
+      },
+      "keyword_host": {
+        "weight": 15,
+        "title": {
+          "ru": "Приманка в имени сайта",
+          "tg": "Дом дар номи сайт",
+          "en": "Bait words in the site name"
+        },
+        "explain": {
+          "ru": "Слова login, verify, secure, bonus в домене — типичный приём фишинговых сайтов.",
+          "tg": "Калимаҳои login, verify, secure, bonus дар домен — усули маъмули сайтҳои фишингӣ.",
+          "en": "Words like login, verify, secure or bonus in a domain are a typical phishing trick."
+        }
+      },
+      "digit_lookalike": {
+        "weight": 10,
+        "title": {
+          "ru": "Цифры вместо букв",
+          "tg": "Рақамҳо ба ҷои ҳарфҳо",
+          "en": "Digits replacing letters"
+        },
+        "explain": {
+          "ru": "Замена букв цифрами (0 вместо o, 1 вместо l) — способ подделать известное имя.",
+          "tg": "Иваз кардани ҳарфҳо бо рақамҳо (0 ба ҷои o, 1 ба ҷои l) — усули қалбакӣ кардани номи маъруф.",
+          "en": "Swapping letters for digits (0 for o, 1 for l) is a way to fake a known name."
+        }
+      }
+    }
+  }
+}

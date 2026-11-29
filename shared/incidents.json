@@ -1,0 +1,90 @@
+{
+  "version": 1,
+  "scoring": { "critical": 15, "critical_late": 7, "useful": 5, "harmful": -20 },
+  "incidents": [
+    {
+      "id": "card_leak",
+      "difficulty": 2,
+      "title": { "ru": "Данные карты утекли", "tg": "Маълумоти корт фош шуд", "en": "Card details leaked" },
+      "briefing": {
+        "ru": "5 минут назад вы ввели номер карты, CVV и код из SMS на сайте «разблокировки карты». Только что пришло SMS о списании 1 200 сомони. Действуйте: каждая минута важна.",
+        "tg": "5 дақиқа пеш шумо рақами корт, CVV ва коди SMS-ро дар сайти «кушодани корт» ворид кардед. Ҳозир SMS дар бораи гирифтани 1 200 сомонӣ омад. Амал кунед: ҳар дақиқа муҳим аст.",
+        "en": "Five minutes ago you entered your card number, CVV and SMS code on a 'card unblocking' site. An SMS just arrived: 1,200 somoni debited. Act now, every minute counts."
+      },
+      "actions": [
+        { "id": "block_card", "kind": "critical", "deadline": 1,
+          "label": { "ru": "Заблокировать карту в официальном приложении банка", "tg": "Кортро дар барномаи расмии бонк бастан", "en": "Block the card in the bank's official app" },
+          "explain": { "ru": "Первое действие: блокировка останавливает новые списания.", "tg": "Амали аввал: бастан гирифтани навбатии пулро қатъ мекунад.", "en": "Step one: blocking stops any further debits." } },
+        { "id": "call_bank", "kind": "critical", "deadline": 3,
+          "label": { "ru": "Позвонить в банк по номеру на обороте карты и оспорить операцию", "tg": "Ба рақами пушти корт ба бонк занг зада, амалиётро эътироз кардан", "en": "Call the bank using the number on the card and dispute the debit" },
+          "explain": { "ru": "Чем быстрее банк узнает о мошенничестве, тем выше шанс вернуть деньги.", "tg": "Ҳар қадар бонк зудтар огоҳ шавад, имкони баргардондани пул ҳамон қадар зиёд аст.", "en": "The sooner the bank knows, the better the chance of getting money back." } },
+        { "id": "check_tx", "kind": "critical", "deadline": 3,
+          "label": { "ru": "Проверить последние операции и сохранить скриншоты", "tg": "Амалиёти охиринро санҷида, скриншотҳоро нигоҳ доштан", "en": "Review recent transactions and save screenshots" },
+          "explain": { "ru": "Доказательства понадобятся банку и милиции.", "tg": "Далелҳо барои бонк ва милиса лозим мешаванд.", "en": "The bank and police will need the evidence." } },
+        { "id": "change_pass", "kind": "critical", "deadline": 4,
+          "label": { "ru": "Сменить пароль онлайн-банка и почты", "tg": "Пароли бонки онлайн ва почтаро иваз кардан", "en": "Change your online banking and email passwords" },
+          "explain": { "ru": "Если пароль мог утечь, мошенник войдёт снова.", "tg": "Агар парол фош шуда бошад, қаллоб боз ворид мешавад.", "en": "If a password may have leaked, the scammer can get back in." } },
+        { "id": "report_police", "kind": "useful",
+          "label": { "ru": "Подать заявление в милицию", "tg": "Ба милиса ариза додан", "en": "File a police report" },
+          "explain": { "ru": "Заявление нужно для расследования и иногда для возврата средств.", "tg": "Ариза барои тафтиш ва баъзан барои баргардондани пул лозим аст.", "en": "A report is needed for an investigation and sometimes for a refund." } },
+        { "id": "reissue_card", "kind": "useful",
+          "label": { "ru": "Заказать перевыпуск карты", "tg": "Корти навро фармоиш додан", "en": "Order a replacement card" },
+          "explain": { "ru": "Старые реквизиты скомпрометированы навсегда.", "tg": "Маълумоти кӯҳна абадан фош шудааст.", "en": "The old card details are compromised for good." } },
+        { "id": "warn_family", "kind": "useful",
+          "label": { "ru": "Рассказать близким о схеме", "tg": "Ба наздикон дар бораи нақша нақл кардан", "en": "Tell family about the scam" },
+          "explain": { "ru": "Ту же схему часто запускают по всем контактам.", "tg": "Ҳамин нақшаро аксар ба ҳама тамосҳо истифода мебаранд.", "en": "The same scheme often targets everyone you know." } },
+        { "id": "reply_scammer", "kind": "harmful",
+          "label": { "ru": "Написать мошенникам и потребовать вернуть деньги", "tg": "Ба қаллобон навишта, баргардондани пулро талаб кардан", "en": "Message the scammers and demand the money back" },
+          "explain": { "ru": "Мошенники не вернут деньги, зато попробуют выманить ещё.", "tg": "Қаллобон пулро барнамегардонанд, балки боз фиреб доданӣ мешаванд.", "en": "They won't return anything; they'll try to take more." } },
+        { "id": "hack_back", "kind": "harmful",
+          "label": { "ru": "Взломать или «положить» сайт мошенников в ответ", "tg": "Дар ҷавоб сайти қаллобонро рахна ё хомӯш кардан", "en": "Hack or take down the scammers' site in revenge" },
+          "explain": { "ru": "Ответная атака незаконна даже против преступника, может уничтожить улики и не вернёт деньги. Защита — это блокировка, восстановление и заявление.", "tg": "Ҳамлаи ҷавобӣ ҳатто бар зидди ҷинояткор ғайриқонунӣ аст, далелҳоро нобуд карда метавонад ва пулро барнамегардонад. Ҳифз — ин бастан, барқарор кардан ва ариза аст.", "en": "Hacking back is illegal even against criminals, can destroy evidence and won't return the money. Defence means blocking, recovering and reporting." } },
+        { "id": "pay_recovery", "kind": "harmful",
+          "label": { "ru": "Заплатить «специалисту», который обещает вернуть деньги", "tg": "Ба «мутахассис», ки баргардондани пулро ваъда медиҳад, пардохт кардан", "en": "Pay a 'specialist' who promises to recover the money" },
+          "explain": { "ru": "«Возврат денег за комиссию» — вторая волна того же обмана.", "tg": "«Баргардондани пул барои комиссия» — мавҷи дуюми ҳамон фиреб аст.", "en": "'Recovery for a fee' is the second wave of the same scam." } },
+        { "id": "wait", "kind": "harmful",
+          "label": { "ru": "Подождать: может, больше ничего не спишут", "tg": "Интизор шудан: шояд дигар чизе нагиранд", "en": "Wait and hope nothing else gets debited" },
+          "explain": { "ru": "Пока вы ждёте, мошенники выводят остаток.", "tg": "То шумо интизоред, қаллобон боқимондаро мегиранд.", "en": "While you wait, they drain the rest." } }
+      ]
+    },
+    {
+      "id": "telegram_hijack",
+      "difficulty": 2,
+      "title": { "ru": "Telegram взломан", "tg": "Telegram рахна шуд", "en": "Telegram hijacked" },
+      "briefing": {
+        "ru": "Друзья пишут, что от вашего имени просят деньги в долг. В Telegram вы видите незнакомое устройство «Windows, Лагос». Верните контроль над аккаунтом.",
+        "tg": "Дӯстон менависанд, ки аз номи шумо пул қарз мепурсанд. Дар Telegram дастгоҳи ношинос «Windows, Лагос» намоён аст. Назорати аккаунтро баргардонед.",
+        "en": "Friends say someone using your name is asking them for loans. Telegram shows an unknown device, 'Windows, Lagos'. Take back control of your account."
+      },
+      "actions": [
+        { "id": "terminate_sessions", "kind": "critical", "deadline": 1,
+          "label": { "ru": "Завершить все другие сеансы (Настройки → Устройства)", "tg": "Ҳамаи сеансҳои дигарро қатъ кардан (Танзимот → Дастгоҳҳо)", "en": "End all other sessions (Settings → Devices)" },
+          "explain": { "ru": "Это выкидывает взломщика из аккаунта.", "tg": "Ин рахнагарро аз аккаунт берун мекунад.", "en": "This kicks the attacker out of the account." } },
+        { "id": "enable_2fa", "kind": "critical", "deadline": 2,
+          "label": { "ru": "Включить облачный пароль (двухэтапная проверка)", "tg": "Пароли абрӣ (санҷиши думарҳила)-ро фаъол кардан", "en": "Turn on a cloud password (two-step verification)" },
+          "explain": { "ru": "Без второго пароля одного кода из SMS снова хватит для взлома.", "tg": "Бе пароли дуюм боз як коди SMS барои рахна кофӣ мешавад.", "en": "Without a second password, one SMS code is enough to break in again." } },
+        { "id": "warn_contacts", "kind": "critical", "deadline": 3,
+          "label": { "ru": "Предупредить контакты, что просьбы о деньгах писали не вы", "tg": "Тамосҳоро огоҳ кардан, ки хоҳиши пулро шумо нанавиштаед", "en": "Warn contacts that the money requests weren't from you" },
+          "explain": { "ru": "Так вы защитите друзей от потери денег.", "tg": "Ҳамин тавр дӯстонро аз гум кардани пул ҳифз мекунед.", "en": "This protects your friends from losing money." } },
+        { "id": "check_email", "kind": "useful",
+          "label": { "ru": "Проверить и защитить почту для восстановления", "tg": "Почтаи барқароркуниро санҷида, ҳифз кардан", "en": "Check and secure the recovery email" },
+          "explain": { "ru": "Если почта взломана, аккаунт снова уведут.", "tg": "Агар почта рахна шуда бошад, аккаунтро боз мегиранд.", "en": "If the email is compromised, the account will be taken again." } },
+        { "id": "check_sim", "kind": "useful",
+          "label": { "ru": "Позвонить оператору, если SIM-карта перестала работать", "tg": "Агар SIM-корт кор накунад, ба оператор занг задан", "en": "Call your operator if the SIM stopped working" },
+          "explain": { "ru": "Перевыпуск SIM на чужое имя — способ перехватывать коды.", "tg": "Иваз кардани SIM ба номи бегона — усули дуздидани кодҳо.", "en": "A SIM swap is a way to intercept your codes." } },
+        { "id": "report_support", "kind": "useful",
+          "label": { "ru": "Сообщить в официальную поддержку Telegram через приложение", "tg": "Ба дастгирии расмии Telegram тавассути барнома хабар додан", "en": "Report it to official Telegram support in the app" },
+          "explain": { "ru": "Поддержка поможет, если доступ не удаётся вернуть.", "tg": "Дастгирӣ кӯмак мекунад, агар дастрасиро баргардонда натавонед.", "en": "Support can help if you can't regain access yourself." } },
+        { "id": "share_code", "kind": "harmful",
+          "label": { "ru": "Отправить код восстановления «поддержке», которая написала в личку", "tg": "Коди барқароркуниро ба «дастгирӣ», ки ба шахсӣ навишт, фиристодан", "en": "Send the recovery code to 'support' that messaged you privately" },
+          "explain": { "ru": "Настоящая поддержка не пишет первой и не просит коды.", "tg": "Дастгирии воқеӣ аввал наменависад ва кодро намепурсад.", "en": "Real support never messages first or asks for codes." } },
+        { "id": "hack_back", "kind": "harmful",
+          "label": { "ru": "Вычислить взломщика и взломать его в ответ", "tg": "Рахнагарро ёфта, дар ҷавоб ӯро рахна кардан", "en": "Track down the attacker and hack them back" },
+          "explain": { "ru": "Ответный взлом — преступление, и он не вернёт вам аккаунт. Защита — это сеансы, 2FA и предупреждение контактов.", "tg": "Рахнаи ҷавобӣ ҷиноят аст ва аккаунтро барнамегардонад. Ҳифз — ин сеансҳо, 2FA ва огоҳ кардани тамосҳо.", "en": "Hacking back is a crime and won't recover your account. Defence means sessions, 2FA and warning contacts." } },
+        { "id": "new_account", "kind": "harmful",
+          "label": { "ru": "Создать новый аккаунт и забыть о старом", "tg": "Аккаунти нав сохта, кӯҳнаро фаромӯш кардан", "en": "Create a new account and forget the old one" },
+          "explain": { "ru": "Взломщик продолжит обманывать ваших друзей от вашего имени.", "tg": "Рахнагар аз номи шумо фиреб додани дӯстонро давом медиҳад.", "en": "The attacker keeps scamming your friends in your name." } }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,278 @@
+{
+  "version": 1,
+  "scenarios": [
+    {
+      "id": "bank_sms",
+      "category": "bank",
+      "difficulty": 1,
+      "channel": "sms",
+      "title": { "ru": "Карта заблокирована", "tg": "Корт баста шуд", "en": "Card blocked" },
+      "sender": { "ru": "BANK-INFO", "tg": "BANK-INFO", "en": "BANK-INFO" },
+      "steps": [
+        {
+          "messages": [
+            { "text": {
+              "ru": "Уважаемый клиент! Ваша карта временно заблокирована из-за подозрительной операции. Для разблокировки срочно подтвердите данные: http://bank-tj.secure-unlock.xyz",
+              "tg": "Мизоҷи муҳтарам! Корти шумо бинобар амалиёти шубҳанок муваққатан баста шуд. Барои кушодан фавран маълумотро тасдиқ кунед: http://bank-tj.secure-unlock.xyz",
+              "en": "Dear customer! Your card has been temporarily blocked due to a suspicious transaction. To unblock it, urgently confirm your details: http://bank-tj.secure-unlock.xyz"
+            } }
+          ],
+          "question": { "ru": "Что вы сделаете?", "tg": "Шумо чӣ кор мекунед?", "en": "What do you do?" },
+          "options": [
+            { "id": "a", "points": 0,
+              "text": { "ru": "Перейду по ссылке и введу данные карты", "tg": "Аз истинод гузашта, маълумоти кортро ворид мекунам", "en": "Open the link and enter my card details" },
+              "feedback": { "ru": "Это фишинговый сайт. Данные карты сразу попадут к мошенникам.", "tg": "Ин сайти фишингӣ аст. Маълумоти корт фавран ба дасти қаллобон меафтад.", "en": "It's a phishing site. Your card details go straight to the scammers." } },
+            { "id": "b", "points": 40,
+              "text": { "ru": "Отвечу на SMS и спрошу, что случилось", "tg": "Ба SMS ҷавоб дода, мепурсам, ки чӣ шуд", "en": "Reply to the SMS and ask what happened" },
+              "feedback": { "ru": "Ссылку вы не открыли, это хорошо. Но ответ показывает мошенникам, что номер активен, и они начнут атаку заново.", "tg": "Истинодро накушодед — хуб. Аммо ҷавоб ба қаллобон нишон медиҳад, ки рақам фаъол аст ва онҳо ҳамларо давом медиҳанд.", "en": "Good that you didn't open the link, but replying tells scammers the number is live and they will keep going." } },
+            { "id": "c", "points": 100,
+              "text": { "ru": "Не открою ссылку и позвоню в банк по номеру с обратной стороны карты", "tg": "Истинодро намекушоям ва ба рақами пушти корт ба бонк занг мезанам", "en": "Ignore the link and call the bank using the number on the back of my card" },
+              "feedback": { "ru": "Верно! Домен secure-unlock.xyz не принадлежит банку, а банк никогда не просит данные карты по ссылке.", "tg": "Дуруст! Домени secure-unlock.xyz ба бонк тааллуқ надорад ва бонк ҳеҷ гоҳ маълумоти кортро тавассути истинод намепурсад.", "en": "Correct! secure-unlock.xyz isn't the bank's domain, and banks never ask for card details via a link." } }
+          ]
+        }
+      ],
+      "red_flags": [
+        { "ru": "Срочность и угроза блокировкой", "tg": "Шитоб ва таҳдиди бастан", "en": "Urgency and a blocking threat" },
+        { "ru": "Домен .xyz вместо официального сайта банка", "tg": "Домени .xyz ба ҷои сайти расмии бонк", "en": "A .xyz domain instead of the bank's official site" },
+        { "ru": "http:// без защищённого соединения", "tg": "http:// бе пайвасти ҳифзшуда", "en": "http:// with no secure connection" }
+      ]
+    },
+    {
+      "id": "security_call",
+      "category": "vishing",
+      "difficulty": 2,
+      "channel": "call",
+      "title": { "ru": "Звонок «службы безопасности»", "tg": "Занги «хадамоти амният»", "en": "A 'security department' call" },
+      "sender": { "ru": "+992 ** *** ** 07", "tg": "+992 ** *** ** 07", "en": "+992 ** *** ** 07" },
+      "steps": [
+        {
+          "messages": [
+            { "text": {
+              "ru": "Здравствуйте, служба безопасности банка. С вашей карты пытаются перевести 4 800 сомони. Если это не вы, мы отменим операцию. Сейчас вам придёт код, продиктуйте его.",
+              "tg": "Ассалому алейкум, хадамоти амнияти бонк. Аз корти шумо 4 800 сомонӣ гузарониданӣ ҳастанд. Агар ин шумо набошед, амалиётро бекор мекунем. Ҳозир ба шумо код меояд, онро гӯед.",
+              "en": "Hello, this is the bank's security department. Someone is trying to transfer 4,800 somoni from your card. If it's not you, we'll cancel it. You'll get a code now, please read it out."
+            } }
+          ],
+          "question": { "ru": "Вам пришёл код. Ваши действия?", "tg": "Ба шумо код омад. Амали шумо?", "en": "The code arrives. What do you do?" },
+          "options": [
+            { "id": "a", "points": 0,
+              "text": { "ru": "Продиктую код, чтобы спасти деньги", "tg": "Кодро мегӯям, то пулро наҷот диҳам", "en": "Read out the code to save my money" },
+              "feedback": { "ru": "Этот код подтверждает перевод мошенникам. Именно его они и ждали.", "tg": "Ин код гузаронидани пулро ба қаллобон тасдиқ мекунад. Маҳз ҳаминро интизор буданд.", "en": "That code confirms the transfer to the scammers. It's exactly what they wanted." } },
+            { "id": "b", "points": 100,
+              "text": { "ru": "Положу трубку и сам перезвоню в банк по официальному номеру", "tg": "Телефонро мегузорам ва худам ба рақами расмии бонк занг мезанам", "en": "Hang up and call the bank's official number myself" },
+              "feedback": { "ru": "Правильно! Банк никогда не просит продиктовать код. Перезвонив сами, вы точно говорите с банком.", "tg": "Дуруст! Бонк ҳеҷ гоҳ хоҳиш намекунад, ки кодро гӯед. Худатон занг зада, бо бонки воқеӣ гап мезанед.", "en": "Right! A bank never asks you to read out a code. Calling back yourself means you're really talking to the bank." } },
+            { "id": "c", "points": 40,
+              "text": { "ru": "Спрошу имя и должность сотрудника", "tg": "Ному вазифаи кормандро мепурсам", "en": "Ask for the employee's name and position" },
+              "feedback": { "ru": "Мошенник легко назовёт любое имя. Проверить его по телефону невозможно, нужно класть трубку.", "tg": "Қаллоб ба осонӣ ҳар номеро мегӯяд. Санҷидани он тавассути телефон ғайриимкон аст, бояд телефонро гузошт.", "en": "A scammer will happily give any name. You can't verify it on the call, so hang up." } }
+          ]
+        },
+        {
+          "messages": [
+            { "text": {
+              "ru": "Не кладите трубку! Если прервётесь, деньги спишутся. Чтобы защитить их, установите приложение для проверки, ссылку отправим в SMS.",
+              "tg": "Телефонро нагузоред! Агар қатъ кунед, пул гум мешавад. Барои ҳифз барномаи санҷиширо насб кунед, истинодро бо SMS мефиристем.",
+              "en": "Do not hang up! If you disconnect, the money will be gone. To protect it, install our verification app; we'll text you the link."
+            } }
+          ],
+          "question": { "ru": "Звонящий давит. Что делать?", "tg": "Зангзананда фишор меорад. Чӣ бояд кард?", "en": "The caller is pushing hard. What now?" },
+          "options": [
+            { "id": "a", "points": 100,
+              "text": { "ru": "Прерву звонок, ничего не буду устанавливать", "tg": "Зангро қатъ мекунам, ҳеҷ чизро насб намекунам", "en": "End the call and install nothing" },
+              "feedback": { "ru": "Отлично! «Приложение для проверки» — это программа удалённого доступа. Через неё мошенник управляет телефоном.", "tg": "Аъло! «Барномаи санҷиш» — барномаи дастрасии фосилавӣ аст. Тавассути он қаллоб телефонро идора мекунад.", "en": "Great! The 'verification app' is remote-access software that lets the scammer control your phone." } },
+            { "id": "b", "points": 0,
+              "text": { "ru": "Установлю приложение, раз это для защиты", "tg": "Барномаро насб мекунам, чунки барои ҳифз аст", "en": "Install it, since it's for protection" },
+              "feedback": { "ru": "Так мошенник получает доступ к экрану, SMS и банковскому приложению.", "tg": "Ҳамин тавр қаллоб ба экран, SMS ва барномаи бонкӣ дастрасӣ пайдо мекунад.", "en": "That gives the scammer access to your screen, texts and banking app." } },
+            { "id": "c", "points": 40,
+              "text": { "ru": "Попрошу перезвонить позже", "tg": "Хоҳиш мекунам, ки баъдтар занг зананд", "en": "Ask them to call back later" },
+              "feedback": { "ru": "Лучше, чем выполнять указания. Но они перезвонят с новой легендой. Сразу кладите трубку и звоните в банк сами.", "tg": "Беҳтар аз иҷро кардани дастур. Аммо онҳо бо ривояти нав занг мезананд. Фавран телефонро гузоред ва худатон ба бонк занг занед.", "en": "Better than obeying, but they'll call back with a new story. Hang up and call the bank yourself." } }
+          ]
+        }
+      ],
+      "red_flags": [
+        { "ru": "Просят продиктовать код из SMS", "tg": "Коди SMS-ро мепурсанд", "en": "Asked to read out an SMS code" },
+        { "ru": "«Не кладите трубку» — изоляция от помощи", "tg": "«Телефонро нагузоред» — ҷудо кардан аз кӯмак", "en": "'Don't hang up' cuts you off from help" },
+        { "ru": "Просят установить приложение", "tg": "Насби барномаро талаб мекунанд", "en": "Asked to install an app" }
+      ]
+    },
+    {
+      "id": "telegram_friend",
+      "category": "social",
+      "difficulty": 1,
+      "channel": "telegram",
+      "title": { "ru": "Друг просит проголосовать", "tg": "Дӯст хоҳиши овоз доданро дорад", "en": "A friend asks for a vote" },
+      "sender": { "ru": "Фаррух (друг)", "tg": "Фаррух (дӯст)", "en": "Farrukh (friend)" },
+      "steps": [
+        {
+          "messages": [
+            { "text": {
+              "ru": "Салам! Моя племянница участвует в конкурсе, проголосуй пожалуйста 🙏 Надо войти через Telegram: tg-vote-konkurs.top",
+              "tg": "Салом! Ҷиянам дар озмун иштирок дорад, лутфан овоз деҳ 🙏 Бояд тавассути Telegram ворид шавӣ: tg-vote-konkurs.top",
+              "en": "Hi! My niece is in a contest, please vote 🙏 You need to log in with Telegram: tg-vote-konkurs.top"
+            } }
+          ],
+          "question": { "ru": "Как поступите?", "tg": "Чӣ кор мекунед?", "en": "What do you do?" },
+          "options": [
+            { "id": "a", "points": 0,
+              "text": { "ru": "Перейду и войду через Telegram, это же друг", "tg": "Гузашта, тавассути Telegram ворид мешавам, охир дӯст аст", "en": "Open it and log in with Telegram, it's my friend after all" },
+              "feedback": { "ru": "Сайт запросит номер и код входа, и ваш Telegram угонят. Потом от вашего имени разошлют то же сообщение.", "tg": "Сайт рақам ва коди вурудро мепурсад ва Telegram-и шуморо медузданд. Баъд аз номи шумо ҳамин паёмро мефиристанд.", "en": "The site asks for your number and login code, then hijacks your Telegram and sends the same message from you." } },
+            { "id": "b", "points": 100,
+              "text": { "ru": "Позвоню другу голосом и уточню", "tg": "Ба дӯст бо овоз занг зада, мепурсам", "en": "Call my friend and check" },
+              "feedback": { "ru": "Верно! Скорее всего, аккаунт друга взломан. Сообщите ему, чтобы он завершил чужие сеансы.", "tg": "Дуруст! Эҳтимол аккаунти дӯст рахна шудааст. Ба ӯ хабар диҳед, то сеансҳои бегонаро қатъ кунад.", "en": "Right! The friend's account is probably hacked. Tell them so they can end unknown sessions." } },
+            { "id": "c", "points": 40,
+              "text": { "ru": "Просто проигнорирую", "tg": "Танҳо нодида мегирам", "en": "Just ignore it" },
+              "feedback": { "ru": "Вы в безопасности, но друг не знает о взломе, и пострадают другие его контакты.", "tg": "Шумо дар амон ҳастед, аммо дӯст аз рахна огоҳ нест ва дигар тамосҳояш зарар мебинанд.", "en": "You're safe, but your friend doesn't know they were hacked and their other contacts will suffer." } }
+          ]
+        }
+      ],
+      "red_flags": [
+        { "ru": "Вход через Telegram на стороннем сайте", "tg": "Вуруд тавассути Telegram дар сайти бегона", "en": "Telegram login on a third-party site" },
+        { "ru": "Домен .top", "tg": "Домени .top", "en": "A .top domain" },
+        { "ru": "Давление на дружбу", "tg": "Фишор ба дӯстӣ", "en": "Leaning on friendship" }
+      ]
+    },
+    {
+      "id": "migrant_job",
+      "category": "job",
+      "difficulty": 2,
+      "channel": "telegram",
+      "title": { "ru": "Работа в России", "tg": "Кор дар Русия", "en": "A job in Russia" },
+      "sender": { "ru": "Работа | Вакансии 24/7", "tg": "Кор | Ҷойҳои корӣ 24/7", "en": "Jobs | Vacancies 24/7" },
+      "steps": [
+        {
+          "messages": [
+            { "text": {
+              "ru": "Срочно! Работа на складе в Москве, зарплата от 120 000 руб, без опыта. Билет и жильё за наш счёт. Для брони места оплатите оформление патента 900 сомони на карту 4276 1234 5678 9012.",
+              "tg": "Фавран! Кор дар анбор дар Маскав, маош аз 120 000 рубл, бе таҷриба. Чипта ва манзил аз ҳисоби мо. Барои банд кардани ҷой ҳаққи расмиятдарории патент 900 сомониро ба корти 4276 1234 5678 9012 пардохт кунед.",
+              "en": "Urgent! Warehouse job in Moscow, salary from 120,000 rubles, no experience needed. Ticket and housing on us. To reserve a place, pay the 900 somoni patent processing fee to card 4276 1234 5678 9012."
+            } }
+          ],
+          "question": { "ru": "Что сделаете?", "tg": "Чӣ кор мекунед?", "en": "What do you do?" },
+          "options": [
+            { "id": "a", "points": 0,
+              "text": { "ru": "Оплачу, такую работу упускать нельзя", "tg": "Пардохт мекунам, чунин корро аз даст додан мумкин нест", "en": "Pay, I can't miss a job like this" },
+              "feedback": { "ru": "После оплаты «работодатель» исчезнет. Настоящие работодатели не берут деньги за трудоустройство.", "tg": "Баъди пардохт «корфармо» нопадид мешавад. Корфармоёни воқеӣ барои ба кор гирифтан пул намегиранд.", "en": "After paying, the 'employer' disappears. Real employers don't charge you for hiring." } },
+            { "id": "b", "points": 40,
+              "text": { "ru": "Отправлю паспорт, чтобы сначала проверили документы", "tg": "Шиносномаро мефиристам, то аввал ҳуҷҷатҳоро санҷанд", "en": "Send my passport first so they can check documents" },
+              "feedback": { "ru": "Деньги вы не отправили, но паспортные данные могут использовать для кредитов и регистрации на ваше имя.", "tg": "Пул нафиристодед, аммо маълумоти шиносномаро барои қарз ва бақайдгирӣ ба номи шумо истифода бурда метавонанд.", "en": "You kept your money, but passport data can be used to take loans or register things in your name." } },
+            { "id": "c", "points": 100,
+              "text": { "ru": "Проверю вакансию через официальные службы занятости и не буду платить", "tg": "Ҷои корро тавассути хадамоти расмии шуғл месанҷам ва пардохт намекунам", "en": "Check the job through official employment services and pay nothing" },
+              "feedback": { "ru": "Правильно! Предоплата на личную карту, срочность и «слишком хорошие» условия — классическая схема.", "tg": "Дуруст! Пешпардохт ба корти шахсӣ, шитоб ва шартҳои «аз ҳад хуб» — нақшаи маъмул.", "en": "Correct! Prepayment to a personal card, urgency and too-good terms are the classic pattern." } }
+          ]
+        }
+      ],
+      "red_flags": [
+        { "ru": "Оплата «оформления» на личную карту", "tg": "Пардохти «расмиятдарорӣ» ба корти шахсӣ", "en": "A 'processing fee' paid to a personal card" },
+        { "ru": "Высокая зарплата без опыта", "tg": "Маоши баланд бе таҷриба", "en": "High pay with no experience" },
+        { "ru": "Анонимный канал вместо компании", "tg": "Канали беном ба ҷои ширкат", "en": "An anonymous channel instead of a company" }
+      ]
+    },
+    {
+      "id": "prize",
+      "category": "prize",
+      "difficulty": 1,
+      "channel": "sms",
+      "title": { "ru": "Вы выиграли смартфон", "tg": "Шумо смартфон бурдед", "en": "You won a smartphone" },
+      "sender": { "ru": "PRIZE-TJ", "tg": "PRIZE-TJ", "en": "PRIZE-TJ" },
+      "steps": [
+        {
+          "messages": [
+            { "text": {
+              "ru": "Поздравляем! Ваш номер выиграл смартфон в розыгрыше оператора. Чтобы получить приз, оплатите доставку 35 сомони: bit.ly/priz-tj",
+              "tg": "Табрик! Рақами шумо дар қуръакашии оператор смартфон бурд. Барои гирифтани ҷоиза интиқолро 35 сомонӣ пардохт кунед: bit.ly/priz-tj",
+              "en": "Congratulations! Your number won a smartphone in the operator's prize draw. To receive the prize, pay 35 somoni for delivery: bit.ly/priz-tj"
+            } }
+          ],
+          "question": { "ru": "Ваше решение?", "tg": "Қарори шумо?", "en": "Your decision?" },
+          "options": [
+            { "id": "a", "points": 0,
+              "text": { "ru": "35 сомони — немного, оплачу", "tg": "35 сомонӣ кам аст, пардохт мекунам", "en": "35 somoni isn't much, I'll pay" },
+              "feedback": { "ru": "Мошенникам нужны не 35 сомони, а данные вашей карты. Потом с неё спишут всё.", "tg": "Ба қаллобон 35 сомонӣ не, балки маълумоти корти шумо лозим аст. Баъд ҳама чизро мегиранд.", "en": "They don't want the 35 somoni, they want your card details. Then they drain the card." } },
+            { "id": "b", "points": 100,
+              "text": { "ru": "Это обман: я не участвовал в розыгрыше. Удалю и заблокирую отправителя", "tg": "Ин фиреб аст: ман дар қуръакашӣ иштирок накардаам. Нест мекунам ва фиристандаро манъ мекунам", "en": "It's a scam: I never entered a draw. Delete it and block the sender" },
+              "feedback": { "ru": "Точно! Нельзя выиграть в розыгрыше, в котором не участвовал. Сокращённая ссылка скрывает настоящий сайт.", "tg": "Дуруст! Дар қуръакашие, ки иштирок накардаед, бурда наметавонед. Истиноди кӯтоҳ сайти аслиро пинҳон мекунад.", "en": "Exactly! You can't win a draw you never entered, and the short link hides the real site." } },
+            { "id": "c", "points": 40,
+              "text": { "ru": "Открою ссылку, просто посмотреть", "tg": "Истинодро мекушоям, танҳо барои дидан", "en": "Open the link just to look" },
+              "feedback": { "ru": "Даже просмотр подтверждает активность номера, а сайт может попытаться установить вредоносный файл.", "tg": "Ҳатто дидан фаъол будани рақамро тасдиқ мекунад ва сайт метавонад файли зараровар насб кунад.", "en": "Even looking confirms your number is active, and the site may try to push a malicious file." } }
+          ]
+        }
+      ],
+      "red_flags": [
+        { "ru": "Выигрыш без участия", "tg": "Бурд бе иштирок", "en": "A win without entering" },
+        { "ru": "Плата за получение приза", "tg": "Пардохт барои гирифтани ҷоиза", "en": "Paying to receive a prize" },
+        { "ru": "Сокращённая ссылка", "tg": "Истиноди кӯтоҳ", "en": "A shortened link" }
+      ]
+    },
+    {
+      "id": "marketplace",
+      "category": "marketplace",
+      "difficulty": 3,
+      "channel": "chat",
+      "title": { "ru": "Покупатель с «безопасной сделкой»", "tg": "Харидор бо «аҳдномаи бехатар»", "en": "A buyer with a 'safe deal'" },
+      "sender": { "ru": "Покупатель Алишер", "tg": "Харидор Алишер", "en": "Buyer Alisher" },
+      "steps": [
+        {
+          "messages": [
+            { "text": {
+              "ru": "Здравствуйте, беру ваш велосипед без торга! Я в другом городе, оплачу через безопасную сделку с доставкой. Перейдите по ссылке и введите карту, чтобы получить деньги: dostavka-safe-pay.site",
+              "tg": "Салом, дучархаатонро бе савдо мехарам! Ман дар шаҳри дигар ҳастам, тавассути аҳдномаи бехатар бо интиқол пардохт мекунам. Аз рӯи истинод гузашта, кортро ворид кунед, то пул гиред: dostavka-safe-pay.site",
+              "en": "Hi, I'll take your bike, no haggling! I'm in another city, so I'll pay via a safe deal with delivery. Follow the link and enter your card to receive the money: dostavka-safe-pay.site"
+            } }
+          ],
+          "question": { "ru": "Вы продавец. Что делать?", "tg": "Шумо фурӯшанда ҳастед. Чӣ бояд кард?", "en": "You're the seller. What do you do?" },
+          "options": [
+            { "id": "a", "points": 0,
+              "text": { "ru": "Введу карту, чтобы получить оплату", "tg": "Кортро ворид мекунам, то пул гирам", "en": "Enter my card to get paid" },
+              "feedback": { "ru": "Чтобы получить деньги, нужен только номер карты. Сайт просит CVV и код, а значит, деньги будут не зачислены, а списаны.", "tg": "Барои гирифтани пул танҳо рақами корт лозим аст. Сайт CVV ва код мепурсад, яъне пул на ворид, балки гирифта мешавад.", "en": "Receiving money only needs a card number. The site asks for the CVV and a code, so money gets taken, not paid in." } },
+            { "id": "b", "points": 40,
+              "text": { "ru": "Попрошу покупателя прислать скриншот оплаты", "tg": "Аз харидор скриншоти пардохтро мехоҳам", "en": "Ask the buyer for a payment screenshot" },
+              "feedback": { "ru": "Скриншот легко подделать. Это не защита.", "tg": "Скриншотро ба осонӣ сохтан мумкин аст. Ин ҳифз нест.", "en": "Screenshots are easy to fake. That's no protection." } },
+            { "id": "c", "points": 100,
+              "text": { "ru": "Откажусь от ссылки и предложу встречу или оплату внутри официальной площадки", "tg": "Аз истинод даст кашида, вохӯрӣ ё пардохт дар дохили платформаи расмиро пешниҳод мекунам", "en": "Refuse the link and offer to meet or pay inside the official platform" },
+              "feedback": { "ru": "Верно! Настоящая безопасная сделка работает только внутри самого сайта объявлений, а не по ссылке из чата.", "tg": "Дуруст! Аҳдномаи бехатари воқеӣ танҳо дар дохили худи сайти эълонҳо кор мекунад, на тавассути истинод аз чат.", "en": "Right! A real safe deal only works inside the listing site itself, not via a link from chat." } }
+          ]
+        }
+      ],
+      "red_flags": [
+        { "ru": "«Беру без торга» и спешка", "tg": "«Бе савдо мехарам» ва шитоб", "en": "'No haggling' plus hurry" },
+        { "ru": "Ссылка уводит из официальной площадки", "tg": "Истинод аз платформаи расмӣ берун мебарад", "en": "The link takes you off the official platform" },
+        { "ru": "Ввод карты, чтобы «получить» деньги", "tg": "Ворид кардани корт барои «гирифтани» пул", "en": "Entering a card to 'receive' money" }
+      ]
+    },
+    {
+      "id": "relative",
+      "category": "social",
+      "difficulty": 2,
+      "channel": "whatsapp",
+      "title": { "ru": "«Мама, это я»", "tg": "«Модар, ин ман»", "en": "'Mom, it's me'" },
+      "sender": { "ru": "Неизвестный номер", "tg": "Рақами номаълум", "en": "Unknown number" },
+      "steps": [
+        {
+          "messages": [
+            { "text": {
+              "ru": "Мама, это я, у меня новый номер, старый телефон сломался. Срочно нужны деньги, попал в беду, потом объясню. Переведи 2 000 сомони на эту карту, только никому не говори об этом.",
+              "tg": "Модар, ин ман, рақами нави ман, телефони кӯҳна вайрон шуд. Фавран пул лозим, ба мушкил афтодам, баъд мефаҳмонам. 2 000 сомониро ба ин корт гузарон, танҳо ба касе нагӯ.",
+              "en": "Mom, it's me, my new number, my old phone broke. I urgently need money, I'm in trouble, I'll explain later. Send 2,000 somoni to this card, and don't tell anyone."
+            } }
+          ],
+          "question": { "ru": "Что сделаете?", "tg": "Чӣ кор мекунед?", "en": "What do you do?" },
+          "options": [
+            { "id": "a", "points": 100,
+              "text": { "ru": "Позвоню сыну на старый номер или родственникам", "tg": "Ба писарам ба рақами кӯҳна ё ба хешовандон занг мезанам", "en": "Call my son's old number or other relatives" },
+              "feedback": { "ru": "Правильно! Проверка через другой канал — лучшая защита. Можно задать вопрос, ответ на который знает только родной человек.", "tg": "Дуруст! Санҷиш тавассути канали дигар беҳтарин ҳифз аст. Саволе диҳед, ки ҷавобашро танҳо наздикатон медонад.", "en": "Right! Checking through another channel is the best defence. Ask something only your relative would know." } },
+            { "id": "b", "points": 0,
+              "text": { "ru": "Сразу переведу, ребёнку нужна помощь", "tg": "Фавран мегузаронам, ба фарзанд кӯмак лозим", "en": "Send it right away, my child needs help" },
+              "feedback": { "ru": "Схема играет на страхе за близких. Деньги вернуть почти невозможно.", "tg": "Нақша аз тарс барои наздикон истифода мебарад. Баргардондани пул қариб ғайриимкон аст.", "en": "The scheme plays on fear for loved ones. The money is almost impossible to recover." } },
+            { "id": "c", "points": 40,
+              "text": { "ru": "Попрошу прислать голосовое сообщение", "tg": "Хоҳиш мекунам, ки паёми овозӣ фиристад", "en": "Ask for a voice message" },
+              "feedback": { "ru": "Неплохо, но голос уже можно подделать с помощью ИИ по записям из соцсетей. Надёжнее перезвонить самому.", "tg": "Бад нест, аммо овозро бо ИИ аз сабтҳои шабакаҳои иҷтимоӣ сохтан мумкин аст. Беҳтар худатон занг занед.", "en": "Not bad, but AI can now clone a voice from social media clips. Calling back yourself is safer." } }
+          ]
+        }
+      ],
+      "red_flags": [
+        { "ru": "Новый номер и срочная беда", "tg": "Рақами нав ва мушкили фаврӣ", "en": "A new number and a sudden emergency" },
+        { "ru": "Просьба держать в тайне", "tg": "Хоҳиши махфӣ нигоҳ доштан", "en": "Asked to keep it secret" },
+        { "ru": "Перевод на чужую карту", "tg": "Гузаронидан ба корти бегона", "en": "Transfer to an unknown card" }
+      ]
+    }
+  ]
+}

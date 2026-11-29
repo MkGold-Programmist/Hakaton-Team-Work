@@ -1,0 +1,161 @@
+{
+  "version": 1,
+  "lessons": [
+    {
+      "id": "phishing_basics",
+      "level": 1,
+      "icon": "🎣",
+      "title": { "ru": "Что такое фишинг", "tg": "Фишинг чист", "en": "What phishing is" },
+      "points": [
+        { "ru": "Фишинг — поддельные сообщения и сайты, которые выманивают пароли, коды и данные карт.", "tg": "Фишинг — паёмҳо ва сайтҳои қалбакӣ, ки паролҳо, кодҳо ва маълумоти кортро мегиранд.", "en": "Phishing means fake messages and sites built to steal passwords, codes and card details." },
+        { "ru": "Признаки: спешка, угроза, приманка, просьба перейти по ссылке.", "tg": "Нишонаҳо: шитоб, таҳдид, дом, хоҳиши гузаштан аз истинод.", "en": "Signs: urgency, threats, bait, and a request to follow a link." },
+        { "ru": "Смотрите на домен целиком: важна часть перед доменной зоной (.tj, .com).", "tg": "Ба домен пурра нигаред: қисми пеш аз минтақа (.tj, .com) муҳим аст.", "en": "Read the whole domain: what matters is the part right before the zone (.tj, .com)." },
+        { "ru": "Сомневаетесь — откройте сайт или приложение вручную, не по ссылке.", "tg": "Агар шубҳа доред — сайт ё барномаро худатон кушоед, на аз истинод.", "en": "In doubt? Open the site or app yourself, not via the link." }
+      ],
+      "quiz": [
+        { "q": { "ru": "Какой адрес принадлежит банку «bank.tj»?", "tg": "Кадом суроға ба бонки «bank.tj» тааллуқ дорад?", "en": "Which address belongs to 'bank.tj'?" },
+          "options": [
+            { "ru": "bank.tj.login-secure.xyz", "tg": "bank.tj.login-secure.xyz", "en": "bank.tj.login-secure.xyz" },
+            { "ru": "online.bank.tj", "tg": "online.bank.tj", "en": "online.bank.tj" },
+            { "ru": "bank-tj.top", "tg": "bank-tj.top", "en": "bank-tj.top" }
+          ],
+          "answer": 1,
+          "explain": { "ru": "Домен определяется концом адреса: online.bank.tj — поддомен bank.tj. Остальные принадлежат login-secure.xyz и bank-tj.top.", "tg": "Домен аз охири суроға муайян мешавад: online.bank.tj зердомени bank.tj аст. Дигарҳо ба login-secure.xyz ва bank-tj.top тааллуқ доранд.", "en": "The domain is read from the end: online.bank.tj is a subdomain of bank.tj. The others belong to login-secure.xyz and bank-tj.top." } },
+        { "q": { "ru": "Банк просит в SMS подтвердить CVV. Это…", "tg": "Бонк дар SMS тасдиқи CVV-ро мепурсад. Ин…", "en": "A bank SMS asks you to confirm your CVV. This is…" },
+          "options": [
+            { "ru": "Обычная проверка", "tg": "Санҷиши оддӣ", "en": "A routine check" },
+            { "ru": "Мошенничество", "tg": "Қаллобӣ", "en": "Fraud" },
+            { "ru": "Нормально, если номер похож на банковский", "tg": "Агар рақам ба рақами бонк монанд бошад, муқаррарӣ аст", "en": "Fine if the number looks like the bank's" }
+          ],
+          "answer": 1,
+          "explain": { "ru": "Банк никогда не запрашивает CVV. Имя отправителя SMS тоже можно подделать.", "tg": "Бонк ҳеҷ гоҳ CVV-ро намепурсад. Номи фиристандаи SMS-ро низ қалбакӣ кардан мумкин аст.", "en": "Banks never ask for a CVV, and an SMS sender name can be spoofed." } },
+        { "q": { "ru": "Что безопаснее всего сделать с подозрительной ссылкой?", "tg": "Бо истиноди шубҳанок чӣ кардан аз ҳама бехатар аст?", "en": "What's safest with a suspicious link?" },
+          "options": [
+            { "ru": "Открыть в режиме инкогнито", "tg": "Дар реҷаи инкогнито кушодан", "en": "Open it in incognito mode" },
+            { "ru": "Переслать друзьям, чтобы спросить", "tg": "Ба дӯстон фиристода, пурсидан", "en": "Forward it to friends to ask" },
+            { "ru": "Не открывать и проверить через сканер или официальный канал", "tg": "Накушода, тавассути сканер ё канали расмӣ санҷидан", "en": "Don't open it; check with a scanner or the official channel" }
+          ],
+          "answer": 2,
+          "explain": { "ru": "Инкогнито не защищает от фишинга, а пересылка подвергает риску друзей.", "tg": "Инкогнито аз фишинг ҳифз намекунад ва фиристодан дӯстонро зери хатар мегузорад.", "en": "Incognito doesn't stop phishing, and forwarding puts friends at risk." } }
+      ]
+    },
+    {
+      "id": "social_engineering",
+      "level": 1,
+      "icon": "🎭",
+      "title": { "ru": "Социальная инженерия", "tg": "Муҳандисии иҷтимоӣ", "en": "Social engineering" },
+      "points": [
+        { "ru": "Мошенники взламывают не телефон, а человека: через страх, жадность, доверие и спешку.", "tg": "Қаллобон на телефон, балки одамро «рахна» мекунанд: бо тарс, тамаъ, эътимод ва шитоб.", "en": "Scammers hack people, not phones: through fear, greed, trust and haste." },
+        { "ru": "Они представляются банком, полицией, оператором, другом или родственником.", "tg": "Онҳо худро бонк, милиса, оператор, дӯст ё хешованд муаррифӣ мекунанд.", "en": "They pose as the bank, police, your operator, a friend or a relative." },
+        { "ru": "Правило: положи трубку — перезвони сам по официальному номеру.", "tg": "Қоида: телефонро гузор — худат ба рақами расмӣ занг зан.", "en": "Rule: hang up, then call back on the official number yourself." },
+        { "ru": "Договоритесь с семьёй о кодовом слове на случай «беды».", "tg": "Бо оила дар бораи калимаи рамзӣ барои ҳолати «мушкил» созиш кунед.", "en": "Agree a family code word for 'emergencies'." }
+      ],
+      "quiz": [
+        { "q": { "ru": "«Сотрудник банка» звонит и просит код из SMS для отмены операции. Ваши действия?", "tg": "«Корманди бонк» занг зада, барои бекор кардани амалиёт коди SMS мепурсад. Амали шумо?", "en": "A 'bank employee' calls asking for the SMS code to cancel a transfer. What do you do?" },
+          "options": [
+            { "ru": "Назову код", "tg": "Кодро мегӯям", "en": "Give the code" },
+            { "ru": "Положу трубку и позвоню в банк сам", "tg": "Телефонро гузошта, худам ба бонк занг мезанам", "en": "Hang up and call the bank myself" },
+            { "ru": "Назову только половину кода", "tg": "Танҳо нисфи кодро мегӯям", "en": "Give only half the code" }
+          ],
+          "answer": 1,
+          "explain": { "ru": "Код из SMS — это ваша подпись. Никому его не сообщайте.", "tg": "Коди SMS имзои шумост. Онро ба касе нагӯед.", "en": "An SMS code is your signature. Never share it." } },
+        { "q": { "ru": "Какой рычаг НЕ относится к социальной инженерии?", "tg": "Кадом фишанг ба муҳандисии иҷтимоӣ тааллуқ НАДОРАД?", "en": "Which lever is NOT social engineering?" },
+          "options": [
+            { "ru": "Срочность", "tg": "Шитоб", "en": "Urgency" },
+            { "ru": "Авторитет", "tg": "Нуфуз", "en": "Authority" },
+            { "ru": "Обновление антивируса", "tg": "Навсозии антивирус", "en": "Updating antivirus" }
+          ],
+          "answer": 2,
+          "explain": { "ru": "Срочность и авторитет — психологические рычаги. Обновление антивируса — защитная мера.", "tg": "Шитоб ва нуфуз фишангҳои равонӣ мебошанд. Навсозии антивирус чораи ҳифзӣ аст.", "en": "Urgency and authority are psychological levers; updating antivirus is a protective step." } }
+      ]
+    },
+    {
+      "id": "passwords_2fa",
+      "level": 2,
+      "icon": "🔐",
+      "title": { "ru": "Пароли и 2FA", "tg": "Паролҳо ва 2FA", "en": "Passwords and 2FA" },
+      "points": [
+        { "ru": "Длинная фраза из 4–5 слов надёжнее короткого сложного пароля.", "tg": "Ибораи дароз аз 4–5 калима аз пароли кӯтоҳи мураккаб боэътимодтар аст.", "en": "A long 4–5 word passphrase beats a short complex password." },
+        { "ru": "Разные пароли для разных сервисов: утечка одного не должна открывать все.", "tg": "Паролҳои гуногун барои хидматҳои гуногун: фош шудани яке набояд ҳамаро кушояд.", "en": "Use different passwords per service so one leak doesn't open everything." },
+        { "ru": "Включите двухэтапную проверку в Telegram, WhatsApp, почте и банке.", "tg": "Санҷиши думарҳиларо дар Telegram, WhatsApp, почта ва бонк фаъол кунед.", "en": "Turn on two-step verification in Telegram, WhatsApp, email and banking." },
+        { "ru": "Менеджер паролей запоминает пароли за вас.", "tg": "Мудири паролҳо паролҳоро ба ҷои шумо дар хотир нигоҳ медорад.", "en": "A password manager remembers them for you." }
+      ],
+      "quiz": [
+        { "q": { "ru": "Какой пароль надёжнее?", "tg": "Кадом парол боэътимодтар аст?", "en": "Which password is stronger?" },
+          "options": [
+            { "ru": "Dushanbe2024!", "tg": "Dushanbe2024!", "en": "Dushanbe2024!" },
+            { "ru": "чой-кабуд-лаб-дарё-7", "tg": "чой-кабуд-лаб-дарё-7", "en": "tea-blue-river-bank-7" },
+            { "ru": "12345678", "tg": "12345678", "en": "12345678" }
+          ],
+          "answer": 1,
+          "explain": { "ru": "Длина важнее сложности. Город с годом подбирается по словарю за минуты.", "tg": "Дарозӣ аз мураккабӣ муҳимтар аст. Шаҳр бо сол дар чанд дақиқа бо луғат ёфта мешавад.", "en": "Length beats complexity; a city plus a year falls to a dictionary attack in minutes." } },
+        { "q": { "ru": "Зачем нужна двухэтапная проверка?", "tg": "Санҷиши думарҳила барои чӣ лозим аст?", "en": "Why use two-step verification?" },
+          "options": [
+            { "ru": "Чтобы вход не сработал с одним только украденным паролем", "tg": "То вуруд танҳо бо пароли дуздидашуда имконпазир набошад", "en": "So a stolen password alone isn't enough to log in" },
+            { "ru": "Чтобы телефон быстрее работал", "tg": "То телефон тезтар кор кунад", "en": "To make the phone faster" },
+            { "ru": "Она нужна только компаниям", "tg": "Он танҳо барои ширкатҳо лозим аст", "en": "It's only for companies" }
+          ],
+          "answer": 0,
+          "explain": { "ru": "Второй фактор останавливает взлом, даже если пароль утёк.", "tg": "Омили дуюм рахнаро ҳатто ҳангоми фош шудани парол қатъ мекунад.", "en": "A second factor stops a break-in even if the password has leaked." } }
+      ]
+    },
+    {
+      "id": "money_scams",
+      "level": 2,
+      "icon": "💸",
+      "title": { "ru": "Денежные схемы", "tg": "Нақшаҳои пулӣ", "en": "Money scams" },
+      "points": [
+        { "ru": "Фейковые вакансии: «высокая зарплата, без опыта, оплатите оформление».", "tg": "Ҷойҳои кории қалбакӣ: «маоши баланд, бе таҷриба, расмиятдароришро пардохт кунед».", "en": "Fake jobs: 'high pay, no experience, just pay the processing fee'." },
+        { "ru": "Маркетплейсы: «безопасная сделка» по ссылке из чата.", "tg": "Платформаҳои савдо: «аҳдномаи бехатар» тавассути истинод аз чат.", "en": "Marketplaces: a 'safe deal' via a link from chat." },
+        { "ru": "Инвестиции: «гарантированный доход», «удвоим за неделю».", "tg": "Сармоягузорӣ: «даромади кафолатнок», «дар як ҳафта ду баробар».", "en": "Investments: 'guaranteed returns', 'double it in a week'." },
+        { "ru": "Чтобы получить перевод, достаточно номера карты. CVV и код нужны только для списания.", "tg": "Барои гирифтани пул рақами корт кофист. CVV ва код танҳо барои гирифтани пул аз корт лозиманд.", "en": "To receive money you only need a card number. A CVV and code are only needed to take money." }
+      ],
+      "quiz": [
+        { "q": { "ru": "Покупатель просит ввести CVV, «чтобы перевести вам деньги». Это…", "tg": "Харидор хоҳиш мекунад, ки CVV ворид кунед, «то ба шумо пул гузаронад». Ин…", "en": "A buyer asks for your CVV 'to send you the money'. This is…" },
+          "options": [
+            { "ru": "Нормально для онлайн-переводов", "tg": "Барои интиқоли онлайн муқаррарӣ аст", "en": "Normal for online transfers" },
+            { "ru": "Обман: CVV нужен для списания, а не для зачисления", "tg": "Фиреб: CVV барои гирифтан лозим аст, на барои ворид кардан", "en": "A scam: a CVV is for taking money, not receiving it" }
+          ],
+          "answer": 1,
+          "explain": { "ru": "Получателю нужен только номер карты или телефона.", "tg": "Ба гиранда танҳо рақами корт ё телефон лозим аст.", "en": "A recipient only needs a card or phone number." } },
+        { "q": { "ru": "Что из этого — признак финансовой пирамиды?", "tg": "Кадоме аз инҳо нишонаи пирамидаи молиявӣ аст?", "en": "Which is a sign of a Ponzi scheme?" },
+          "options": [
+            { "ru": "Лицензия и отчётность", "tg": "Иҷозатнома ва ҳисобот", "en": "A licence and public reporting" },
+            { "ru": "Гарантированный высокий доход и бонусы за приглашённых", "tg": "Даромади баланди кафолатнок ва бонус барои даъватшудагон", "en": "Guaranteed high returns and bonuses for recruiting" },
+            { "ru": "Объяснение рисков", "tg": "Шарҳи хатарҳо", "en": "An explanation of risks" }
+          ],
+          "answer": 1,
+          "explain": { "ru": "Пирамиды платят старым участникам деньгами новых, поэтому им важны приглашения.", "tg": "Пирамидаҳо ба иштирокчиёни кӯҳна аз пули навҳо медиҳанд, бинобар ин даъват барояшон муҳим аст.", "en": "Ponzi schemes pay old members with new members' money, which is why recruiting matters to them." } }
+      ]
+    },
+    {
+      "id": "incident_response",
+      "level": 3,
+      "icon": "🛡️",
+      "title": { "ru": "Если вас уже атаковали", "tg": "Агар ба шумо аллакай ҳамла карда бошанд", "en": "If you've already been hit" },
+      "points": [
+        { "ru": "1. Остановить ущерб: заблокировать карту, завершить чужие сеансы.", "tg": "1. Зарарро қатъ кардан: кортро бастан, сеансҳои бегонаро анҷом додан.", "en": "1. Stop the damage: block the card, end unknown sessions." },
+        { "ru": "2. Вернуть контроль: сменить пароли, включить 2FA.", "tg": "2. Назоратро баргардондан: паролҳоро иваз кардан, 2FA-ро фаъол кардан.", "en": "2. Regain control: change passwords, turn on 2FA." },
+        { "ru": "3. Сообщить: банк, контакты, милиция. Сохранить доказательства.", "tg": "3. Хабар додан: бонк, тамосҳо, милиса. Далелҳоро нигоҳ доштан.", "en": "3. Report: bank, contacts, police. Keep the evidence." },
+        { "ru": "Никогда не «атакуйте в ответ» и не платите за «возврат денег»: это незаконно или ведёт ко второму обману.", "tg": "Ҳеҷ гоҳ «дар ҷавоб ҳамла накунед» ва барои «баргардондани пул» пардохт накунед: ин ғайриқонунӣ аст ё ба фиреби дуюм мебарад.", "en": "Never 'hack back' or pay for 'money recovery': it's illegal or leads to a second scam." }
+      ],
+      "quiz": [
+        { "q": { "ru": "Вы ввели данные карты на фишинговом сайте. Что первым делом?", "tg": "Шумо маълумоти кортро дар сайти фишингӣ ворид кардед. Аввал чӣ бояд кард?", "en": "You entered card details on a phishing site. What first?" },
+          "options": [
+            { "ru": "Заблокировать карту", "tg": "Кортро бастан", "en": "Block the card" },
+            { "ru": "Написать мошенникам", "tg": "Ба қаллобон навиштан", "en": "Message the scammers" },
+            { "ru": "Подождать до утра", "tg": "То субҳ интизор шудан", "en": "Wait until morning" }
+          ],
+          "answer": 0,
+          "explain": { "ru": "Блокировка мгновенно останавливает новые списания.", "tg": "Бастан фавран гирифтани навбатии пулро қатъ мекунад.", "en": "Blocking instantly stops new debits." } },
+        { "q": { "ru": "Почему нельзя взламывать мошенников в ответ?", "tg": "Чаро қаллобонро дар ҷавоб рахна кардан мумкин нест?", "en": "Why shouldn't you hack scammers back?" },
+          "options": [
+            { "ru": "Это незаконно и может уничтожить улики", "tg": "Ин ғайриқонунӣ аст ва метавонад далелҳоро нобуд кунад", "en": "It's illegal and can destroy evidence" },
+            { "ru": "Это слишком сложно технически", "tg": "Ин аз ҷиҳати техникӣ хеле душвор аст", "en": "It's too technically hard" }
+          ],
+          "answer": 0,
+          "explain": { "ru": "Защищайтесь: блокируйте, восстанавливайте, сообщайте в банк и милицию.", "tg": "Ҳифз кунед: бандед, барқарор кунед, ба бонк ва милиса хабар диҳед.", "en": "Defend instead: block, recover, and report to the bank and police." } }
+      ]
+    }
+  ]
+}

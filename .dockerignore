@@ -1,0 +1,10 @@
+**/node_modules
+**/dist
+**/dist-standalone
+**/__pycache__
+**/.pytest_cache
+**/.ruff_cache
+**/*.db
+.env
+.git
+**/.mypy_cache

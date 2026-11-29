@@ -1,7 +1,3 @@
-# Dependencies for the Vercel deployment only (repository root, see api/index.py).
-# scikit-learn + scipy + numpy (~200 MB) would push the function past Vercel's size limit,
-# so on Vercel the scanner runs rules (+ optional LLM) without the ML model.
-# Local development and Docker use backend/requirements.txt, which includes ML.
 fastapi>=0.115,<1.0
 pydantic>=2.7,<3
 psycopg[binary]>=3.1

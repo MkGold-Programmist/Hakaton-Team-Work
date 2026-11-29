@@ -1,3 +1,4 @@
+import { Icon } from "./Icon";
 // «Посбон» — a small safety helper in the corner of every page.
 // Online with an AI key: answers come from the server (Gemini or another LLM), and a forwarded message is checked
 // by the scanner first. Otherwise it answers locally with the same rule engine and ready-made advice.
@@ -19,7 +20,6 @@ interface Msg {
   actions?: Action[];
 }
 
-const VERDICT_ICON = { safe: "✅", suspicious: "⚠️", dangerous: "⛔" };
 
 export default function Assistant() {
   const { t, lang } = useT();
@@ -90,19 +90,19 @@ export default function Assistant() {
     <>
       {!open && (
         <button className="as-fab" onClick={() => setOpen(true)} aria-label={t("as_open")}>
-          <span className="as-fab-ico" aria-hidden>🛡️</span>
+          <span className="as-fab-ico" aria-hidden><Icon name="shield" size={19} /></span>
           <span className="as-fab-text">{t("as_name")}</span>
         </button>
       )}
       {open && (
         <section className="as-panel" role="dialog" aria-label={`${t("as_name")} — ${t("as_role")}`}>
           <header className="as-head">
-            <span className="as-ava" aria-hidden>🛡️</span>
+            <span className="as-ava" aria-hidden><Icon name="shield" size={20} /></span>
             <div>
               <b>{t("as_name")}</b>
               <small><i className={ai ? "on" : ""} />{t("as_role")} · {ai ? t("as_ai") : t("as_local")}</small>
             </div>
-            <button className="as-x" onClick={() => setOpen(false)} aria-label={t("as_close")}>✕</button>
+            <button className="as-x" onClick={() => setOpen(false)} aria-label={t("as_close")}><Icon name="close" size={18} /></button>
           </header>
 
           <div className="as-list" ref={listRef} aria-live="polite">
@@ -120,7 +120,7 @@ export default function Assistant() {
                 {m.scan && (
                   <div className={`as-scan v-${m.scan.verdict}`}>
                     <div className="as-scan-head">
-                      <span aria-hidden>{VERDICT_ICON[m.scan.verdict]}</span>
+                      <Icon name={m.scan.verdict} size={17} />
                       <b>{t("as_checked")}: {t(`verdict_${m.scan.verdict}` as TKey)}</b>
                       <em>{m.scan.score}/100</em>
                     </div>
@@ -147,9 +147,9 @@ export default function Assistant() {
             <textarea ref={inputRef} rows={2} value={input} maxLength={2000} placeholder={t("as_ph")} aria-label={t("as_ph")}
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(input); } }} />
-            <button className="btn primary" disabled={busy || !input.trim()} aria-label={t("as_send")}>➤</button>
+            <button className="btn primary" disabled={busy || !input.trim()} aria-label={t("as_send")}><Icon name="send" size={18} /></button>
           </form>
-          <p className="as-privacy">🔒 {t("as_privacy")}</p>
+          <p className="as-privacy"><Icon name="lock" size={12} /> {t("as_privacy")}</p>
         </section>
       )}
     </>

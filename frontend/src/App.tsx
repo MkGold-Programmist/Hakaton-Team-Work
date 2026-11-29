@@ -14,26 +14,27 @@ import Intel from "./pages/Intel";
 import Hunt from "./pages/Hunt";
 import CallPage from "./pages/Call";
 import Assistant from "./components/Assistant";
+import { Icon, type IconName } from "./components/Icon";
 
-const PAGES: { id: Page; key: TKey; icon: string }[] = [
-  { id: "home", key: "nav_home", icon: "🏠" },
-  { id: "scan", key: "nav_scan", icon: "🔍" },
-  { id: "hunt", key: "nav_hunt", icon: "🖍️" },
-  { id: "call", key: "nav_call", icon: "📞" },
-  { id: "sim", key: "nav_sim", icon: "💬" },
-  { id: "lab", key: "nav_lab", icon: "🚨" },
-  { id: "academy", key: "nav_academy", icon: "🎓" },
-  { id: "challenge", key: "nav_challenge", icon: "🏆" },
-  { id: "intel", key: "nav_intel", icon: "📊" },
+const PAGES: { id: Page; key: TKey; icon: IconName }[] = [
+  { id: "home", key: "nav_home", icon: "home" },
+  { id: "scan", key: "nav_scan", icon: "scan" },
+  { id: "hunt", key: "nav_hunt", icon: "hunt" },
+  { id: "call", key: "nav_call", icon: "call" },
+  { id: "sim", key: "nav_sim", icon: "sim" },
+  { id: "lab", key: "nav_lab", icon: "lab" },
+  { id: "academy", key: "nav_academy", icon: "academy" },
+  { id: "challenge", key: "nav_challenge", icon: "challenge" },
+  { id: "intel", key: "nav_intel", icon: "intel" },
 ];
 
 // Phones get the five most used sections; the rest are one tap away on the home screen.
 const MOBILE: Page[] = ["home", "scan", "call", "hunt", "sim"];
 
-const THEMES: { id: Theme; icon: string; key: TKey }[] = [
-  { id: "light", icon: "☀️", key: "theme_light" },
-  { id: "auto", icon: "🌓", key: "theme_auto" },
-  { id: "dark", icon: "🌙", key: "theme_dark" },
+const THEMES: { id: Theme; icon: IconName; key: TKey }[] = [
+  { id: "light", icon: "sun", key: "theme_light" },
+  { id: "auto", icon: "auto", key: "theme_auto" },
+  { id: "dark", icon: "moon", key: "theme_dark" },
 ];
 
 const pageFromHash = (): Page => {
@@ -217,6 +218,7 @@ export default function App() {
                   aria-current={page === p.id ? "page" : undefined}
                   onClick={() => go(p.id)}
                 >
+                  <Icon name={p.icon} size={17} />
                   {t(p.key)}
                 </button>
               ))}
@@ -243,7 +245,7 @@ export default function App() {
                     aria-label={t(th.key)}
                     aria-pressed={saved.theme === th.id}
                   >
-                    {th.icon}
+                    <Icon name={th.icon} size={16} />
                   </button>
                 ))}
               </div>
@@ -290,7 +292,7 @@ export default function App() {
                 className={page === p.id ? "active" : ""}
                 onClick={() => go(p.id)}
               >
-                <span>{p.icon}</span>
+                <Icon name={p.icon} size={22} />
                 <small>{t(p.key)}</small>
               </button>
             ))}

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useApp } from "../appContext";
 import { HowTo, PageHead, RiskGauge } from "../components/ui";
+import { Icon } from "../components/Icon";
 import { Breakdown, XRayText } from "../components/XRay";
 import { handoff } from "../lib/handoff";
 import { CHALLENGE, RULES, tr } from "../content";
@@ -16,7 +17,6 @@ const ADVICE: Record<ScanResult["verdict"], TKey[]> = {
   suspicious: ["adv_sus_1", "adv_sus_2", "adv_sus_3"],
   dangerous: ["adv_dan_1", "adv_dan_2", "adv_dan_3", "adv_dan_4"],
 };
-const VERDICT_ICON = { safe: "✅", suspicious: "⚠️", dangerous: "⛔" };
 
 interface BarcodeDetectorLike { detect(src: ImageBitmapSource): Promise<{ rawValue: string }[]> }
 
@@ -114,7 +114,7 @@ export default function Scanner() {
         <div className="scan-actions">
           <button className="btn primary" onClick={() => run()} disabled={busy || !text.trim()}>{busy ? "…" : t("scan_btn")}</button>
           <button className="btn" onClick={() => fileRef.current?.click()} disabled={reading}>
-            {reading ? `⏳ ${t("shot_reading")}` : `🖼️ ${t("shot_btn")}`}
+            <Icon name={reading ? "hourglass" : "image"} size={18} />{reading ? t("shot_reading") : t("shot_btn")}
           </button>
           <input ref={fileRef} type="file" accept="image/*" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) onImage(f); e.target.value = ""; }} />
         </div>
@@ -137,7 +137,7 @@ export default function Scanner() {
       {result && (
         <div className={`card verdict-card v-${result.verdict}`} aria-live="polite">
           <div className="verdict-head">
-            <span className="verdict-icon">{VERDICT_ICON[result.verdict]}</span>
+            <span className={`verdict-icon vi-${result.verdict}`}><Icon name={result.verdict} size={30} /></span>
             <div>
               <h2>{t(`verdict_${result.verdict}` as TKey)}</h2>
               <div className="engine-tags">
@@ -158,11 +158,11 @@ export default function Scanner() {
           <Breakdown findings={result.findings} score={result.score} ruleScore={result.rule_score} />
 
           {!result.ai && aiState === "loading" && (
-            <div className="ai-box loading"><h4>✨ {t("ai_label")}</h4><p className="muted">{t("ai_thinking")}</p></div>
+            <div className="ai-box loading"><h4><Icon name="sparkles" size={18} /> {t("ai_label")}</h4><p className="muted">{t("ai_thinking")}</p></div>
           )}
           {result.ai && (
             <div className="ai-box">
-              <h4>✨ {t("ai_label")}</h4>
+              <h4><Icon name="sparkles" size={18} /> {t("ai_label")}</h4>
               <p>{result.ai.summary}</p>
               {result.ai.advice.length > 0 && <ul>{result.ai.advice.map((a) => <li key={a}>{a}</li>)}</ul>}
             </div>
@@ -203,7 +203,7 @@ export default function Scanner() {
           )}
 
           </details>
-          <p className="fine">🔒 {t("privacy")}</p>
+          <p className="fine"><Icon name="lock" size={14} /> {t("privacy")}</p>
         </div>
       )}
     </div>

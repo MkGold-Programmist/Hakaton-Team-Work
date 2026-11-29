@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useApp } from "../appContext";
 import { HowTo, PageHead, shuffle } from "../components/ui";
+import { Icon } from "../components/Icon";
 import { CHALLENGE, tr } from "../content";
 import { useT, type TKey } from "../i18n";
 import { api, wsUrl, type BoardRow } from "../lib/api";
@@ -250,9 +251,9 @@ export default function Challenge() {
       <PageHead title={t("chg_title")} sub={t("chg_sub")} />
       <HowTo steps={t("help_chg")} />
       <div className="tabs">
-        <button className={tab === "blitz" ? "active" : ""} onClick={() => setTab("blitz")}>⚡ {t("blitz")}</button>
-        <button className={tab === "live" ? "active" : ""} onClick={() => setTab("live")}>📡 {t("live")}</button>
-        <button className={tab === "board" ? "active" : ""} onClick={() => setTab("board")}>🏆 {t("leaderboard")}</button>
+        <button className={tab === "blitz" ? "active" : ""} onClick={() => setTab("blitz")}><Icon name="bolt" size={16} /> {t("blitz")}</button>
+        <button className={tab === "live" ? "active" : ""} onClick={() => setTab("live")}><Icon name="live" size={16} /> {t("live")}</button>
+        <button className={tab === "board" ? "active" : ""} onClick={() => setTab("board")}><Icon name="challenge" size={16} /> {t("leaderboard")}</button>
       </div>
       {tab === "blitz" && <Blitz />}
       {tab === "live" && <Live />}

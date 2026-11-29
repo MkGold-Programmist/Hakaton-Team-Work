@@ -97,9 +97,26 @@ cd frontend && node scripts/build-standalone.mjs
 # → dist-standalone/cyberguard-tj.html открывается без интернета и без сервера
 ```
 
+### Деплой на Vercel
+
+Backend и frontend — это **два отдельных проекта** Vercel из одного репозитория.
+
+**Backend (например, `cyberguardtj-api`)**
+1. *Settings → Build and Deployment → Root Directory*: оставьте **пустым** (корень репозитория). Не `backend`: функции нужны и `backend/app`, и `shared/`. Точка входа — `api/index.py`, настройки — `vercel.json`.
+2. *Settings → Environment Variables*:
+   - `DATABASE_URL` — строка подключения к PostgreSQL (Neon, Supabase, Vercel Postgres). Без неё используется SQLite в `/tmp`: всё работает, но рейтинг и статистика стираются при каждом холодном старте.
+   - `CORS_ORIGINS` — адрес frontend, например `https://cyberguardtj.vercel.app`.
+   - по желанию `LLM_PROVIDER` и `LLM_API_KEY`.
+3. Сделайте *Redeploy*. Проверка: `https://<ваш-api>.vercel.app/api/health`.
+
+**Frontend**: Root Directory = `frontend`, Framework = Vite, переменная `VITE_API_URL=https://<ваш-api>.vercel.app`.
+
+**Ограничение:** Vercel не поддерживает WebSocket, поэтому онлайн-комнаты в «Игре» там не работают. Сканер, тренировки, уроки, блиц и рейтинг работают. Для комнат backend нужно разместить на Render, Railway или Fly.io (там подойдёт `backend/Dockerfile`).
+
 ### Частые проблемы
 - **В шапке «Офлайн-режим»** — backend не запущен или не на порту 8000. Проверьте http://localhost:8000/api/health.
 - **`Address already in use`** — порт занят: остановите старый процесс или запустите на другом порту (`--port 8001`, тогда поменяйте порт в `frontend/vite.config.ts`).
+- **Vercel: «This page is unavailable», `FUNCTION_INVOCATION_FAILED`** — проверьте, что Root Directory пустой, а не `backend`, и посмотрите ошибку в *Deployments → Logs*.
 - **ИИ-объяснения не появляются** — это нормально без ключа: задайте `LLM_PROVIDER` и `LLM_API_KEY` в окружении backend.
 
 ## Проверки

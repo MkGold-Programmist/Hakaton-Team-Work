@@ -167,3 +167,46 @@ class IntelStats(BaseModel):
 class Room(BaseModel):
     code: str = Field(description="4 буквы — их вводят участники.", examples=["KQZT"])
     host_key: str = Field(description="Секрет ведущего: передайте его в сообщении join, чтобы управлять игрой.")
+
+
+# ---------------------------------------------------------------- assistant & screenshots
+class AssistantTurn(BaseModel):
+    role: Literal["user", "assistant"]
+    content: str = Field(min_length=1, max_length=2000)
+
+
+class AssistantRequest(BaseModel):
+    messages: list[AssistantTurn] = Field(min_length=1, max_length=12, description="Последние реплики чата; последняя — от пользователя.")
+    lang: Lang = "ru"
+
+    model_config = ConfigDict(json_schema_extra={"examples": [{
+        "messages": [{"role": "user", "content": "Мне позвонили из банка и просят код из SMS. Что делать?"}],
+        "lang": "ru",
+    }]})
+
+
+class AssistantReply(BaseModel):
+    reply: str | None = Field(description="Ответ помощника. null — LLM не настроен или не ответил: сайт отвечает сам, по правилам.")
+    actions: list[str] = Field(description="Разделы сайта, куда стоит перейти: scan, hunt, call, sim, lab, academy.")
+    scan: ScanResult | None = Field(description="Если последняя реплика похожа на пересланное сообщение — результат его проверки.")
+    source: Literal["llm", "none"]
+
+
+class ImageScanRequest(BaseModel):
+    image_base64: str = Field(min_length=100, max_length=4_000_000, description="Картинка в base64 без префикса data:. До ~3 МБ.")
+    mime: Literal["image/png", "image/jpeg", "image/webp"] = "image/jpeg"
+    lang: Lang = "ru"
+
+
+class ImageScanResult(BaseModel):
+    text: str = Field(description="Текст, распознанный на скриншоте. Не сохраняется.")
+    result: ScanResult
+
+
+class ExplainRequest(BaseModel):
+    text: str = Field(min_length=1, max_length=4000)
+    lang: Lang = "ru"
+
+
+class ExplainResult(BaseModel):
+    ai: AiExplanation | None = Field(description="null — LLM не настроен или не ответил вовремя.")

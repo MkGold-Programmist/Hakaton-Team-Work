@@ -4,6 +4,12 @@ import type { BestScores, CyberIQ, Lang, ScanResult } from "../types";
 const env = (import.meta as unknown as { env?: Record<string, string | undefined> }).env;
 export const API_BASE = (env?.VITE_API_URL ?? "").replace(/\/$/, "");
 
+export class ApiError extends Error {
+  constructor(public status: number) {
+    super(`HTTP ${status}`);
+  }
+}
+
 async function request<T>(path: string, init?: RequestInit, timeoutMs = 6000): Promise<T> {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), timeoutMs);
@@ -13,7 +19,7 @@ async function request<T>(path: string, init?: RequestInit, timeoutMs = 6000): P
       signal: ctrl.signal,
       headers: { "content-type": "application/json", ...(init?.headers ?? {}) },
     });
-    if (!res.ok) throw new Error(`${res.status}`);
+    if (!res.ok) throw new ApiError(res.status);
     return (await res.json()) as T;
   } finally {
     clearTimeout(timer);
@@ -23,6 +29,8 @@ async function request<T>(path: string, init?: RequestInit, timeoutMs = 6000): P
 const post = <T>(path: string, body: unknown, timeoutMs?: number) =>
   request<T>(path, { method: "POST", body: JSON.stringify(body) }, timeoutMs);
 
+export interface ChatTurn { role: "user" | "assistant"; content: string }
+export interface AssistantReply { reply: string | null; actions: string[]; scan: ScanResult | null; source: "llm" | "none" }
 export interface Health { status: string; engines: ScanResult["engines"] }
 export interface Progress { best: BestScores; cyber_iq: CyberIQ }
 export interface BoardRow extends CyberIQ { rank: number; nickname: string }
@@ -34,15 +42,24 @@ export interface IntelStats {
 }
 
 export const api = {
+  /** A sleeping serverless backend (Vercel) can take several seconds to wake up: wait long enough and retry once. */
   async health(): Promise<Health | null> {
-    try {
-      const h = await request<Health>("/api/health", undefined, 2000);
-      return h.status === "ok" ? h : null;
-    } catch {
-      return null;
+    for (const timeout of [8000, 12000]) {
+      try {
+        const h = await request<Health>("/api/health", undefined, timeout);
+        if (h.status === "ok") return h;
+      } catch {
+        /* try again */
+      }
     }
+    return null;
   },
-  scan: (text: string, lang: Lang) => post<ScanResult>("/api/scan", { text, lang }, 15000),
+  /** Instant verdict (rules + ML). The slower AI explanation is fetched separately with explain(). */
+  scan: (text: string, lang: Lang) => post<ScanResult>("/api/scan", { text, lang, use_ai: false }, 15000),
+  explain: (text: string, lang: Lang) => post<{ ai: ScanResult["ai"] }>("/api/scan/explain", { text, lang }, 30000),
+  scanImage: (image_base64: string, mime: string, lang: Lang) =>
+    post<{ text: string; result: ScanResult }>("/api/scan/image", { image_base64, mime, lang }, 45000),
+  assistant: (messages: ChatTurn[], lang: Lang) => post<AssistantReply>("/api/assistant", { messages, lang }, 30000),
   submit: (kind: "simulation" | "incident" | "academy" | "blitz" | "call", body: Record<string, unknown>) =>
     post<{ score: number; progress: Progress }>(`/api/${kind}/submit`, body),
   player: (nickname: string) => post<Progress & { nickname: string }>("/api/players", { nickname }),

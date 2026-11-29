@@ -20,6 +20,7 @@ services:
     environment:
       DATABASE_URL: postgresql://cyberguard:${POSTGRES_PASSWORD:-cyberguard}@db:5432/cyberguard
       CORS_ORIGINS: http://localhost:8080
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
       LLM_PROVIDER: ${LLM_PROVIDER:-}
       LLM_API_KEY: ${LLM_API_KEY:-}
       LLM_MODEL: ${LLM_MODEL:-}

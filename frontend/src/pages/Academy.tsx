@@ -9,7 +9,8 @@ import { HowTo, PageHead } from "../components/ui";
 import { LESSONS, tr } from "../content";
 import { useT } from "../i18n";
 import { scoreQuiz } from "../lib/scoring";
-import type { Lesson } from "../types";
+import type { I18n, Lesson } from "../types";
+import { api } from "../lib/api";
 
 const starsOf = (score?: number) => (score === undefined ? 0 : score >= 100 ? 3 : score >= 67 ? 2 : score >= 34 ? 1 : 0);
 
@@ -22,10 +23,10 @@ function Bubble({ children, tone = "" }: { children: React.ReactNode; tone?: str
   );
 }
 
-function LessonView({ lesson, onExit, onNext }: { lesson: Lesson; onExit: () => void; onNext?: () => void }) {
+function LessonView({ lesson, onExit, onNext, quizOnly = false, note }: { lesson: Lesson; onExit: () => void; onNext?: () => void; quizOnly?: boolean; note?: string }) {
   const { t, lang } = useT();
   const app = useApp();
-  const [mode, setMode] = useState<"learn" | "intro" | "quiz" | "done">("learn");
+  const [mode, setMode] = useState<"learn" | "intro" | "quiz" | "done">(quizOnly ? "intro" : "learn");
   const [card, setCard] = useState(0);
   const [qi, setQi] = useState(0);
   const [answers, setAnswers] = useState<number[]>([]);
@@ -53,11 +54,11 @@ function LessonView({ lesson, onExit, onNext }: { lesson: Lesson; onExit: () => 
   function next() {
     if (qi + 1 < lesson.quiz.length) return setQi(qi + 1);
     const r = scoreQuiz(lesson, answers);
-    app.record("academy", lesson.id, r.score, { lesson_id: lesson.id, answers });
+    if (!quizOnly) app.record("academy", lesson.id, r.score, { lesson_id: lesson.id, answers }); // AI quizzes are practice only
     setMode("done");
   }
   function restart() {
-    setAnswers([]); setQi(0); setStreak(0); setCard(0); setMode("learn");
+    setAnswers([]); setQi(0); setStreak(0); setCard(0); setMode(quizOnly ? "intro" : "learn");
   }
 
   // progress across the whole lesson: cards, then questions
@@ -93,13 +94,14 @@ function LessonView({ lesson, onExit, onNext }: { lesson: Lesson; onExit: () => 
 
       {mode === "intro" && (
         <div className="lp-stage center">
+          {note && <p className="note small">{note}</p>}
           <Bubble>
             <b>{t("les_quiz_intro")}</b>
             <br />
             {t("les_quiz_intro_d").replace("{n}", String(lesson.quiz.length))}
           </Bubble>
           <div className="lp-nav">
-            <button className="btn" onClick={() => { setCard(0); setMode("learn"); }}>{t("les_reread")}</button>
+            {!quizOnly && <button className="btn" onClick={() => { setCard(0); setMode("learn"); }}>{t("les_reread")}</button>}
             <button className="btn primary big" onClick={() => setMode("quiz")}>{t("les_start_quiz")} <Icon name="arrow" size={18} /></button>
           </div>
         </div>
@@ -170,10 +172,58 @@ function ProgressRing({ value }: { value: number }) {
   );
 }
 
+const same = (x: string): I18n => ({ ru: x, tg: x, en: x });
+
+/** A practice quiz from the AI (online) or from the lessons' own questions (offline / AI unavailable). */
+function AiQuiz({ onReady }: { onReady: (l: Lesson, note?: string) => void }) {
+  const { t, lang } = useT();
+  const app = useApp();
+  const [topic, setTopic] = useState("");
+  const [busy, setBusy] = useState(false);
+  const topics = t("aq_topics").split("|");
+
+  async function make(subject: string) {
+    setBusy(true);
+    let lesson: Lesson;
+    let note: string | undefined;
+    try {
+      if (!app.online) throw new Error("offline");
+      const r = await api.quiz(subject, lang, 5);
+      lesson = { id: `ai-${Date.now()}`, level: 0, icon: "✨", title: same(r.title), points: [],
+        quiz: r.quiz.map((q) => ({ q: same(q.q), options: q.options.map(same), answer: q.answer, explain: same(q.explain) })) };
+      if (r.source === "bank") note = t("aq_bank");
+    } catch {
+      const pool = LESSONS.flatMap((l) => l.quiz).sort(() => Math.random() - 0.5).slice(0, 5);
+      lesson = { id: `ai-${Date.now()}`, level: 0, icon: "✨", title: same(t("aq_title")), points: [], quiz: pool };
+      note = t("aq_bank");
+    }
+    setBusy(false);
+    onReady(lesson, note);
+  }
+
+  return (
+    <div className="card ai-quiz" data-aos="fade-up">
+      <div className="aq-head">
+        <span className="aq-spark" aria-hidden><Icon name="sparkles" size={26} /></span>
+        <div><h2>{t("aq_title")}</h2><p className="muted small">{t("aq_sub")}</p></div>
+      </div>
+      <div className="aq-topics">
+        {topics.map((tp) => <button key={tp} className="chip" disabled={busy} onClick={() => make(tp)}>{tp}</button>)}
+      </div>
+      <form className="row" onSubmit={(e) => { e.preventDefault(); make(topic); }}>
+        <input className="aq-input" value={topic} maxLength={120} placeholder={t("aq_ph")} onChange={(e) => setTopic(e.target.value)} aria-label={t("aq_ph")} />
+        <button className="btn primary" disabled={busy}>{busy ? <><span className="spinner" /> {t("aq_making")}</> : <><Icon name="sparkles" size={17} /> {t("aq_go")}</>}</button>
+      </form>
+    </div>
+  );
+}
+
 export default function Academy() {
   const { t, lang } = useT();
   const app = useApp();
   const [active, setActive] = useState<number | null>(null);
+  const [practice, setPractice] = useState<{ lesson: Lesson; note?: string } | null>(null);
+  if (practice) return <LessonView key={practice.lesson.id} lesson={practice.lesson} note={practice.note} quizOnly onExit={() => setPractice(null)} />;
   if (active !== null) {
     const lesson = LESSONS[active];
     return <LessonView key={lesson.id} lesson={lesson} onExit={() => setActive(null)}
@@ -187,11 +237,12 @@ export default function Academy() {
         <div className="progress-pill">{done}/{LESSONS.length}</div>
       </PageHead>
       <HowTo steps={t("help_ac")} />
+      <AiQuiz onReady={(lesson, note) => setPractice({ lesson, note })} />
       <div className="lessons">
         {LESSONS.map((l, i) => {
           const best = app.best.academy?.[l.id];
           return (
-            <button key={l.id} className={`lesson-tile ${i === recommended ? "rec" : ""}`} onClick={() => setActive(i)}>
+            <button key={l.id} data-aos="fade-up" data-aos-delay={i * 60} className={`lesson-tile ${i === recommended ? "rec" : ""}`} onClick={() => setActive(i)}>
               <span className="lt-icon" aria-hidden>{l.icon}</span>
               <span className="lt-body">
                 <small>{t("level")} {l.level} · {l.points.length} {t("les_cards").toLowerCase()} · {l.quiz.length} {t("question").toLowerCase()}</small>

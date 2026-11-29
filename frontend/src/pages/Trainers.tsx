@@ -21,7 +21,7 @@ export default function Trainers() {
       <PageHead title={t("tr_title")} sub={t("tr_sub")} />
       <div className="hub">
         {ITEMS.map((it, i) => (
-          <button key={it.page} className={`hub-card ${i === 0 ? "wide" : ""}`} onClick={() => app.go(it.page)}>
+          <button key={it.page} data-aos="fade-up" data-aos-delay={i * 60} className={`hub-card ${i === 0 ? "wide" : ""}`} onClick={() => app.go(it.page)}>
             <IconTile name={it.icon} tone={it.tone} size={24} />
             <span className="hub-text">
               <b>{t(it.title)}</b>

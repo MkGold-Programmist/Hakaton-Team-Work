@@ -4,16 +4,19 @@ Full guide: docs/BACKEND.md. Interactive docs when the server runs: /docs (Swagg
 """
 from __future__ import annotations
 
+import json
 import logging
+import random
 import threading
 from contextlib import asynccontextmanager
 from typing import Any, AsyncIterator
 
 from fastapi import FastAPI, HTTPException, Query, Request, WebSocket
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import JSONResponse, RedirectResponse
 
-from . import scoring
+from . import accounts, duels, scoring
 from .analyzer import ThreatScanner, llm
 from .challenge import RoomManager
 from .config import settings
@@ -24,9 +27,13 @@ from .schemas import (
     AcademySubmit,
     AssistantReply,
     AssistantRequest,
+    AuthRequest,
+    AuthResult,
     BlitzSubmit,
     BoardRow,
     CallSubmit,
+    DuelSubmit,
+    DuelView,
     ExplainRequest,
     ExplainResult,
     Health,
@@ -34,9 +41,12 @@ from .schemas import (
     ImageScanResult,
     IncidentSubmit,
     IntelStats,
+    Me,
     PlayerProgress,
     PlayerRequest,
     Progress,
+    QuizRequest,
+    QuizResult,
     Room,
     ScanRequest,
     ScanResult,
@@ -70,6 +80,8 @@ TAGS = [
     {"name": "Прогресс", "description": "Профиль игрока, Cyber IQ и общий рейтинг."},
     {"name": "Аналитика", "description": "Анонимная статистика проверок."},
     {"name": "Помощник", "description": "Чат-помощник и чтение скриншотов. Нужен ключ LLM (например, GEMINI_API_KEY)."},
+    {"name": "Аккаунт", "description": "Регистрация по нику и PIN, вход и выход. Нужен для дуэлей."},
+    {"name": "Дуэли", "description": "Вызов по коду: все отвечают на одни и те же 8 сообщений, сервер считает очки. Без WebSocket."},
     {"name": "Онлайн-игра", "description": "Комнаты для игры «мошенник или нет» в реальном времени (WebSocket)."},
 ]
 
@@ -86,6 +98,7 @@ state = State()
 _init_lock = threading.Lock()
 scan_limiter = RateLimiter(settings.scan_rate_limit)
 room_limiter = RateLimiter(settings.room_rate_limit)
+auth_limiter = RateLimiter(10)  # PIN guessing protection
 assistant_limiter = RateLimiter(settings.assistant_rate_limit)
 
 
@@ -137,6 +150,7 @@ async def _ready(request: Request, call_next):  # type: ignore[no-untyped-def]
     return response
 
 
+app.add_middleware(GZipMiddleware, minimum_size=800)
 app.add_middleware(CORSMiddleware, allow_origins=settings.cors_origins, allow_methods=["*"], allow_headers=["*"])
 
 
@@ -338,6 +352,151 @@ def leaderboard(limit: int = Query(20, ge=1, le=100)) -> list[dict[str, Any]]:
     rows = [{"nickname": nick, **scoring.cyber_iq(best, state.content)} for nick, best in state.db.all_best_scores().items()]
     rows.sort(key=lambda r: (-r["value"], r["nickname"].lower()))
     return [{"rank": i + 1, **r} for i, r in enumerate(rows[:limit])]
+
+
+# ---------------- ACCOUNTS ----------------
+def _auth(request: Request, required: bool = True) -> tuple[int, str] | None:
+    header = request.headers.get("authorization", "")
+    token = header[7:].strip() if header.lower().startswith("bearer ") else ""
+    found = state.db.session_player(accounts.token_hash(token)) if token else None
+    if found is None and required:
+        raise HTTPException(401, "Sign in first")
+    return found
+
+
+def _login(pid: int, nickname: str) -> dict[str, Any]:
+    token, digest = accounts.new_token()
+    state.db.add_session(digest, pid)
+    return {"token": token, "nickname": nickname, "progress": _progress(pid)}
+
+
+@app.post("/api/auth/register", tags=["Аккаунт"], summary="Зарегистрироваться", response_model=AuthResult,
+          responses={409: {"description": "Ник уже занят."}, 422: {"description": "Плохой ник или PIN."}})
+def register(req: AuthRequest, request: Request) -> dict[str, Any]:
+    """Если ник уже играл без регистрации, его прогресс переходит в аккаунт."""
+    _limit(auth_limiter, request)
+    try:
+        accounts.validate_pin(req.pin)
+    except accounts.AuthError as exc:
+        raise HTTPException(422, str(exc)) from exc
+    pid = state.db.get_or_create_player(req.nickname)
+    pin_hash, salt = accounts.hash_pin(req.pin)
+    if not state.db.create_account(pid, pin_hash, salt):
+        raise HTTPException(409, "This nickname is already registered")
+    return _login(pid, req.nickname)
+
+
+@app.post("/api/auth/login", tags=["Аккаунт"], summary="Войти", response_model=AuthResult,
+          responses={401: {"description": "Неверный ник или PIN."}, 429: {"description": "Слишком много попыток."}})
+def login(req: AuthRequest, request: Request) -> dict[str, Any]:
+    _limit(auth_limiter, request)
+    pid = state.db.find_player(req.nickname)
+    acc = state.db.account(pid) if pid is not None else None
+    if pid is None or acc is None or not accounts.check_pin(req.pin, *acc):
+        raise HTTPException(401, "Wrong nickname or PIN")
+    return _login(pid, req.nickname)
+
+
+@app.get("/api/auth/me", tags=["Аккаунт"], summary="Кто я", response_model=Me, responses={401: {"description": "Не выполнен вход."}})
+def me(request: Request) -> dict[str, Any]:
+    pid, nick = _auth(request)  # type: ignore[misc]
+    return {"nickname": nick, "progress": _progress(pid)}
+
+
+@app.post("/api/auth/logout", tags=["Аккаунт"], summary="Выйти")
+def logout(request: Request) -> dict[str, bool]:
+    header = request.headers.get("authorization", "")
+    if header.lower().startswith("bearer "):
+        state.db.drop_session(accounts.token_hash(header[7:].strip()))
+    return {"ok": True}
+
+
+# ---------------- DUELS ----------------
+def _duel_view(code: str, me_id: int | None) -> dict[str, Any]:
+    duel = state.db.duel(code.upper())
+    if duel is None:
+        raise HTTPException(404, "Duel not found")
+    items = state.content["challenge"]["items"]
+    mine = next((r for r in duel["results"] if r["player_id"] == me_id), None)
+    out_items = []
+    for item_id in duel["items"]:
+        item = by_id(items, item_id) or {}
+        out_items.append({"id": item_id, "text": item.get("text"),
+                          "scam": item.get("scam") if mine else None, "explain": item.get("explain") if mine else None})
+    return {
+        "code": duel["code"], "creator": duel["creator"], "seconds": state.content["challenge"]["time_per_question"],
+        "items": out_items, "you_played": mine is not None,
+        "your_answers": json.loads(mine["answers"]) if mine else None,
+        "results": [{"nickname": r["nickname"], "score": r["score"], "correct": r["correct"], "finished_at": r["finished_at"],
+                     "you": r["player_id"] == me_id} for r in duel["results"]],
+    }
+
+
+@app.post("/api/duels", tags=["Дуэли"], summary="Создать дуэль", response_model=DuelView, responses={401: {"description": "Нужен вход."}})
+def create_duel(request: Request) -> dict[str, Any]:
+    """Сервер выбирает 8 случайных сообщений и выдаёт код. Сыграйте сами и отправьте код другу."""
+    pid, _ = _auth(request)  # type: ignore[misc]
+    _limit(room_limiter, request)
+    ids = duels.pick_items(state.content["challenge"]["items"])
+    for _ in range(5):
+        code = duels.new_code()
+        if state.db.create_duel(code, pid, ids):
+            return _duel_view(code, pid)
+    raise HTTPException(503, "Could not create a duel, try again")
+
+
+@app.get("/api/duels/mine", tags=["Дуэли"], summary="Мои дуэли", response_model=list[DuelView])
+def my_duels(request: Request) -> list[dict[str, Any]]:
+    pid, _ = _auth(request)  # type: ignore[misc]
+    return [_duel_view(code, pid) for code in state.db.player_duels(pid)]
+
+
+@app.get("/api/duels/{code}", tags=["Дуэли"], summary="Открыть дуэль по коду", response_model=DuelView,
+         responses={404: {"description": "Нет такой дуэли."}})
+def get_duel(code: str, request: Request) -> dict[str, Any]:
+    """Правильные ответы и объяснения приходят только тем, кто уже сыграл эту дуэль."""
+    found = _auth(request, required=False)
+    return _duel_view(code, found[0] if found else None)
+
+
+@app.post("/api/duels/{code}/submit", tags=["Дуэли"], summary="Отправить ответы дуэли", response_model=DuelView,
+          responses={401: {"description": "Нужен вход."}, 404: {"description": "Нет такой дуэли."},
+                     409: {"description": "Вы уже сыграли эту дуэль."}, 422: {"description": "Ответы не совпадают с вопросами."}})
+def submit_duel(code: str, req: DuelSubmit, request: Request) -> dict[str, Any]:
+    pid, _ = _auth(request)  # type: ignore[misc]
+    duel = state.db.duel(code.upper())
+    if duel is None:
+        raise HTTPException(404, "Duel not found")
+    ch = state.content["challenge"]
+    try:
+        result = duels.score(ch["items"], duel["items"], [a.model_dump() for a in req.answers], ch["time_per_question"])
+    except duels.DuelError as exc:
+        raise HTTPException(422, str(exc)) from exc
+    if not state.db.add_duel_result(duel["code"], pid, result["score"], result["correct"], json.dumps(result["detail"])):
+        raise HTTPException(409, "You have already played this duel")
+    state.db.add_result(pid, "blitz", "blitz", round(100 * result["correct"] / result["total"]))
+    return _duel_view(duel["code"], pid)
+
+
+# ---------------- AI QUIZZES ----------------
+def _quiz_from_bank(lang: str, count: int) -> dict[str, Any]:
+    from .content import localize
+
+    pool = [q for lesson in state.content["lessons"]["lessons"] for q in lesson["quiz"]]
+    picked = random.sample(pool, min(count, len(pool)))
+    return {"source": "bank", "title": {"ru": "Смешанный тест", "tg": "Тести омехта", "en": "Mixed quiz"}[lang],
+            "quiz": [{"q": localize(q["q"], lang), "options": [localize(o, lang) for o in q["options"]],
+                      "answer": q["answer"], "explain": localize(q["explain"], lang)} for q in picked]}
+
+
+@app.post("/api/quiz/generate", tags=["Обучение"], summary="Новый тест от ИИ", response_model=QuizResult,
+          responses={429: {"description": "Слишком много запросов."}})
+def generate_quiz(req: QuizRequest, request: Request) -> dict[str, Any]:
+    """ИИ придумывает свежие вопросы-ситуации на заданную тему. Без ключа LLM или при сбое тест собирается
+    из готовых вопросов уроков (`source: "bank"`), так что ответ есть всегда."""
+    _limit(assistant_limiter, request)
+    quiz = llm.generate_quiz(req.topic, req.lang, req.count, settings) if settings.llm_enabled else None
+    return {"source": "llm", **quiz} if quiz else _quiz_from_bank(req.lang, req.count)
 
 
 # ---------------- CHALLENGE (live) ----------------

@@ -58,7 +58,7 @@ export default function Story() {
           const locked = current !== -1 && i > current;
           const now = i === current;
           return (
-            <li key={l.id} className={`stop ${i % 2 ? "right" : "left"} ${locked ? "locked" : ""} ${now ? "now" : ""} ${s ? "passed" : ""}`}>
+            <li key={l.id} data-aos={i % 2 ? "fade-left" : "fade-right"} className={`stop ${i % 2 ? "right" : "left"} ${locked ? "locked" : ""} ${now ? "now" : ""} ${s ? "passed" : ""}`}>
               <span className="stop-node" aria-hidden>
                 {locked ? <Icon name="lock" size={18} /> : s ? <Icon name="safe" size={20} /> : i + 1}
               </span>

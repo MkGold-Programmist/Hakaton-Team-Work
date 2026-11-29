@@ -59,7 +59,7 @@ export default function Home() {
         </figure>
       </section>
 
-      <section className="sos" aria-labelledby="sos-h">
+      <section className="sos" aria-labelledby="sos-h" data-aos="fade-up">
         <div className="sos-head">
           <Owl size={44} />
           <div>
@@ -72,12 +72,12 @@ export default function Home() {
           <button className="sos-tile" onClick={() => window.dispatchEvent(new CustomEvent("assistant:ask", { detail: t("sos_call_q") }))}>
             <IconTile name="call" tone="warn" size={24} /><b>{t("sos_call")}</b>
           </button>
-          <button className="sos-tile" onClick={() => app.go("lab")}><IconTile name="lab" tone="bad" size={24} /><b>{t("sos_lost")}</b></button>
+          <button className="sos-tile" onClick={() => { window.location.hash = "help?s=paid"; window.scrollTo({ top: 0 }); }}><IconTile name="lab" tone="bad" size={24} /><b>{t("sos_lost")}</b></button>
           <button className="sos-tile" onClick={() => app.go("story")}><IconTile name="flag" size={24} /><b>{t("sos_learn")}</b></button>
         </div>
       </section>
 
-      <section className="call-promo story-promo">
+      <section className="call-promo story-promo" data-aos="fade-up">
         <div className="promo-family" aria-hidden>
           {(["anor", "chinor", "bodom", "zardolu"] as const).map((h) => <Avatar key={h} look={FAMILY[h]} size={64} />)}
         </div>
@@ -89,11 +89,11 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="path" aria-labelledby="path-h">
+      <section className="path" aria-labelledby="path-h" data-aos="fade-up">
         <h2 id="path-h">{t("home_path")}</h2>
         <ol>
           {PATH.map((p) => (
-            <li key={p.page}>
+            <li key={p.page} data-aos="fade-up" data-aos-delay={p.n * 70}>
               <button className="path-step" onClick={() => app.go(p.page)}>
                 <span className="path-top">
                   <IconTile name={p.icon} />
@@ -109,7 +109,7 @@ export default function Home() {
         </ol>
       </section>
 
-      <section className="me">
+      <section className="me" data-aos="fade-up">
         <div className="card me-iq">
           <div className="me-ava"><Avatar look={PLAYER_AVATARS[app.avatar] ?? PLAYER_AVATARS[0]} size={92} /></div>
           <Ring value={iq.value} label={t("cyber_iq")} sub={t(`lvl_${iq.level}` as TKey)} size={132} />

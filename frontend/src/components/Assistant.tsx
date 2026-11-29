@@ -37,7 +37,10 @@ export default function Assistant() {
     listRef.current?.scrollTo({ top: listRef.current.scrollHeight, behavior: "smooth" });
   }, [msgs, busy]);
   useEffect(() => {
-    if (open) inputRef.current?.focus();
+    // On phones the panel is a full-screen sheet: lock the page behind it and don't pop the keyboard up uninvited.
+    document.body.classList.toggle("as-open", open);
+    if (open && window.matchMedia("(min-width: 901px)").matches) inputRef.current?.focus();
+    return () => document.body.classList.remove("as-open");
   }, [open]);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };

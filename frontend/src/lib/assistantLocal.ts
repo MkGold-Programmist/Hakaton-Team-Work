@@ -5,14 +5,14 @@ import type { TKey } from "../i18n";
 import type { Lang, ScanResult } from "../types";
 import { scanOffline } from "./analyzer";
 
-export type Action = "scan" | "hunt" | "call" | "sim" | "lab" | "academy";
-export const ACTIONS: Action[] = ["scan", "hunt", "call", "sim", "lab", "academy"];
+export type Action = "scan" | "hunt" | "call" | "sim" | "lab" | "academy" | "help";
+export const ACTIONS: Action[] = ["scan", "hunt", "call", "sim", "lab", "academy", "help"];
 
 interface Intent { key: TKey; words: string[]; actions: Action[] }
 
 // Order matters: the most urgent situation wins.
 const INTENTS: Intent[] = [
-  { key: "as_paid", actions: ["lab"], words: ["перевел", "перевёл", "перевела", "отправил деньги", "отправила деньги", "заплатил", "заплатила", "списали", "украли деньги", "пул фиристод", "пул гузарон", "пулро гирифт", "sent money", "paid", "transferred", "money was taken"] },
+  { key: "as_paid", actions: ["help", "lab"], words: ["перевел", "перевёл", "перевела", "отправил деньги", "отправила деньги", "заплатил", "заплатила", "списали", "украли деньги", "пул фиристод", "пул гузарон", "пулро гирифт", "sent money", "paid", "transferred", "money was taken"] },
   { key: "as_hacked", actions: ["lab"], words: ["взлом", "взломали", "угнали", "чужой вход", "ҳак", "hacked", "stolen account", "someone logged"] },
   { key: "as_code", actions: ["call"], words: ["код", "смс", "sms", "cvv", "code", "пароль из"] },
   { key: "as_call", actions: ["call"], words: ["звон", "позвонил", "позвонили", "занг", "call", "calling", "служба безопасности"] },

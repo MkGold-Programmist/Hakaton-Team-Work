@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from "react";
+import AOS from "aos";
 import { AppContext, type AppState, type Page } from "./appContext";
 import { DICTS, LangContext, type TKey } from "./i18n";
 import { api } from "./lib/api";
@@ -6,17 +7,20 @@ import { load, mergeBest, save, type Saved, type Theme } from "./lib/store";
 import type { BestScores, Lang, Module, ScanResult } from "./types";
 import Home from "./pages/Home";
 import Scanner from "./pages/Scanner";
-import Simulator from "./pages/Simulator";
-import IncidentLab from "./pages/IncidentLab";
-import Academy from "./pages/Academy";
-import Challenge from "./pages/Challenge";
-import Intel from "./pages/Intel";
-import Hunt from "./pages/Hunt";
-import CallPage from "./pages/Call";
-import Story from "./pages/Story";
-import Rogues from "./pages/Rogues";
-import Trainers from "./pages/Trainers";
 import Assistant from "./components/Assistant";
+// Pages load on demand (code splitting): the first screen downloads only Home and the scanner.
+const Simulator = lazy(() => import("./pages/Simulator"));
+const IncidentLab = lazy(() => import("./pages/IncidentLab"));
+const Academy = lazy(() => import("./pages/Academy"));
+const Challenge = lazy(() => import("./pages/Challenge"));
+const Intel = lazy(() => import("./pages/Intel"));
+const Hunt = lazy(() => import("./pages/Hunt"));
+const CallPage = lazy(() => import("./pages/Call"));
+const Story = lazy(() => import("./pages/Story"));
+const Rogues = lazy(() => import("./pages/Rogues"));
+const Trainers = lazy(() => import("./pages/Trainers"));
+const Help = lazy(() => import("./pages/Help"));
+
 import { Icon, type IconName } from "./components/Icon";
 
 const PAGES: { id: Page; key: TKey; icon: IconName }[] = [
@@ -32,6 +36,7 @@ const PAGES: { id: Page; key: TKey; icon: IconName }[] = [
   { id: "story", key: "nav_story", icon: "flag" },
   { id: "trainers", key: "nav_trainers", icon: "bolt" },
   { id: "rogues", key: "nav_rogues", icon: "shield" },
+  { id: "help", key: "nav_help", icon: "lab" },
 ];
 
 // Phones get the five most used sections; the rest are one tap away on the home screen.
@@ -48,7 +53,7 @@ const THEMES: { id: Theme; icon: IconName; key: TKey }[] = [
 ];
 
 const pageFromHash = (): Page => {
-  const h = window.location.hash.replace("#", "") as Page;
+  const h = window.location.hash.replace("#", "").split("?")[0] as Page; // "#challenge?duel=ABC123"
   return PAGES.some((p) => p.id === h) ? h : "home";
 };
 
@@ -99,7 +104,8 @@ export default function App() {
       }
     };
     check();
-    const id = setInterval(check, 30000);
+    // Re-check every 30 s, but not while the tab is hidden (saves battery and serverless invocations).
+    const id = setInterval(() => { if (document.visibilityState === "visible") check(); }, 30000);
     return () => {
       alive = false;
       clearInterval(id);
@@ -115,6 +121,11 @@ export default function App() {
       .then((p) => setSaved((s) => ({ ...s, best: unionBest(s.best, p.best) })))
       .catch(() => undefined);
   }, [online, saved.nickname]);
+
+  useEffect(() => {
+    const id = window.setTimeout(() => AOS.refreshHard(), 80);
+    return () => window.clearTimeout(id);
+  }, [page]);
 
   const go = useCallback((p: Page) => {
     window.location.hash = p === "home" ? "" : p;
@@ -285,6 +296,7 @@ export default function App() {
             </div>
           )}
           <main className="content">
+            <Suspense fallback={<div className="page-loading" aria-busy="true"><span className="spinner" /></div>}>
             {page === "home" && <Home />}
             {page === "scan" && <Scanner />}
             {page === "sim" && <Simulator />}
@@ -297,6 +309,8 @@ export default function App() {
             {page === "story" && <Story />}
             {page === "rogues" && <Rogues />}
             {page === "trainers" && <Trainers />}
+            {page === "help" && <Help />}
+            </Suspense>
           </main>
 
           <Assistant />

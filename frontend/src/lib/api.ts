@@ -1,5 +1,5 @@
 // Backend client. Every call has a timeout so the UI falls back to offline mode quickly.
-import type { BestScores, CyberIQ, Lang, ScanResult } from "../types";
+import type { BestScores, CyberIQ, I18n, Lang, ScanResult } from "../types";
 
 const env = (import.meta as unknown as { env?: Record<string, string | undefined> }).env;
 export const API_BASE = (env?.VITE_API_URL ?? "").replace(/\/$/, "");
@@ -26,11 +26,21 @@ async function request<T>(path: string, init?: RequestInit, timeoutMs = 6000): P
   }
 }
 
-const post = <T>(path: string, body: unknown, timeoutMs?: number) =>
-  request<T>(path, { method: "POST", body: JSON.stringify(body) }, timeoutMs);
+const post = <T>(path: string, body: unknown, timeoutMs?: number, token?: string) =>
+  request<T>(path, { method: "POST", body: JSON.stringify(body), headers: token ? { authorization: `Bearer ${token}` } : {} }, timeoutMs);
+const get = <T>(path: string, token?: string) =>
+  request<T>(path, { headers: token ? { authorization: `Bearer ${token}` } : {} });
 
 export interface ChatTurn { role: "user" | "assistant"; content: string }
 export interface AssistantReply { reply: string | null; actions: string[]; scan: ScanResult | null; source: "llm" | "none" }
+export interface AuthResult { token: string; nickname: string; progress: Progress }
+export interface DuelItem { id: string; text: I18n; scam: boolean | null; explain: I18n | null }
+export interface DuelPlayer { nickname: string; score: number; correct: number; finished_at: string; you: boolean }
+export interface DuelView {
+  code: string; creator: string; seconds: number; items: DuelItem[]; results: DuelPlayer[];
+  you_played: boolean; your_answers: { id: string; scam: boolean | null; right: boolean; points: number }[] | null;
+}
+export interface GenQuiz { source: "llm" | "bank"; title: string; quiz: { q: string; options: string[]; answer: number; explain: string }[] }
 export interface Health { status: string; engines: ScanResult["engines"] }
 export interface Progress { best: BestScores; cyber_iq: CyberIQ }
 export interface BoardRow extends CyberIQ { rank: number; nickname: string }
@@ -65,6 +75,16 @@ export const api = {
   player: (nickname: string) => post<Progress & { nickname: string }>("/api/players", { nickname }),
   leaderboard: () => request<BoardRow[]>("/api/leaderboard"),
   intel: () => request<IntelStats>("/api/intel/stats"),
+  register: (nickname: string, pin: string) => post<AuthResult>("/api/auth/register", { nickname, pin }),
+  login: (nickname: string, pin: string) => post<AuthResult>("/api/auth/login", { nickname, pin }),
+  me: (token: string) => get<{ nickname: string; progress: Progress }>("/api/auth/me", token),
+  logout: (token: string) => post<{ ok: boolean }>("/api/auth/logout", {}, undefined, token),
+  createDuel: (token: string) => post<DuelView>("/api/duels", {}, undefined, token),
+  duel: (code: string, token?: string) => get<DuelView>(`/api/duels/${encodeURIComponent(code)}`, token),
+  myDuels: (token: string) => get<DuelView[]>("/api/duels/mine", token),
+  submitDuel: (code: string, answers: { id: string; scam: boolean | null; ms: number }[], token: string) =>
+    post<DuelView>(`/api/duels/${encodeURIComponent(code)}/submit`, { answers }, undefined, token),
+  quiz: (topic: string, lang: Lang, count = 5) => post<GenQuiz>("/api/quiz/generate", { topic, lang, count }, 40000),
   createRoom: () => post<{ code: string; host_key: string }>("/api/challenge/rooms", {}),
 };
 

@@ -6,6 +6,7 @@ import { CHALLENGE, tr } from "../content";
 import { useT, type TKey } from "../i18n";
 import { api, wsUrl, type BoardRow } from "../lib/api";
 import { cyberIQ, scoreBlitz } from "../lib/scoring";
+import DuelTab from "./Duel";
 import type { ChallengeItem, I18n } from "../types";
 
 const BLITZ_SIZE = 8;
@@ -245,16 +246,18 @@ function Leaderboard() {
 
 export default function Challenge() {
   const { t } = useT();
-  const [tab, setTab] = useState<"blitz" | "live" | "board">("blitz");
+  const [tab, setTab] = useState<"duel" | "blitz" | "live" | "board">("duel");
   return (
     <div>
       <PageHead title={t("chg_title")} sub={t("chg_sub")} />
       <HowTo steps={t("help_chg")} />
       <div className="tabs">
+        <button className={tab === "duel" ? "active" : ""} onClick={() => setTab("duel")}><Icon name="challenge" size={16} /> {t("du_tab")}</button>
         <button className={tab === "blitz" ? "active" : ""} onClick={() => setTab("blitz")}><Icon name="bolt" size={16} /> {t("blitz")}</button>
         <button className={tab === "live" ? "active" : ""} onClick={() => setTab("live")}><Icon name="live" size={16} /> {t("live")}</button>
         <button className={tab === "board" ? "active" : ""} onClick={() => setTab("board")}><Icon name="challenge" size={16} /> {t("leaderboard")}</button>
       </div>
+      {tab === "duel" && <DuelTab />}
       {tab === "blitz" && <Blitz />}
       {tab === "live" && <Live />}
       {tab === "board" && <Leaderboard />}

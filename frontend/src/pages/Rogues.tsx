@@ -57,7 +57,7 @@ export default function Rogues() {
   return (
     <div>
       <PageHead title={t("rog_title")} sub={t("rog_sub")} />
-      <div className="rogues">{ROGUES.map((r) => <RogueCard key={r.id} r={r} />)}</div>
+      <div className="rogues">{ROGUES.map((r, i) => <div key={r.id} data-aos="zoom-in-up" data-aos-delay={(i % 3) * 80}><RogueCard r={r} /></div>)}</div>
     </div>
   );
 }

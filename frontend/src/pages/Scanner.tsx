@@ -9,6 +9,7 @@ import { useT, type TKey } from "../i18n";
 import { scanOffline } from "../lib/analyzer";
 import { api } from "../lib/api";
 import { toJpegBase64 } from "../lib/image";
+import { ReportPlan } from "../components/ReportPlan";
 import type { ScanResult } from "../types";
 
 const EXAMPLES = ["c1", "c2", "c9", "c6"].map((id) => CHALLENGE.items.find((i) => i.id === id)!);
@@ -170,6 +171,8 @@ export default function Scanner() {
 
           <h3>{t("advice")}</h3>
           <ol className="advice">{ADVICE[result.verdict].map((k) => <li key={k}>{t(k)}</li>)}</ol>
+
+          {result.verdict !== "safe" && <div className="card report-card"><ReportPlan scan={result} text={scanned} /></div>}
 
           <details className="more-details">
           <summary>{t("findings")} ({result.findings.length})</summary>

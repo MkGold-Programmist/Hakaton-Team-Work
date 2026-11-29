@@ -49,6 +49,7 @@ ACTIONS = {
     "sim": "practice chats with scammers",
     "lab": "step-by-step: what to do if you were already hacked or paid",
     "academy": "short lessons with quizzes",
+    "help": "where to report in Tajikistan (bank, police 102) and a ready police-report draft",
 }
 
 ASSISTANT_PROMPT = (
@@ -92,7 +93,7 @@ def _post(url: str, headers: dict[str, str], body: dict[str, Any], timeout: floa
 
 
 def complete(system: str, turns: list[dict[str, str]], cfg: Settings, *, max_tokens: int = 500,
-             json_mode: bool = False, image: tuple[str, str] | None = None) -> str | None:
+             json_mode: bool = False, image: tuple[str, str] | None = None, timeout: float | None = None) -> str | None:
     """One call to the configured provider. turns = [{"role": "user"|"assistant", "content": str}, ...].
     image = (mime_type, base64) is attached to the last user turn. Returns the text reply or None."""
     if not cfg.llm_enabled or not turns:
@@ -114,7 +115,7 @@ def complete(system: str, turns: list[dict[str, str]], cfg: Settings, *, max_tok
             for i, name in enumerate(dict.fromkeys([model, GEMINI_FALLBACK])):
                 try:
                     data = _post(f"https://generativelanguage.googleapis.com/v1beta/models/{name}:generateContent",
-                                 {"x-goog-api-key": cfg.llm_api_key}, body, cfg.llm_timeout)
+                                 {"x-goog-api-key": cfg.llm_api_key}, body, timeout or cfg.llm_timeout)
                     break
                 except urllib.error.HTTPError as exc:
                     if exc.code not in (404, 429, 500, 503) or i == 1:
@@ -130,7 +131,7 @@ def complete(system: str, turns: list[dict[str, str]], cfg: Settings, *, max_tok
                 "https://api.anthropic.com/v1/messages",
                 {"x-api-key": cfg.llm_api_key, "anthropic-version": "2023-06-01"},
                 {"model": model, "max_tokens": max_tokens, "system": system, "messages": msgs},
-                cfg.llm_timeout,
+                timeout or cfg.llm_timeout,
             )
             return "".join(b.get("text", "") for b in data.get("content", []) if b.get("type") == "text")
         msgs = [{"role": "system", "content": system}] + [{"role": t["role"], "content": t["content"]} for t in turns]
@@ -140,7 +141,8 @@ def complete(system: str, turns: list[dict[str, str]], cfg: Settings, *, max_tok
         body: dict[str, Any] = {"model": model, "max_tokens": max_tokens, "messages": msgs}
         if json_mode:
             body["response_format"] = {"type": "json_object"}
-        data = _post("https://api.openai.com/v1/chat/completions", {"authorization": f"Bearer {cfg.llm_api_key}"}, body, cfg.llm_timeout)
+        data = _post("https://api.openai.com/v1/chat/completions", {"authorization": f"Bearer {cfg.llm_api_key}"}, body,
+                     timeout or cfg.llm_timeout)
         return data["choices"][0]["message"]["content"]
     except ERRORS as exc:
         log.warning("LLM call failed (%s): %s", provider, exc)
@@ -185,3 +187,38 @@ def read_image(mime: str, b64: str, cfg: Settings) -> str | None:
     reply = complete(OCR_PROMPT, [{"role": "user", "content": "Transcribe the message text."}], cfg,
                      max_tokens=1200, image=(mime, b64))
     return None if reply is None else reply.strip()[:4000]
+
+
+QUIZ_PROMPT = (
+    "You write short multiple-choice quizzes that teach ordinary people in Tajikistan to recognise and handle scams "
+    "(SMS, calls, messengers, fake jobs, marketplaces, passwords, what to do after being scammed). "
+    "Write in {lang}. Each question is a concrete, realistic situation. Exactly one option is correct and safe; "
+    "wrong options are believable mistakes people really make. Keep options under 90 characters. "
+    "The explanation (1-2 sentences) says why the right answer is right. " + SAFETY + " "
+    "Use invented situations only: no real people's names, real phone numbers or real company names. "
+    "Reply ONLY with JSON: {\"title\": string, \"quiz\": [{\"q\": string, \"options\": [string, string, string], "
+    "\"answer\": number (0-based index of the correct option), \"explain\": string}]}."
+)
+
+
+def generate_quiz(topic: str, lang: str, count: int, cfg: Settings) -> dict[str, Any] | None:
+    """A fresh quiz from the LLM, validated to the lesson quiz shape. None if unavailable or malformed."""
+    system = QUIZ_PROMPT.replace("{lang}", LANG_NAMES.get(lang, "Russian"))
+    ask = f"Topic: {topic.strip()[:120] or 'mixed scam situations'}. Number of questions: {count}."
+    # A whole quiz is the longest answer we ask for: allow more time than a chat reply.
+    reply = complete(system, [{"role": "user", "content": ask}], cfg, max_tokens=1800, json_mode=True,
+                     timeout=max(cfg.llm_timeout, 25))
+    data = _extract_json(reply or "")
+    if not data or not isinstance(data.get("quiz"), list):
+        return None
+    quiz = []
+    for q in data["quiz"][:count]:
+        if not isinstance(q, dict):
+            continue
+        options = [str(o).strip() for o in q.get("options", []) if str(o).strip()][:4]
+        answer = q.get("answer")
+        if isinstance(q.get("q"), str) and len(options) >= 2 and isinstance(answer, int) and 0 <= answer < len(options):
+            quiz.append({"q": q["q"].strip(), "options": options, "answer": answer, "explain": str(q.get("explain", "")).strip()})
+    if len(quiz) < max(2, count // 2):
+        return None
+    return {"title": str(data.get("title") or topic).strip()[:120], "quiz": quiz}

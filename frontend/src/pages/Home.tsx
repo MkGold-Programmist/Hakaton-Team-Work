@@ -2,6 +2,8 @@ import { useState } from "react";
 import { useApp, type Page } from "../appContext";
 import { Ring } from "../components/ui";
 import { Icon, IconTile, type IconName } from "../components/Icon";
+import { Avatar, Owl } from "../components/Avatar";
+import { FAMILY, PLAYER_AVATARS } from "../data/characters";
 import { XRayText } from "../components/XRay";
 import { SCENARIOS, tr } from "../content";
 import { useT, type TKey } from "../i18n";
@@ -57,16 +59,33 @@ export default function Home() {
         </figure>
       </section>
 
-      <section className="call-promo">
-        <div className="promo-phone" aria-hidden>
-          <div className="promo-ava"><Icon name="call" size={26} /></div>
-          <span className="promo-name">{t("call_incoming")}</span>
+      <section className="sos" aria-labelledby="sos-h">
+        <div className="sos-head">
+          <Owl size={44} />
+          <div>
+            <h2 id="sos-h">{t("sos_title")}</h2>
+            <p className="muted">{t("sos_sub")}</p>
+          </div>
+        </div>
+        <div className="sos-grid">
+          <button className="sos-tile" onClick={() => app.go("scan")}><IconTile name="mail" size={24} /><b>{t("sos_msg")}</b></button>
+          <button className="sos-tile" onClick={() => window.dispatchEvent(new CustomEvent("assistant:ask", { detail: t("sos_call_q") }))}>
+            <IconTile name="call" tone="warn" size={24} /><b>{t("sos_call")}</b>
+          </button>
+          <button className="sos-tile" onClick={() => app.go("lab")}><IconTile name="lab" tone="bad" size={24} /><b>{t("sos_lost")}</b></button>
+          <button className="sos-tile" onClick={() => app.go("story")}><IconTile name="flag" size={24} /><b>{t("sos_learn")}</b></button>
+        </div>
+      </section>
+
+      <section className="call-promo story-promo">
+        <div className="promo-family" aria-hidden>
+          {(["mohira", "rustam", "farrukh", "dilnoza"] as const).map((h) => <Avatar key={h} look={FAMILY[h]} size={64} />)}
         </div>
         <div className="promo-copy">
           <span className="badge new">{t("call_new")}</span>
-          <h2>{t("home_call_t")}</h2>
-          <p>{t("home_call_d")}</p>
-          <button className="btn primary big" onClick={() => app.go("call")}>{t("call_start")}</button>
+          <h2>{t("story_title")}</h2>
+          <p>{t("story_sub")}</p>
+          <button className="btn primary big" onClick={() => app.go("story")}>{t("start")} <Icon name="arrow" size={18} /></button>
         </div>
       </section>
 
@@ -92,6 +111,7 @@ export default function Home() {
 
       <section className="me">
         <div className="card me-iq">
+          <div className="me-ava"><Avatar look={PLAYER_AVATARS[app.avatar] ?? PLAYER_AVATARS[0]} size={92} /></div>
           <Ring value={iq.value} label={t("cyber_iq")} sub={t(`lvl_${iq.level}` as TKey)} size={132} />
           <div className="me-side">
             <form className="nick" onSubmit={(e) => { e.preventDefault(); if (valid) app.setNickname(nick.trim()); }}>
@@ -101,6 +121,14 @@ export default function Home() {
                 <button className="btn" disabled={!valid || nick.trim() === app.nickname}>{t("save")}</button>
               </div>
             </form>
+            <div className="avatars" role="radiogroup" aria-label={t("avatar_pick")}>
+              <span className="avatars-label">{t("avatar_pick")}</span>
+              {PLAYER_AVATARS.map((look, i) => (
+                <button key={i} role="radio" aria-checked={app.avatar === i} className={app.avatar === i ? "on" : ""} onClick={() => app.setAvatar(i)}>
+                  <Avatar look={look} size={44} />
+                </button>
+              ))}
+            </div>
             <ul className="iq-parts">
               {MODULES.map((m) => (
                 <li key={m}><span>{t(`part_${m}` as TKey)}</span><div className="mini"><div style={{ width: `${iq.parts[m]}%` }} /></div><b>{iq.parts[m]}</b></li>

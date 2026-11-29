@@ -110,7 +110,7 @@ flowchart LR
 |---|---|---|
 | `DATABASE_URL` | `sqlite:///./cyberguard.db`, на Vercel `sqlite:////tmp/cyberguard.db` | `postgresql://user:pass@host:5432/db` для продакшена |
 | `CORS_ORIGINS` | `http://localhost:5173,http://localhost:8080` | С каких сайтов браузеру можно обращаться к API (через запятую) |
-| `GEMINI_API_KEY` | пусто | Самый простой способ включить ИИ: ключ Google Gemini. Включает объяснения, помощника «Посбон» и чтение скриншотов |
+| `GEMINI_API_KEY` | пусто | Самый простой способ включить ИИ: ключ Google Gemini. Включает объяснения, помощника — сову «Хирад» и чтение скриншотов |
 | `LLM_PROVIDER` | пусто (`gemini`, если задан `GEMINI_API_KEY`) | `gemini`, `anthropic` или `openai` |
 | `LLM_API_KEY` | пусто | Ключ выбранного провайдера |
 | `LLM_MODEL` | `gemini-3.5-flash` / `claude-sonnet-5-5` / `gpt-4o-mini` | Другая модель. Если модель Gemini перегружена или снята, сервер сам пробует `gemini-3.5-flash-lite` |
@@ -147,7 +147,7 @@ flowchart LR
 | POST | `/api/scan` | Проверить сообщение |
 | POST | `/api/scan/explain` | Объяснение ИИ к проверке (сайт догружает его после вердикта) |
 | POST | `/api/scan/image` | Проверить скриншот: ИИ читает текст, сканер проверяет |
-| POST | `/api/assistant` | Чат-помощник «Посбон» |
+| POST | `/api/assistant` | Чат-помощник — сова «Хирад» |
 | GET | `/api/intel/stats?days=7` | Анонимная статистика проверок (1–90 дней) |
 | POST | `/api/players` | Создать игрока или получить его прогресс |
 | GET | `/api/players/{nickname}/progress` | Прогресс игрока |

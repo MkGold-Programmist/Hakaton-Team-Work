@@ -33,11 +33,13 @@ export interface Saved {
   hunt: number;
   /** Colour theme: follow the OS or force light/dark. */
   theme: Theme;
+  /** Index in PLAYER_AVATARS. */
+  avatar: number;
 }
 
 export type Theme = "auto" | "light" | "dark";
 
-const DEFAULT: Saved = { lang: "ru", nickname: "", best: {}, scans: [], runs: [], hunt: 0, theme: "auto" };
+const DEFAULT: Saved = { lang: "ru", nickname: "", best: {}, scans: [], runs: [], hunt: 0, theme: "auto", avatar: 0 };
 
 export function load(): Saved {
   try {

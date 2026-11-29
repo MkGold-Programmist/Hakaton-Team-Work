@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useApp } from "../appContext";
+import { handoff } from "../lib/handoff";
 import { Dots, HowTo, PageHead } from "../components/ui";
 import { Icon, type IconName } from "../components/Icon";
 import { SCENARIOS, tr } from "../content";
@@ -99,8 +100,11 @@ function Play({ sc, onExit }: { sc: Scenario; onExit: () => void }) {
 export default function Simulator() {
   const { t, lang } = useT();
   const app = useApp();
-  const [active, setActive] = useState<Scenario | null>(null);
-  if (active) return <Play sc={active} onExit={() => setActive(null)} />;
+  // Opened from the story or the rogues gallery: start that item right away, «Back» returns there.
+  const [start] = useState(() => handoff.takeItem("sim"));
+  const [active, setActive] = useState<Scenario | null>(() => (start ? SCENARIOS.find((x) => x.id === start.id) ?? null : null));
+  const exit = () => (start?.back ? app.go(start.back) : setActive(null));
+  if (active) return <Play key={active.id} sc={active} onExit={exit} />;
   return (
     <div>
       <PageHead title={t("sim_title")} sub={t("sim_sub")} />

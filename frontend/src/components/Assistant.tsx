@@ -1,5 +1,6 @@
 import { Icon } from "./Icon";
-// «Посбон» — a small safety helper in the corner of every page.
+import { Owl } from "./Avatar";
+// «Хирад» (Tajik: wisdom) — the owl helper in the corner of every page.
 // Online with an AI key: answers come from the server (Gemini or another LLM), and a forwarded message is checked
 // by the scanner first. Otherwise it answers locally with the same rule engine and ready-made advice.
 import { useEffect, useRef, useState } from "react";
@@ -44,6 +45,18 @@ export default function Assistant() {
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
+  // Other parts of the site can ask a question for the user (e.g. the «What happened?» buttons).
+  const sendRef = useRef<(text: string) => void>(() => undefined);
+  useEffect(() => {
+    const onAsk = (e: Event) => {
+      setOpen(true);
+      const text = (e as CustomEvent<string>).detail;
+      if (text) setTimeout(() => sendRef.current(text), 50);
+    };
+    window.addEventListener("assistant:ask", onAsk);
+    return () => window.removeEventListener("assistant:ask", onAsk);
+  }, []);
+
   const textOf = (m: Msg) => m.text ?? (m.key ? t(m.key) : m.scan ? t(VERDICT_KEY[m.scan.verdict]) : "");
 
   async function send(raw: string) {
@@ -77,6 +90,8 @@ export default function Assistant() {
     setBusy(false);
   }
 
+  sendRef.current = send;
+
   function go(a: Action) {
     setOpen(false);
     app.go(a);
@@ -90,14 +105,14 @@ export default function Assistant() {
     <>
       {!open && (
         <button className="as-fab" onClick={() => setOpen(true)} aria-label={t("as_open")}>
-          <span className="as-fab-ico" aria-hidden><Icon name="shield" size={19} /></span>
+          <span className="as-fab-ico" aria-hidden><Owl size={34} /></span>
           <span className="as-fab-text">{t("as_name")}</span>
         </button>
       )}
       {open && (
         <section className="as-panel" role="dialog" aria-label={`${t("as_name")} — ${t("as_role")}`}>
           <header className="as-head">
-            <span className="as-ava" aria-hidden><Icon name="shield" size={20} /></span>
+            <span className="as-ava" aria-hidden><Owl size={36} /></span>
             <div>
               <b>{t("as_name")}</b>
               <small><i className={ai ? "on" : ""} />{t("as_role")} · {ai ? t("as_ai") : t("as_local")}</small>

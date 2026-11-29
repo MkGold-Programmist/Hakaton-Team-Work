@@ -111,7 +111,9 @@ Backend и frontend — это **два отдельных проекта** Verc
 
 **Frontend**: Root Directory = `frontend`, Framework = Vite, переменная `VITE_API_URL=https://<ваш-api>.vercel.app`.
 
-**Ограничение:** Vercel не поддерживает WebSocket, поэтому онлайн-комнаты в «Игре» там не работают. Сканер, тренировки, уроки, блиц и рейтинг работают. Для комнат backend нужно разместить на Render, Railway или Fly.io (там подойдёт `backend/Dockerfile`).
+**Ограничения на Vercel:**
+- ML-модель отключена: scikit-learn вместе с numpy и scipy весит около 200 МБ, и функция не помещается в лимит Vercel. Поэтому для Vercel в корне свой облегчённый список зависимостей (`requirements.txt`, `pyproject.toml`). Сканер работает на правилах и, если задан ключ, на LLM. В Docker и при локальном запуске ML работает как обычно.
+- Vercel не поддерживает WebSocket, поэтому онлайн-комнаты в «Игре» там не работают. Сканер, тренировки, уроки, блиц и рейтинг работают. Для комнат backend нужно разместить на Render, Railway или Fly.io (там подойдёт `backend/Dockerfile`).
 
 ### Частые проблемы
 - **В шапке «Офлайн-режим»** — backend не запущен или не на порту 8000. Проверьте http://localhost:8000/api/health.

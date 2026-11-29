@@ -43,7 +43,7 @@ export const api = {
     }
   },
   scan: (text: string, lang: Lang) => post<ScanResult>("/api/scan", { text, lang }, 15000),
-  submit: (kind: "simulation" | "incident" | "academy" | "blitz", body: Record<string, unknown>) =>
+  submit: (kind: "simulation" | "incident" | "academy" | "blitz" | "call", body: Record<string, unknown>) =>
     post<{ score: number; progress: Progress }>(`/api/${kind}/submit`, body),
   player: (nickname: string) => post<Progress & { nickname: string }>("/api/players", { nickname }),
   leaderboard: () => request<BoardRow[]>("/api/leaderboard"),

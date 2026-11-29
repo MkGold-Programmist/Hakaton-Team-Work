@@ -1,6 +1,6 @@
 // Offline scoring. Mirrors backend/app/scoring.py — the server result is authoritative when online.
-import { CHALLENGE, INCIDENTS, LESSONS, SCENARIOS } from "../content";
-import type { BestScores, CyberIQ, Incident, IncidentScoring, Lesson, Module, Scenario } from "../types";
+import { CALLS, CHALLENGE, INCIDENTS, LESSONS, SCENARIOS } from "../content";
+import type { BestScores, Call, CyberIQ, Incident, IncidentScoring, Lesson, Module, Scenario } from "../types";
 
 /** Python's round(): halves go to the nearest even number, so offline scores equal server scores. */
 export function pyRound(x: number): number {
@@ -53,7 +53,29 @@ export function scoreBlitz(answers: { id: string; scam: boolean }[]) {
   return { score: answers.length ? pyRound((100 * right) / answers.length) : 0, correct: right, total: answers.length };
 }
 
-const WEIGHTS: Record<Module, number> = { simulation: 0.35, incident: 0.25, academy: 0.3, blitz: 0.1 };
+export interface CallStep { beat: string; option: string; points: number }
+
+/** Mirrors score_call(): the worst choice on the path; the last answer must end the call. */
+export function scoreCall(call: Call, answers: string[]) {
+  const path: CallStep[] = [];
+  let beat: string | null = call.start;
+  for (const id of answers) {
+    if (beat === null) throw new Error("The call already ended");
+    const opt = call.beats.find((b) => b.id === beat)!.options.find((o) => o.id === id);
+    if (!opt) throw new Error(`Unknown option '${id}' at beat '${beat}'`);
+    path.push({ beat, option: id, points: opt.points });
+    beat = opt.next;
+  }
+  if (!path.length) throw new Error("No answers");
+  if (beat !== null) throw new Error("The call has not ended yet");
+  return {
+    score: Math.min(...path.map((p) => p.points)),
+    path,
+    point_of_no_return: path.find((p) => p.points === 0)?.beat ?? null,
+  };
+}
+
+const WEIGHTS: Record<Module, number> = { simulation: 0.3, incident: 0.2, academy: 0.25, blitz: 0.1, call: 0.15 };
 const LEVELS: [number, CyberIQ["level"]][] = [[80, "expert"], [60, "guardian"], [40, "defender"], [20, "careful"], [0, "novice"]];
 
 export function cyberIQ(best: BestScores): CyberIQ {
@@ -62,6 +84,7 @@ export function cyberIQ(best: BestScores): CyberIQ {
     incident: INCIDENTS.map((i) => i.id),
     academy: LESSONS.map((l) => l.id),
     blitz: ["blitz"],
+    call: CALLS.map((c) => c.id),
   };
   const parts = {} as Record<Module, number>;
   for (const m of Object.keys(totals) as Module[]) {

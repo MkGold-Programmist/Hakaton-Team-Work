@@ -10,8 +10,8 @@ from typing import Any
 
 from .content import by_id
 
-MODULES = ("simulation", "incident", "academy", "blitz")
-IQ_WEIGHTS = {"simulation": 0.35, "incident": 0.25, "academy": 0.30, "blitz": 0.10}
+MODULES = ("simulation", "incident", "academy", "blitz", "call")
+IQ_WEIGHTS = {"simulation": 0.30, "incident": 0.20, "academy": 0.25, "blitz": 0.10, "call": 0.15}
 IQ_LEVELS = [(80, "expert"), (60, "guardian"), (40, "defender"), (20, "careful"), (0, "novice")]
 NICK_RE = re.compile(r"^[\w .\-]{2,24}$")
 
@@ -95,6 +95,31 @@ def score_blitz(items: list[dict[str, Any]], answers: list[dict[str, Any]]) -> d
     return {"score": round(100 * right / len(answers)), "correct": right, "total": len(answers)}
 
 
+def score_call(call: dict[str, Any], answers: list[str]) -> dict[str, Any]:
+    """Walk the call tree with the chosen option ids.
+
+    Score = the worst choice on the path: one fatal answer (giving a code, paying) costs everything,
+    and hanging up early is a perfect 100. The last answer must end the call.
+    """
+    beats = {b["id"]: b for b in call["beats"]}
+    beat_id: str | None = call["start"]
+    path = []
+    for answer in answers:
+        if beat_id is None:
+            raise ScoringError("The call already ended")
+        option = by_id(beats[beat_id]["options"], answer)
+        if option is None:
+            raise ScoringError(f"Unknown option '{answer}' at beat '{beat_id}'")
+        path.append({"beat": beat_id, "option": answer, "points": int(option["points"])})
+        beat_id = option["next"]
+    if not path:
+        raise ScoringError("No answers")
+    if beat_id is not None:
+        raise ScoringError("The call has not ended yet")
+    fatal = next((p["beat"] for p in path if p["points"] == 0), None)
+    return {"score": min(p["points"] for p in path), "path": path, "point_of_no_return": fatal}
+
+
 def cyber_iq(best: dict[str, dict[str, int]], content: dict[str, Any]) -> dict[str, Any]:
     """Cyber IQ 0..100 = weighted average of best scores; unfinished items count as 0."""
     totals = {
@@ -102,6 +127,7 @@ def cyber_iq(best: dict[str, dict[str, int]], content: dict[str, Any]) -> dict[s
         "incident": [i["id"] for i in content["incidents"]["incidents"]],
         "academy": [lesson["id"] for lesson in content["lessons"]["lessons"]],
         "blitz": ["blitz"],
+        "call": [c["id"] for c in content["calls"]["calls"]],
     }
     parts: dict[str, int] = {}
     for module, ids in totals.items():

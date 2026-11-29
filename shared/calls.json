@@ -1,0 +1,702 @@
+{
+  "version": 1,
+  "calls": [
+    {
+      "id": "bank_security",
+      "difficulty": 2,
+      "title": {
+        "ru": "Служба безопасности банка",
+        "tg": "Хадамоти амнияти бонк",
+        "en": "Bank security service"
+      },
+      "caller": {
+        "ru": "Служба безопасности банка",
+        "tg": "Хадамоти амнияти бонк",
+        "en": "Bank security"
+      },
+      "number": "+992 00 000 00 01",
+      "briefing": {
+        "ru": "Вечер. Звонит номер, похожий на банковский. Голос вежливый и уверенный.",
+        "tg": "Бегоҳ. Рақаме, ки ба рақами бонк монанд аст, занг мезанад. Овоз боадабу боварибахш.",
+        "en": "Evening. A number that looks like your bank's is calling. The voice is polite and confident."
+      },
+      "start": "b1",
+      "beats": [
+        {
+          "id": "b1",
+          "pressure": 35,
+          "tactic": {
+            "ru": "Страх и срочность: «прямо сейчас списывают ваши деньги»",
+            "tg": "Тарс ва шитоб: «ҳоло пули шуморо мегиранд»",
+            "en": "Fear and urgency: \"your money is being taken right now\""
+          },
+          "lines": [
+            {
+              "ru": "Здравствуйте! Служба безопасности вашего банка. Зафиксирована попытка списания трёх тысяч четырёхсот сомони с вашей карты. Вы сейчас совершаете покупку?",
+              "tg": "Ассалому алейкум! Хадамоти амнияти бонки шумо. Кӯшиши аз корти шумо гирифтани се ҳазору чорсад сомонӣ қайд шуд. Шумо ҳоло харид мекунед?",
+              "en": "Hello! This is your bank's security service. We've detected an attempt to withdraw three thousand four hundred somoni from your card. Are you making a purchase right now?"
+            }
+          ],
+          "options": [
+            {
+              "id": "hangup",
+              "points": 100,
+              "next": null,
+              "text": {
+                "ru": "Положить трубку и позвонить в банк по номеру с карты",
+                "tg": "Гӯширо гузоштан ва бо рақами рӯи корт ба бонк занг задан",
+                "en": "Hang up and call the bank using the number on your card"
+              },
+              "feedback": {
+                "ru": "Правильно. Положить трубку — всегда безопасно. Настоящий банк, полиция или оператор не обидятся, а проверить можно, перезвонив по официальному номеру.",
+                "tg": "Дуруст. Гӯширо гузоштан ҳамеша бехатар аст. Бонк, милиса ё оператори воқеӣ хафа намешаванд, санҷидан мумкин аст бо рақами расмӣ занг зада.",
+                "en": "Right. Hanging up is always safe. A real bank, police or operator won't mind, and you can check by calling the official number back."
+              }
+            },
+            {
+              "id": "verify",
+              "points": 80,
+              "next": "b2",
+              "text": {
+                "ru": "«Назовите ваше имя и отделение — я сам перезвоню»",
+                "tg": "«Ному шуъбаатонро гӯед — худам занг мезанам»",
+                "en": "\"Tell me your name and branch, I'll call you back\""
+              },
+              "feedback": {
+                "ru": "Хороший ход: проверять самому. Но мошенник уйдёт от ответа — лучше сразу завершить звонок.",
+                "tg": "Қадами хуб: худатон санҷед. Аммо фиребгар аз ҷавоб мегурезад — беҳтар аст зангро фавран қатъ кунед.",
+                "en": "Good move: verify yourself. But the scammer will dodge, so it's better to end the call now."
+              }
+            },
+            {
+              "id": "panic",
+              "points": 50,
+              "next": "b2",
+              "text": {
+                "ru": "«Нет, это не я! Что делать?»",
+                "tg": "«Не, ин ман нестам! Чӣ кор кунам?»",
+                "en": "\"No, that's not me! What do I do?\""
+              },
+              "feedback": {
+                "ru": "Вы показали испуг — именно этого ждёт мошенник. Дальше он будет давить сильнее.",
+                "tg": "Шумо тарсидед — фиребгар маҳз инро интизор аст. Минбаъд ӯ бештар фишор меорад.",
+                "en": "You showed fear, which is exactly what the scammer wants. Now the pressure will grow."
+              }
+            }
+          ]
+        },
+        {
+          "id": "b2",
+          "pressure": 60,
+          "tactic": {
+            "ru": "Ложное доверие: называет цифры карты и просит «код отмены»",
+            "tg": "Эътимоди дурӯғин: рақамҳои кортро мегӯяд ва «коди бекоркунӣ» мепурсад",
+            "en": "Fake trust: quotes your card digits and asks for a \"cancellation code\""
+          },
+          "lines": [
+            {
+              "ru": "Не волнуйтесь, мы остановим операцию. Я вижу вашу карту, она оканчивается на четыре-четыре-один-семь. Сейчас придёт SMS с кодом отмены — продиктуйте его мне.",
+              "tg": "Хавотир нашавед, амалиётро бозмедорем. Ман корти шуморо мебинам, бо чор-чор-як-ҳафт тамом мешавад. Ҳоло SMS бо коди бекоркунӣ меояд — онро ба ман хонед.",
+              "en": "Don't worry, we'll stop the transaction. I can see your card ending in four-four-one-seven. You'll get an SMS with a cancellation code now. Read it to me."
+            }
+          ],
+          "options": [
+            {
+              "id": "hangup",
+              "points": 100,
+              "next": null,
+              "text": {
+                "ru": "Положить трубку: код из SMS не сообщают никому",
+                "tg": "Гӯширо гузоштан: коди SMS-ро ба ҳеҷ кас намегӯянд",
+                "en": "Hang up: SMS codes are never shared with anyone"
+              },
+              "feedback": {
+                "ru": "Правильно. Положить трубку — всегда безопасно. Настоящий банк, полиция или оператор не обидятся, а проверить можно, перезвонив по официальному номеру.",
+                "tg": "Дуруст. Гӯширо гузоштан ҳамеша бехатар аст. Бонк, милиса ё оператори воқеӣ хафа намешаванд, санҷидан мумкин аст бо рақами расмӣ занг зада.",
+                "en": "Right. Hanging up is always safe. A real bank, police or operator won't mind, and you can check by calling the official number back."
+              }
+            },
+            {
+              "id": "app",
+              "points": 70,
+              "next": "b3",
+              "text": {
+                "ru": "«Подождите, я сам проверю в приложении банка»",
+                "tg": "«Истед, худам дар барномаи бонк месанҷам»",
+                "en": "\"Wait, I'll check in the bank app myself\""
+              },
+              "feedback": {
+                "ru": "Проверять самому — верно. Но мошенник продолжит давить. Завершайте разговор.",
+                "tg": "Худатон санҷидан дуруст аст. Аммо фиребгар фишорро идома медиҳад. Сӯҳбатро анҷом диҳед.",
+                "en": "Checking yourself is right, but the scammer keeps pushing. End the call."
+              }
+            },
+            {
+              "id": "code",
+              "points": 0,
+              "next": "b3",
+              "text": {
+                "ru": "Продиктовать код из SMS",
+                "tg": "Коди SMS-ро гуфтан",
+                "en": "Read out the SMS code"
+              },
+              "feedback": {
+                "ru": "Это точка невозврата. Код из SMS — подпись под переводом: вы только что подтвердили списание.",
+                "tg": "Ин нуқтаи бебозгашт аст. Коди SMS — имзо зери интиқол: шумо гирифтани пулро тасдиқ кардед.",
+                "en": "This is the point of no return. The SMS code is your signature on the transfer: you just approved it."
+              }
+            }
+          ]
+        },
+        {
+          "id": "b3",
+          "pressure": 85,
+          "tactic": {
+            "ru": "Последний рывок: «безопасный счёт», программа удалённого доступа и «никому не говорите»",
+            "tg": "Ҳамлаи охирин: «ҳисоби бехатар», барномаи дастрасии дурдаст ва «ба касе нагӯед»",
+            "en": "Final push: a \"safe account\", remote-access app and \"tell no one\""
+          },
+          "lines": [
+            {
+              "ru": "Ситуация серьёзная: мошенники уже в вашем аккаунте. Установите приложение для защиты, я подключусь и переведу деньги на безопасный резервный счёт. И никому не говорите — идёт расследование.",
+              "tg": "Вазъ ҷиддӣ аст: фиребгарон аллакай дар ҳисоби шумо. Барномаи ҳимояро насб кунед, ман пайваст шуда пулро ба ҳисоби бехатари захиравӣ мегузаронам. Ва ба касе нагӯед — тафтиш меравад.",
+              "en": "This is serious: fraudsters are already in your account. Install the protection app, I'll connect and move your money to a safe reserve account. And tell no one, there's an investigation."
+            }
+          ],
+          "options": [
+            {
+              "id": "hangup",
+              "points": 100,
+              "next": null,
+              "text": {
+                "ru": "Положить трубку и позвонить в банк",
+                "tg": "Гӯширо гузоштан ва ба бонк занг задан",
+                "en": "Hang up and call the bank"
+              },
+              "feedback": {
+                "ru": "Правильно. Положить трубку — всегда безопасно. Настоящий банк, полиция или оператор не обидятся, а проверить можно, перезвонив по официальному номеру.",
+                "tg": "Дуруст. Гӯширо гузоштан ҳамеша бехатар аст. Бонк, милиса ё оператори воқеӣ хафа намешаванд, санҷидан мумкин аст бо рақами расмӣ занг зада.",
+                "en": "Right. Hanging up is always safe. A real bank, police or operator won't mind, and you can check by calling the official number back."
+              }
+            },
+            {
+              "id": "family",
+              "points": 60,
+              "next": null,
+              "text": {
+                "ru": "«Сначала посоветуюсь с семьёй»",
+                "tg": "«Аввал бо оила маслиҳат мекунам»",
+                "en": "\"I'll talk to my family first\""
+              },
+              "feedback": {
+                "ru": "Пауза и совет близких ломают сценарий мошенника. Но лучше было завершить звонок раньше.",
+                "tg": "Таваққуф ва маслиҳати наздикон нақшаи фиребгарро вайрон мекунад. Аммо беҳтар буд зангро пештар қатъ кунед.",
+                "en": "A pause and family advice break the script. Still, ending the call earlier was better."
+              }
+            },
+            {
+              "id": "install",
+              "points": 0,
+              "next": null,
+              "text": {
+                "ru": "Установить приложение",
+                "tg": "Барномаро насб кардан",
+                "en": "Install the app"
+              },
+              "feedback": {
+                "ru": "Программа удалённого доступа отдаёт мошеннику ваш телефон целиком. «Безопасных счетов» не бывает.",
+                "tg": "Барномаи дастрасии дурдаст телефони шуморо пурра ба фиребгар медиҳад. «Ҳисоби бехатар» вуҷуд надорад.",
+                "en": "A remote-access app hands your whole phone to the scammer. \"Safe accounts\" don't exist."
+              }
+            }
+          ]
+        }
+      ],
+      "red_flags": [
+        {
+          "ru": "Банк сам звонит и сообщает о «подозрительной операции»",
+          "tg": "Бонк худаш занг зада дар бораи «амалиёти шубҳанок» хабар медиҳад",
+          "en": "The \"bank\" calls you about a \"suspicious transaction\""
+        },
+        {
+          "ru": "Просят код из SMS — его не спрашивает ни один сотрудник",
+          "tg": "Коди SMS-ро мепурсанд — ҳеҷ корманд онро намепурсад",
+          "en": "They ask for an SMS code, which no real employee ever does"
+        },
+        {
+          "ru": "Просят установить приложение или перевести деньги на «безопасный счёт»",
+          "tg": "Насби барнома ё интиқоли пул ба «ҳисоби бехатар»-ро мехоҳанд",
+          "en": "They ask you to install an app or move money to a \"safe account\""
+        },
+        {
+          "ru": "Запрещают говорить родным: «идёт расследование»",
+          "tg": "Ба наздикон гуфтанро манъ мекунанд: «тафтиш меравад»",
+          "en": "They forbid telling family: \"there's an investigation\""
+        }
+      ]
+    },
+    {
+      "id": "relative_police",
+      "difficulty": 3,
+      "title": {
+        "ru": "«Ваш сын попал в аварию»",
+        "tg": "«Писаратон ба садама дучор шуд»",
+        "en": "\"Your son had an accident\""
+      },
+      "caller": {
+        "ru": "Неизвестный номер",
+        "tg": "Рақами номаълум",
+        "en": "Unknown number"
+      },
+      "number": "+992 00 000 00 02",
+      "briefing": {
+        "ru": "Поздно вечером звонит незнакомый номер. Говорят, что из полиции.",
+        "tg": "Бегоҳии дер рақами ношинос занг мезанад. Мегӯянд, ки аз милиса.",
+        "en": "Late in the evening an unknown number calls. They say they're the police."
+      },
+      "start": "b1",
+      "beats": [
+        {
+          "id": "b1",
+          "pressure": 55,
+          "tactic": {
+            "ru": "Шок: «ваш близкий в беде» — чтобы вы перестали думать",
+            "tg": "Зарба: «наздики шумо дар мушкил» — то шумо фикр карданро бас кунед",
+            "en": "Shock: \"your loved one is in trouble\" so you stop thinking"
+          },
+          "lines": [
+            {
+              "ru": "Алло, это следователь Каримов. Ваш сын попал в аварию, пострадал человек. Сын сейчас у нас, он очень переживает и попросил вам позвонить.",
+              "tg": "Алло, ман муфаттиш Каримов. Писаратон ба садама дучор шуд, як кас осеб дид. Писаратон ҳоло пеши мост, хеле ғам мехӯрад ва хоҳиш кард ба шумо занг занем.",
+              "en": "Hello, this is investigator Karimov. Your son was in an accident and someone got hurt. He is with us now, very upset, and asked us to call you."
+            }
+          ],
+          "options": [
+            {
+              "id": "hangup",
+              "points": 100,
+              "next": null,
+              "text": {
+                "ru": "Положить трубку и сразу позвонить сыну",
+                "tg": "Гӯширо гузоштан ва фавран ба писар занг задан",
+                "en": "Hang up and call your son right away"
+              },
+              "feedback": {
+                "ru": "Правильно. Положить трубку — всегда безопасно. Настоящий банк, полиция или оператор не обидятся, а проверить можно, перезвонив по официальному номеру.",
+                "tg": "Дуруст. Гӯширо гузоштан ҳамеша бехатар аст. Бонк, милиса ё оператори воқеӣ хафа намешаванд, санҷидан мумкин аст бо рақами расмӣ занг зада.",
+                "en": "Right. Hanging up is always safe. A real bank, police or operator won't mind, and you can check by calling the official number back."
+              }
+            },
+            {
+              "id": "son",
+              "points": 60,
+              "next": "b2",
+              "text": {
+                "ru": "«Дайте ему трубку!»",
+                "tg": "«Гӯширо ба ӯ диҳед!»",
+                "en": "\"Put him on the phone!\""
+              },
+              "feedback": {
+                "ru": "Естественная реакция, но мошенник к ней готов. Проверяйте не через него, а сами.",
+                "tg": "Вокуниши табиӣ, аммо фиребгар ба он тайёр аст. На тавассути ӯ, балки худатон санҷед.",
+                "en": "A natural reaction, but the scammer is ready for it. Verify on your own, not through him."
+              }
+            },
+            {
+              "id": "panic",
+              "points": 30,
+              "next": "b2",
+              "text": {
+                "ru": "«Что нужно сделать? Я на всё готова!»",
+                "tg": "«Чӣ бояд кард? Ба ҳама чиз тайёрам!»",
+                "en": "\"What do I need to do? I'll do anything!\""
+              },
+              "feedback": {
+                "ru": "Паника — главный инструмент этой схемы. Вы только что дали понять, что заплатите.",
+                "tg": "Воҳима — асбоби асосии ин нақша. Шумо фаҳмондед, ки пул медиҳед.",
+                "en": "Panic is the main tool of this scheme. You just signalled that you'll pay."
+              }
+            }
+          ]
+        },
+        {
+          "id": "b2",
+          "pressure": 75,
+          "tactic": {
+            "ru": "Изоляция: не дают поговорить с сыном и запрещают звонить кому-либо",
+            "tg": "Ҷудокунӣ: бо писар гап заданро намемонанд ва занг заданро манъ мекунанд",
+            "en": "Isolation: no talking to your son, no calling anyone"
+          },
+          "lines": [
+            {
+              "ru": "Сейчас он говорить не может, телефон изъят. Дело можно закрыть без суда, если сегодня возместить ущерб пострадавшему. Только никому не звоните, иначе дело уйдёт в суд.",
+              "tg": "Ҳоло ӯ гап зада наметавонад, телефонаш гирифта шуд. Парвандаро бе суд пӯшидан мумкин, агар имрӯз зарари ҷабрдидаро ҷуброн кунед. Танҳо ба касе занг назанед, вагарна парванда ба суд меравад.",
+              "en": "He can't talk now, his phone was taken. The case can be closed without court if you compensate the victim today. Just don't call anyone, or it goes to court."
+            }
+          ],
+          "options": [
+            {
+              "id": "hangup",
+              "points": 100,
+              "next": null,
+              "text": {
+                "ru": "Положить трубку и позвонить сыну или в 102",
+                "tg": "Гӯширо гузоштан ва ба писар ё ба 102 занг задан",
+                "en": "Hang up and call your son or the police (102)"
+              },
+              "feedback": {
+                "ru": "Правильно. Положить трубку — всегда безопасно. Настоящий банк, полиция или оператор не обидятся, а проверить можно, перезвонив по официальному номеру.",
+                "tg": "Дуруст. Гӯширо гузоштан ҳамеша бехатар аст. Бонк, милиса ё оператори воқеӣ хафа намешаванд, санҷидан мумкин аст бо рақами расмӣ занг зада.",
+                "en": "Right. Hanging up is always safe. A real bank, police or operator won't mind, and you can check by calling the official number back."
+              }
+            },
+            {
+              "id": "visit",
+              "points": 70,
+              "next": "b3",
+              "text": {
+                "ru": "«Какое отделение? Я приеду сама»",
+                "tg": "«Кадом шуъба? Худам меоям»",
+                "en": "\"Which station? I'll come in person\""
+              },
+              "feedback": {
+                "ru": "Хорошо: настоящая полиция примет вас в отделении. Мошенник начнёт торопить.",
+                "tg": "Хуб: милисаи воқеӣ шуморо дар шуъба қабул мекунад. Фиребгар шитоб мекунонад.",
+                "en": "Good: real police will see you at the station. The scammer will start rushing you."
+              }
+            },
+            {
+              "id": "howmuch",
+              "points": 20,
+              "next": "b3",
+              "text": {
+                "ru": "«Сколько нужно?»",
+                "tg": "«Чанд пул лозим?»",
+                "en": "\"How much do you need?\""
+              },
+              "feedback": {
+                "ru": "Вы согласились обсуждать деньги — дальше будет конкретная сумма и спешка.",
+                "tg": "Шумо ба гуфтугӯи пул розӣ шудед — минбаъд маблағи аниқ ва шитоб мешавад.",
+                "en": "You agreed to talk money. Next comes a specific amount and a rush."
+              }
+            }
+          ]
+        },
+        {
+          "id": "b3",
+          "pressure": 90,
+          "tactic": {
+            "ru": "Деньги срочно: перевод на «карту адвоката» или курьер за наличными",
+            "tg": "Пул фавран: интиқол ба «корти адвокат» ё қосид барои нақд",
+            "en": "Money now: transfer to a \"lawyer's card\" or a courier for cash"
+          },
+          "lines": [
+            {
+              "ru": "Нужно пятнадцать тысяч сомони. Переведите на карту адвоката или передайте наличными нашему сотруднику — он подъедет через час. Времени очень мало.",
+              "tg": "Понздаҳ ҳазор сомонӣ лозим. Ба корти адвокат гузаронед ё нақдан ба корманди мо диҳед — ӯ баъди як соат меояд. Вақт хеле кам.",
+              "en": "We need fifteen thousand somoni. Transfer it to the lawyer's card or hand cash to our officer, who'll arrive in an hour. Time is short."
+            }
+          ],
+          "options": [
+            {
+              "id": "hangup",
+              "points": 100,
+              "next": null,
+              "text": {
+                "ru": "Положить трубку и позвонить сыну",
+                "tg": "Гӯширо гузоштан ва ба писар занг задан",
+                "en": "Hang up and call your son"
+              },
+              "feedback": {
+                "ru": "Правильно. Положить трубку — всегда безопасно. Настоящий банк, полиция или оператор не обидятся, а проверить можно, перезвонив по официальному номеру.",
+                "tg": "Дуруст. Гӯширо гузоштан ҳамеша бехатар аст. Бонк, милиса ё оператори воқеӣ хафа намешаванд, санҷидан мумкин аст бо рақами расмӣ занг зада.",
+                "en": "Right. Hanging up is always safe. A real bank, police or operator won't mind, and you can check by calling the official number back."
+              }
+            },
+            {
+              "id": "later",
+              "points": 70,
+              "next": null,
+              "text": {
+                "ru": "«Я перезвоню через десять минут»",
+                "tg": "«Баъди даҳ дақиқа занг мезанам»",
+                "en": "\"I'll call back in ten minutes\""
+              },
+              "feedback": {
+                "ru": "Пауза спасает: за десять минут вы дозвонитесь сыну и всё поймёте.",
+                "tg": "Таваққуф наҷот медиҳад: дар даҳ дақиқа ба писар занг зада ҳама чизро мефаҳмед.",
+                "en": "A pause saves you: in ten minutes you'll reach your son and see the truth."
+              }
+            },
+            {
+              "id": "pay",
+              "points": 0,
+              "next": null,
+              "text": {
+                "ru": "Перевести деньги",
+                "tg": "Пулро гузарондан",
+                "en": "Transfer the money"
+              },
+              "feedback": {
+                "ru": "Деньги ушли мошенникам. Полиция никогда не «закрывает дела» за перевод на карту.",
+                "tg": "Пул ба фиребгарон рафт. Милиса ҳеҷ гоҳ парвандаро барои интиқол ба корт «намепӯшад».",
+                "en": "The money went to scammers. Police never \"close cases\" for a card transfer."
+              }
+            }
+          ]
+        }
+      ],
+      "red_flags": [
+        {
+          "ru": "Сообщают о беде с близким и не дают с ним поговорить",
+          "tg": "Дар бораи мушкили наздик хабар медиҳанд ва гап заданро намемонанд",
+          "en": "They report trouble with a relative and won't let you talk to them"
+        },
+        {
+          "ru": "Предлагают «решить вопрос без суда» за деньги",
+          "tg": "Пешниҳод мекунанд «бе суд ҳал кунем» барои пул",
+          "en": "They offer to \"settle without court\" for money"
+        },
+        {
+          "ru": "Запрещают звонить кому-либо",
+          "tg": "Ба касе занг заданро манъ мекунанд",
+          "en": "They forbid you to call anyone"
+        },
+        {
+          "ru": "Торопят: перевод на карту или курьер за наличными",
+          "tg": "Шитоб мекунонанд: интиқол ба корт ё қосид барои нақд",
+          "en": "They rush you: card transfer or a cash courier"
+        }
+      ]
+    },
+    {
+      "id": "sim_operator",
+      "difficulty": 1,
+      "title": {
+        "ru": "«Срок SIM-карты истекает»",
+        "tg": "«Мӯҳлати SIM-корт тамом мешавад»",
+        "en": "\"Your SIM card is expiring\""
+      },
+      "caller": {
+        "ru": "Мобильный оператор",
+        "tg": "Оператори мобилӣ",
+        "en": "Mobile operator"
+      },
+      "number": "+992 00 000 00 03",
+      "briefing": {
+        "ru": "Днём звонит «ваш оператор связи». Разговор звучит буднично и спокойно.",
+        "tg": "Рӯзона «оператори алоқаи шумо» занг мезанад. Сӯҳбат оддию ором аст.",
+        "en": "In the afternoon \"your mobile operator\" calls. It all sounds routine and calm."
+      },
+      "start": "b1",
+      "beats": [
+        {
+          "id": "b1",
+          "pressure": 25,
+          "tactic": {
+            "ru": "Будничная легенда: «плановое продление договора»",
+            "tg": "Ривояти оддӣ: «тамдиди нақшавии шартнома»",
+            "en": "A routine story: \"scheduled contract renewal\""
+          },
+          "lines": [
+            {
+              "ru": "Добрый день! Это ваш мобильный оператор. Срок действия вашей SIM-карты заканчивается сегодня. Чтобы номер не отключили, нужно продлить договор — это займёт минуту.",
+              "tg": "Рӯз ба хайр! Ин оператори мобилии шумо. Мӯҳлати SIM-корти шумо имрӯз тамом мешавад. Барои он ки рақам хомӯш нашавад, шартномаро тамдид кардан лозим — як дақиқа вақт мегирад.",
+              "en": "Good afternoon! This is your mobile operator. Your SIM card expires today. To keep your number active we need to renew the contract. It takes a minute."
+            }
+          ],
+          "options": [
+            {
+              "id": "hangup",
+              "points": 100,
+              "next": null,
+              "text": {
+                "ru": "Положить трубку и проверить в официальном приложении оператора",
+                "tg": "Гӯширо гузоштан ва дар барномаи расмии оператор санҷидан",
+                "en": "Hang up and check in the operator's official app"
+              },
+              "feedback": {
+                "ru": "Правильно. Положить трубку — всегда безопасно. Настоящий банк, полиция или оператор не обидятся, а проверить можно, перезвонив по официальному номеру.",
+                "tg": "Дуруст. Гӯширо гузоштан ҳамеша бехатар аст. Бонк, милиса ё оператори воқеӣ хафа намешаванд, санҷидан мумкин аст бо рақами расмӣ занг зада.",
+                "en": "Right. Hanging up is always safe. A real bank, police or operator won't mind, and you can check by calling the official number back."
+              }
+            },
+            {
+              "id": "doubt",
+              "points": 90,
+              "next": "b2",
+              "text": {
+                "ru": "«У SIM-карт нет срока действия»",
+                "tg": "«SIM-корт мӯҳлат надорад»",
+                "en": "\"SIM cards don't expire\""
+              },
+              "feedback": {
+                "ru": "Верно подмечено. Но мошенник не сдастся — следите, что он попросит дальше.",
+                "tg": "Дуруст пай бурдед. Аммо фиребгар таслим намешавад — бинед, баъд чӣ мепурсад.",
+                "en": "Well spotted. But the scammer won't give up, so watch what comes next."
+              }
+            },
+            {
+              "id": "ok",
+              "points": 50,
+              "next": "b2",
+              "text": {
+                "ru": "«Хорошо, что нужно сделать?»",
+                "tg": "«Хуб, чӣ бояд кард?»",
+                "en": "\"OK, what do I need to do?\""
+              },
+              "feedback": {
+                "ru": "Вы согласились — дальше попросят код. Оператор не звонит с такими просьбами.",
+                "tg": "Шумо розӣ шудед — баъд код мепурсанд. Оператор бо чунин хоҳиш занг намезанад.",
+                "en": "You agreed, so next they'll ask for a code. Operators don't call with requests like this."
+              }
+            }
+          ]
+        },
+        {
+          "id": "b2",
+          "pressure": 55,
+          "tactic": {
+            "ru": "Код под видом «подтверждения» — на деле он для входа в ваш аккаунт или переноса номера",
+            "tg": "Код ҳамчун «тасдиқ» — аслан барои вуруд ба ҳисоби шумо ё интиқоли рақам",
+            "en": "A code disguised as \"confirmation\" that actually unlocks your account or moves your number"
+          },
+          "lines": [
+            {
+              "ru": "Вам пришло SMS с кодом подтверждения. Назовите его, и я продлю договор.",
+              "tg": "Ба шумо SMS бо коди тасдиқ омад. Онро гӯед, ман шартномаро тамдид мекунам.",
+              "en": "You've received an SMS with a confirmation code. Tell me the code and I'll renew the contract."
+            }
+          ],
+          "options": [
+            {
+              "id": "hangup",
+              "points": 100,
+              "next": null,
+              "text": {
+                "ru": "Положить трубку: код не сообщаю",
+                "tg": "Гӯширо гузоштан: кодро намегӯям",
+                "en": "Hang up: I don't share codes"
+              },
+              "feedback": {
+                "ru": "Правильно. Положить трубку — всегда безопасно. Настоящий банк, полиция или оператор не обидятся, а проверить можно, перезвонив по официальному номеру.",
+                "tg": "Дуруст. Гӯширо гузоштан ҳамеша бехатар аст. Бонк, милиса ё оператори воқеӣ хафа намешаванд, санҷидан мумкин аст бо рақами расмӣ занг зада.",
+                "en": "Right. Hanging up is always safe. A real bank, police or operator won't mind, and you can check by calling the official number back."
+              }
+            },
+            {
+              "id": "salon",
+              "points": 90,
+              "next": null,
+              "text": {
+                "ru": "«Код не скажу. Продлю сам в салоне связи»",
+                "tg": "«Кодро намегӯям. Худам дар салон тамдид мекунам»",
+                "en": "\"I won't tell you. I'll renew it myself at a store\""
+              },
+              "feedback": {
+                "ru": "Отличный ответ. Официальный салон или приложение — единственный правильный путь.",
+                "tg": "Ҷавоби олӣ. Салони расмӣ ё барнома — ягона роҳи дуруст.",
+                "en": "Great answer. An official store or app is the only right way."
+              }
+            },
+            {
+              "id": "code",
+              "points": 0,
+              "next": "b3",
+              "text": {
+                "ru": "Назвать код",
+                "tg": "Кодро гуфтан",
+                "en": "Tell them the code"
+              },
+              "feedback": {
+                "ru": "Точка невозврата: по этому коду можно войти в ваш Telegram, банк или переоформить номер.",
+                "tg": "Нуқтаи бебозгашт: бо ин код ба Telegram, бонк ворид шудан ё рақамро аз нав расмӣ кардан мумкин.",
+                "en": "Point of no return: this code can open your Telegram or bank, or move your number."
+              }
+            }
+          ]
+        },
+        {
+          "id": "b3",
+          "pressure": 80,
+          "tactic": {
+            "ru": "«Вас взламывают» — чтобы выманить второй код",
+            "tg": "«Шуморо ҳак мекунанд» — то коди дуюмро гиранд",
+            "en": "\"You're being hacked\" to get a second code"
+          },
+          "lines": [
+            {
+              "ru": "Спасибо. Ой, система показывает, что в ваш аккаунт пытаются войти. Придёт ещё один код — продиктуйте и его, я заблокирую злоумышленника.",
+              "tg": "Ташаккур. Э, система нишон медиҳад, ки ба ҳисоби шумо ворид шудан мехоҳанд. Боз як код меояд — онро ҳам гӯед, ман бадкорро манъ мекунам.",
+              "en": "Thanks. Oh, the system shows someone is trying to log into your account. Another code is coming. Read that one too and I'll block the intruder."
+            }
+          ],
+          "options": [
+            {
+              "id": "hangup",
+              "points": 100,
+              "next": null,
+              "text": {
+                "ru": "Положить трубку и позвонить оператору и в банк",
+                "tg": "Гӯширо гузоштан ва ба оператор ва бонк занг задан",
+                "en": "Hang up and call your operator and bank"
+              },
+              "feedback": {
+                "ru": "Правильно. Положить трубку — всегда безопасно. Настоящий банк, полиция или оператор не обидятся, а проверить можно, перезвонив по официальному номеру.",
+                "tg": "Дуруст. Гӯширо гузоштан ҳамеша бехатар аст. Бонк, милиса ё оператори воқеӣ хафа намешаванд, санҷидан мумкин аст бо рақами расмӣ занг зада.",
+                "en": "Right. Hanging up is always safe. A real bank, police or operator won't mind, and you can check by calling the official number back."
+              }
+            },
+            {
+              "id": "realize",
+              "points": 90,
+              "next": null,
+              "text": {
+                "ru": "«Это вы мошенник. Звоню оператору»",
+                "tg": "«Фиребгар худи шумоед. Ба оператор занг мезанам»",
+                "en": "\"You're the scammer. I'm calling my operator\""
+              },
+              "feedback": {
+                "ru": "Вы распознали схему. Теперь срочно: смените пароли и включите двухфакторную защиту.",
+                "tg": "Шумо нақшаро шинохтед. Акнун фавран: паролҳоро иваз кунед ва ҳимояи дуқабатаро фаъол созед.",
+                "en": "You recognised the scheme. Now hurry: change passwords and turn on two-factor protection."
+              }
+            },
+            {
+              "id": "code2",
+              "points": 0,
+              "next": null,
+              "text": {
+                "ru": "Продиктовать второй код",
+                "tg": "Коди дуюмро гуфтан",
+                "en": "Read out the second code"
+              },
+              "feedback": {
+                "ru": "Второй код — обычно вход в банк или подтверждение двухфакторной защиты. Аккаунт потерян.",
+                "tg": "Коди дуюм одатан вуруд ба бонк ё тасдиқи ҳимояи дуқабата аст. Ҳисоб аз даст рафт.",
+                "en": "The second code usually unlocks your bank or two-factor protection. The account is lost."
+              }
+            }
+          ]
+        }
+      ],
+      "red_flags": [
+        {
+          "ru": "Звонок о «срочном продлении» того, что не нужно продлевать",
+          "tg": "Занг дар бораи «тамдиди фаврӣ»-и чизе, ки тамдид лозим нест",
+          "en": "A call about urgently renewing something that never expires"
+        },
+        {
+          "ru": "Просят продиктовать код из SMS",
+          "tg": "Гуфтани коди SMS-ро мехоҳанд",
+          "en": "They ask you to read out an SMS code"
+        },
+        {
+          "ru": "После первого кода сразу «вас взламывают» и нужен второй",
+          "tg": "Пас аз коди аввал фавран «шуморо ҳак мекунанд» ва коди дуюм лозим",
+          "en": "Right after the first code: \"you're being hacked\", a second code is needed"
+        }
+      ]
+    }
+  ]
+}

@@ -62,3 +62,39 @@ def test_live_room(client):
         ws.send_json({"type": "next"})
         msg = ws.receive_json()
         assert msg["type"] == "question"
+
+
+def test_call_submit(client):
+    r = client.post("/api/call/submit", json={"nickname": "Caller", "call_id": "sim_operator", "answers": ["doubt", "salon"]})
+    body = r.json()
+    assert r.status_code == 200 and body["score"] == 90 and body["path"][1]["option"] == "salon"
+    assert body["progress"]["cyber_iq"]["parts"]["call"] > 0
+    unfinished = {"nickname": "Caller", "call_id": "sim_operator", "answers": ["doubt"]}
+    assert client.post("/api/call/submit", json=unfinished).status_code == 422
+    unknown = {"nickname": "Caller", "call_id": "nope", "answers": ["hangup"]}
+    assert client.post("/api/call/submit", json=unknown).status_code == 404
+
+
+def test_docs_and_root(client):
+    spec = client.get("/openapi.json").json()
+    assert "/api/call/submit" in spec["paths"]
+    assert {t["name"] for t in spec["tags"]} >= {"Обнаружение", "Обучение"}
+    r = client.get("/", follow_redirects=False)
+    assert r.status_code in (302, 307) and r.headers["location"] == "/docs"
+
+
+def test_scan_rate_limit(client):
+    import app.main as main
+
+    saved = main.scan_limiter
+    main.scan_limiter = main.RateLimiter(1)
+    try:
+        headers = {"x-forwarded-for": "203.0.113.7"}
+        assert client.post("/api/scan", json={"text": "привет"}, headers=headers).status_code == 200
+        r = client.post("/api/scan", json={"text": "привет"}, headers=headers)
+        assert r.status_code == 429 and int(r.headers["retry-after"]) >= 1
+        # A fake first X-Forwarded-For entry does not help: the proxy-added last entry counts.
+        spoofed = {"x-forwarded-for": "1.2.3.4, 203.0.113.7"}
+        assert client.post("/api/scan", json={"text": "привет"}, headers=spoofed).status_code == 429
+    finally:
+        main.scan_limiter = saved

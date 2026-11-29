@@ -31,9 +31,13 @@ export interface Saved {
   runs: LocalRun[];
   /** Best round score in «Spot the scam» (local only, not part of Cyber IQ). */
   hunt: number;
+  /** Colour theme: follow the OS or force light/dark. */
+  theme: Theme;
 }
 
-const DEFAULT: Saved = { lang: "ru", nickname: "", best: {}, scans: [], runs: [], hunt: 0 };
+export type Theme = "auto" | "light" | "dark";
+
+const DEFAULT: Saved = { lang: "ru", nickname: "", best: {}, scans: [], runs: [], hunt: 0, theme: "auto" };
 
 export function load(): Saved {
   try {

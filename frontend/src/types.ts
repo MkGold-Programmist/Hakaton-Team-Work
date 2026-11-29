@@ -127,7 +127,35 @@ export interface ScanResult {
   engines: { rules: boolean; ml: boolean; llm: boolean };
 }
 
-export type Module = "simulation" | "incident" | "academy" | "blitz";
+export interface CallOption {
+  id: string;
+  points: number;
+  next: string | null;
+  text: I18n;
+  feedback: I18n;
+}
+
+export interface CallBeat {
+  id: string;
+  pressure: number;
+  tactic: I18n;
+  lines: I18n[];
+  options: CallOption[];
+}
+
+export interface Call {
+  id: string;
+  difficulty: number;
+  title: I18n;
+  caller: I18n;
+  number: string;
+  briefing: I18n;
+  start: string;
+  beats: CallBeat[];
+  red_flags: I18n[];
+}
+
+export type Module = "simulation" | "incident" | "academy" | "blitz" | "call";
 export type BestScores = Partial<Record<Module, Record<string, number>>>;
 
 export interface CyberIQ {

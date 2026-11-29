@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:shortcutId="paste" android:enabled="true" android:icon="@mipmap/ic_launcher" android:shortcutShortLabel="@string/sc_paste">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="tj.cyberguard.app" android:targetClass="tj.cyberguard.app.CheckActivity">
+            <extra android:name="mode" android:value="paste" />
+        </intent>
+    </shortcut>
+    <shortcut android:shortcutId="qr" android:enabled="true" android:icon="@mipmap/ic_launcher" android:shortcutShortLabel="@string/sc_qr">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="tj.cyberguard.app" android:targetClass="tj.cyberguard.app.CheckActivity">
+            <extra android:name="mode" android:value="qr" />
+        </intent>
+    </shortcut>
+    <shortcut android:shortcutId="photo" android:enabled="true" android:icon="@mipmap/ic_launcher" android:shortcutShortLabel="@string/sc_photo">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="tj.cyberguard.app" android:targetClass="tj.cyberguard.app.CheckActivity">
+            <extra android:name="mode" android:value="photo" />
+        </intent>
+    </shortcut>
+</shortcuts>

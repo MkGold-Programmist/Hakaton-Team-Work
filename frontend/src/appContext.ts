@@ -1,3 +1,4 @@
+// Общее состояние для всех страниц: игрок, прогресс, онлайн/офлайн.
 import { createContext, useContext } from "react";
 import type { BestScores, Module, ScanResult } from "./types";
 import type { ScanLog } from "./lib/store";

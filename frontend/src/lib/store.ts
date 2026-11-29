@@ -1,5 +1,4 @@
-// Local persistence. Browser storage can be missing or throw (private mode, sandboxed frames),
-// so every access is guarded and falls back to memory.
+// Сохранение прогресса в браузере (localStorage).
 import type { BestScores, Lang, Module, Verdict } from "../types";
 
 const KEY = "cyberguard-tj:v1";
@@ -29,11 +28,8 @@ export interface Saved {
   best: BestScores;
   scans: ScanLog[];
   runs: LocalRun[];
-  /** Best round score in «Spot the scam» (local only, not part of Cyber IQ). */
   hunt: number;
-  /** Colour theme: follow the OS or force light/dark. */
   theme: Theme;
-  /** Index in PLAYER_AVATARS. */
   avatar: number;
 }
 

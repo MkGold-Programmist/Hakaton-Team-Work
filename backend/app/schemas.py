@@ -1,4 +1,4 @@
-"""Request and response models. They validate input and drive the OpenAPI docs at /docs."""
+"""Модели запросов и ответов (по ним строится документация /docs)."""
 from __future__ import annotations
 
 from typing import Literal
@@ -14,7 +14,7 @@ Level = Literal["novice", "careful", "defender", "guardian", "expert"]
 NICK = Field(description="Ник игрока: 2–24 символа, буквы, цифры, пробел, '.', '_' или '-'.", examples=["Guardian_01"])
 
 
-# ---------------------------------------------------------------- requests
+# ---------------------------------------------------------------- запросы
 class ScanRequest(BaseModel):
     text: str = Field(min_length=1, max_length=4000, description="Текст SMS, сообщения или ссылка. Не сохраняется.")
     lang: Lang = Field("ru", description="Язык объяснений в ответе.")
@@ -73,7 +73,7 @@ class CallSubmit(_WithNick):
                                examples=[["verify", "hangup"]])
 
 
-# ---------------------------------------------------------------- responses
+# ---------------------------------------------------------------- ответы
 class Engines(BaseModel):
     rules: bool = Field(description="Правила из shared/rules.json — работают всегда.")
     ml: bool = Field(description="ML-классификатор (нужен scikit-learn).")
@@ -135,7 +135,7 @@ class PlayerProgress(Progress):
 
 
 class SubmitResult(BaseModel):
-    """Score of one attempt plus the player's updated progress. Module-specific details are added as extra fields."""
+    """Балл за попытку и обновлённый прогресс игрока."""
     score: int = Field(ge=0, le=100)
     progress: Progress
     model_config = ConfigDict(extra="allow")
@@ -169,7 +169,7 @@ class Room(BaseModel):
     host_key: str = Field(description="Секрет ведущего: передайте его в сообщении join, чтобы управлять игрой.")
 
 
-# ---------------------------------------------------------------- assistant & screenshots
+# ---------------------------------------------------------------- помощник и скриншоты
 class AssistantTurn(BaseModel):
     role: Literal["user", "assistant"]
     content: str = Field(min_length=1, max_length=2000)
@@ -212,7 +212,7 @@ class ExplainResult(BaseModel):
     ai: AiExplanation | None = Field(description="null — LLM не настроен или не ответил вовремя.")
 
 
-# ---------------------------------------------------------------- accounts, duels, AI quizzes
+# ---------------------------------------------------------------- аккаунты, дуэли, тесты ИИ
 class AuthRequest(_WithNick):
     pin: str = Field(min_length=4, max_length=32, description="PIN или пароль: 4–32 символа без пробелов. Хранится только хеш.")
 

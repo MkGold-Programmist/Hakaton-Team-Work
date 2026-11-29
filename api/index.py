@@ -1,8 +1,4 @@
-"""Vercel entrypoint for the backend.
-
-The Vercel project for the API must use the repository root as its Root Directory, so the
-function bundle contains both backend/app (the code) and shared/ (rules, scenarios, lessons).
-"""
+"""Точка входа API на Vercel: отдаёт FastAPI-приложение из backend/app."""
 import sys
 from pathlib import Path
 

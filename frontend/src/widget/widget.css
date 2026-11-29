@@ -1,4 +1,4 @@
-/* CYBERGUARD TJ widget: fills its frame (the host gives it a 4:3 box). Same «Арча» palette as the site. */
+/* Стили виджета 4×3 (те же цвета «Арча», что у сайта). */
 :root {
   --bg: #f2f8f4; --surface: #ffffff; --surface2: #e6f2ea; --line: #d1e5d8; --ink: #0d291d; --muted: #4c695a;
   --accent: #0f7a4f; --accent-ink: #ffffff; --accent-soft: #d4efe0;
@@ -37,6 +37,7 @@ button { cursor: pointer; }
 .w-title small { color: var(--muted); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .w-lang { display: flex; border: 1px solid var(--line); border-radius: 999px; padding: 2px; flex: none; }
 .w-lang button { border: 0; background: none; padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; color: var(--muted); }
+.w-x { border: 0; background: var(--surface2); color: var(--muted); width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; flex: none; }
 .w-lang button.on { background: var(--accent-soft); color: var(--accent); }
 
 .w-body { flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 10px; padding: 12px; }

@@ -1,6 +1,4 @@
-// CYBERGUARD TJ service worker: the site opens and the scanner works without internet.
-// Pages: network first, cached copy when offline. Built files (/assets, hashed): cache first.
-// /api is never cached — the offline rules in the app take over when it is unreachable.
+// Service worker (PWA): сайт открывается и проверяет сообщения без интернета. /api не кэшируется.
 const VERSION = "cg-v1";
 const SHELL = ["/", "/index.html", "/widget.html", "/manifest.webmanifest", "/icons/icon.svg", "/icons/icon-192.png", "/icons/icon-512.png"];
 
@@ -41,7 +39,7 @@ self.addEventListener("fetch", (e) => {
   }
 
   if (same || url.hostname === "fonts.googleapis.com" || url.hostname === "fonts.gstatic.com") {
-    // Stale-while-revalidate for icons, fonts and other small files.
+    // Иконки и шрифты: сразу из кэша, в фоне обновляем.
     e.respondWith(caches.match(req).then((hit) => {
       const net = fetch(req).then((res) => put(req, res.clone()) && res).catch(() => hit);
       return hit || net;

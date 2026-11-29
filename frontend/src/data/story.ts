@@ -1,5 +1,4 @@
-// «История одной семьи» — the story campaign. Each level is a family member's real-life scam;
-// the player helps by passing an existing trainer. Levels open one after another.
+// Уровни «Истории одной семьи»: герой, схема обмана, какой тренажёр открыть.
 import type { I18n, Module } from "../types";
 
 export type StoryHero = "anor" | "chinor" | "bodom" | "zardolu" | "sebak";
@@ -9,7 +8,6 @@ export interface Level {
   hero: StoryHero;
   title: I18n;
   story: I18n;
-  /** Where the task opens and which result counts. "hunt" uses the local hunt record. */
   page: "sim" | "call" | "lab" | "hunt" | "challenge";
   item?: string;
   module: Module | "hunt";
@@ -111,7 +109,6 @@ export const LEVELS: Level[] = [
 
 export const PASS = 60;
 
-/** 0 = not passed, 1–3 stars. */
 export function starsFor(score: number | undefined): number {
   if (score === undefined || score < PASS) return 0;
   return score >= 90 ? 3 : score >= 75 ? 2 : 1;

@@ -1,7 +1,6 @@
-/*! CYBERGUARD TJ widget — one line on any site:
- *  <script src="https://YOUR-SITE/embed.js" async></script>
- *  data-mode="inline" (default: a 4:3 card where the script stands) | "button" (a floating shield button)
- *  data-lang="ru|tg|en"  data-theme="auto|light|dark"  data-width="420px"  data-target="#css-selector"
+/*! Виджет CYBERGUARD TJ на любой сайт одной строкой:
+ *  <script src="https://ВАШ-САЙТ/embed.js" async></script>
+ *  data-mode="inline" (карточка 4×3) | "button" (плавающая кнопка); data-lang; data-theme; data-width; data-target
  */
 (function () {
   var s = document.currentScript;
@@ -31,7 +30,7 @@
     return;
   }
 
-  // Floating button + 4:3 panel above it.
+  // Плавающая кнопка и окно 4×3 над ней.
   var btn = document.createElement("button");
   btn.type = "button";
   btn.setAttribute("aria-label", title);

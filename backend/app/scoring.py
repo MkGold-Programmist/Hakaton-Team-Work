@@ -1,8 +1,4 @@
-"""Server-side scoring for every module and the Cyber IQ metric.
-
-Mirrored in frontend/src/lib/scoring.ts for offline mode. When online, the server result is
-authoritative and is what goes into the leaderboard.
-"""
+"""Баллы за все тренажёры и Cyber IQ (копия во frontend/src/lib/scoring.ts)."""
 from __future__ import annotations
 
 import re
@@ -47,7 +43,7 @@ def score_incident(incident: dict[str, Any], actions: list[str], cfg: dict[str, 
         raise ScoringError(f"Unknown actions: {unknown}")
 
     ordered: list[str] = []
-    for a in actions:  # repeated clicks count once, first position wins
+    for a in actions:  # повторные нажатия считаются один раз
         if a not in ordered:
             ordered.append(a)
 
@@ -96,11 +92,7 @@ def score_blitz(items: list[dict[str, Any]], answers: list[dict[str, Any]]) -> d
 
 
 def score_call(call: dict[str, Any], answers: list[str]) -> dict[str, Any]:
-    """Walk the call tree with the chosen option ids.
-
-    Score = the worst choice on the path: one fatal answer (giving a code, paying) costs everything,
-    and hanging up early is a perfect 100. The last answer must end the call.
-    """
+    """Балл = худший ответ на пути: одна роковая реплика обнуляет результат."""
     beats = {b["id"]: b for b in call["beats"]}
     beat_id: str | None = call["start"]
     path = []
@@ -121,7 +113,7 @@ def score_call(call: dict[str, Any], answers: list[str]) -> dict[str, Any]:
 
 
 def cyber_iq(best: dict[str, dict[str, int]], content: dict[str, Any]) -> dict[str, Any]:
-    """Cyber IQ 0..100 = weighted average of best scores; unfinished items count as 0."""
+    """Cyber IQ 0–100 = взвешенное среднее лучших результатов."""
     totals = {
         "simulation": [s["id"] for s in content["scenarios"]["scenarios"]],
         "incident": [i["id"] for i in content["incidents"]["incidents"]],

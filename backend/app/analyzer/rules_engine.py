@@ -1,7 +1,4 @@
-"""Explainable rule engine. Mirrors frontend/src/lib/analyzer.ts so offline and online modes agree.
-
-Keep the two implementations in sync: same normalisation, same URL tokenizer, same checks.
-"""
+"""Правила сканера (копия frontend/src/lib/analyzer.ts — держать одинаковыми)."""
 from __future__ import annotations
 
 import ipaddress
@@ -27,7 +24,7 @@ def normalize(text: str) -> str:
 
 
 def mask_digits(value: str) -> str:
-    """Keep the first 4 and last 4 digits, hide the rest (never echo full card numbers)."""
+    """Оставить первые и последние 4 цифры, остальные скрыть."""
     digits = [i for i, ch in enumerate(value) if ch.isdigit()]
     hidden = set(digits[4:-4])
     return "".join("•" if i in hidden else ch for i, ch in enumerate(value))
@@ -63,7 +60,7 @@ def extract_urls(text: str) -> list[dict[str, str]]:
             continue
         scheme, userinfo, host = m.group(1) or "", m.group(2) or "", m.group(3).lower()
         if _is_ip(host) and not scheme:
-            continue  # bare numbers like 1.2.3.4 are usually not links
+            continue  # просто числа вроде 1.2.3.4 — не ссылки
         if token.lower() in seen:
             continue
         seen.add(token.lower())

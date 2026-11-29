@@ -1,6 +1,4 @@
-// «Дуэль с другом»: sign in (nickname + PIN), create a duel and share its code or link, the friend answers
-// the same 8 messages, both see who won and a per-message review. Works over plain HTTP (no WebSocket),
-// so it also runs on serverless hosting. The page polls for the opponent's result.
+// Дуэль с другом по коду: одни и те же 8 сообщений, кто ответит лучше.
 import { useEffect, useRef, useState } from "react";
 import { useApp } from "../appContext";
 import { Avatar } from "../components/Avatar";
@@ -85,7 +83,7 @@ function Play({ duel, auth, onDone }: { duel: DuelView; auth: Auth; onDone: (v: 
     const id = window.setInterval(() => {
       const l = duel.seconds - (Date.now() - started.current) / 1000;
       setLeft(Math.max(0, l));
-      if (l <= 0) answer(null); // time is up: no answer
+      if (l <= 0) answer(null); // время вышло
     }, 200);
     return () => window.clearInterval(id);
   });
@@ -113,7 +111,6 @@ function Result({ duel, auth, onBack }: { duel: DuelView; auth: Auth | null; onB
   const [copied, setCopied] = useState(false);
   const link = `${window.location.origin}${window.location.pathname}#challenge?duel=${view.code}`;
 
-  // Waiting for the friend: refresh every 5 s.
   useEffect(() => {
     if (view.results.length > 1) return;
     const id = window.setInterval(() => api.duel(view.code, auth?.token).then(setView).catch(() => undefined), 5000);
@@ -126,7 +123,7 @@ function Result({ duel, auth, onBack }: { duel: DuelView; auth: Auth | null; onB
       if (navigator.share) await navigator.share({ title: "CYBERGUARD TJ", text });
       else { await navigator.clipboard.writeText(text); setCopied(true); }
     } catch {
-      /* user cancelled */
+      /* отменено */
     }
   }
 

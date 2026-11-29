@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">CYBERGUARD TJ</string>
+    <string name="share_label">Проверить в CYBERGUARD</string>
+    <string name="widget_name">Проверка сообщений</string>
+    <string name="widget_desc">Вставьте SMS, сфотографируйте QR-код или скриншот — проверка за секунду</string>
+    <string name="w_sub">SMS · ссылка · фото · QR</string>
+    <string name="w_paste">Вставить и проверить</string>
+    <string name="w_type">Написать</string>
+    <string name="w_photo">Фото</string>
+    <string name="w_qr">QR-код</string>
+    <string name="w_last_none">Скопируйте SMS и нажмите «Вставить»</string>
+    <string name="w_last">Последняя: %1$s · %2$d/100</string>
+    <string name="v_safe">без обмана</string>
+    <string name="v_suspicious">подозрительно</string>
+    <string name="v_dangerous">мошенничество</string>
+    <string name="clipboard_empty">Буфер пуст — вставьте или напишите текст</string>
+    <string name="qr_unavailable">Камера QR недоступна — выберите фото с QR-кодом</string>
+    <string name="photo_failed">Не удалось открыть фото</string>
+    <string name="sc_paste">Проверить из буфера</string>
+    <string name="sc_qr">Сканировать QR</string>
+    <string name="sc_photo">Проверить фото</string>
+</resources>

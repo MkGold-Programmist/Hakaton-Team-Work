@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">CYBERGUARD TJ</string>
+    <string name="share_label">Санҷидан дар CYBERGUARD</string>
+    <string name="widget_name">Санҷиши паём</string>
+    <string name="widget_desc">SMS-ро гузоред, QR ё скриншотро аксбардорӣ кунед — санҷиш дар як сония</string>
+    <string name="w_sub">SMS · истинод · акс · QR</string>
+    <string name="w_paste">Гузоштан ва санҷидан</string>
+    <string name="w_type">Навиштан</string>
+    <string name="w_photo">Акс</string>
+    <string name="w_qr">QR-код</string>
+    <string name="w_last_none">SMS-ро нусха карда, «Гузоштан»-ро пахш кунед</string>
+    <string name="w_last">Охирин: %1$s · %2$d/100</string>
+    <string name="v_safe">бе фиреб</string>
+    <string name="v_suspicious">шубҳанок</string>
+    <string name="v_dangerous">фиреб</string>
+    <string name="clipboard_empty">Буфер холӣ аст — матнро гузоред ё нависед</string>
+    <string name="qr_unavailable">Камераи QR дастрас нест — акси QR-ро интихоб кунед</string>
+    <string name="photo_failed">Аксро кушода нашуд</string>
+    <string name="sc_paste">Санҷиш аз буфер</string>
+    <string name="sc_qr">Скани QR</string>
+    <string name="sc_photo">Санҷиши акс</string>
+</resources>

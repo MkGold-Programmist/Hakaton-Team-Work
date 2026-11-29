@@ -1,3 +1,4 @@
+// «Инциденты»: расставить действия после взлома в правильном порядке.
 import { useMemo, useState } from "react";
 import { useApp } from "../appContext";
 import { handoff } from "../lib/handoff";
@@ -105,7 +106,6 @@ function Run({ inc, onExit }: { inc: Incident; onExit: () => void }) {
 export default function IncidentLab() {
   const { t, lang } = useT();
   const app = useApp();
-  // Opened from the story or the rogues gallery: start that item right away, «Back» returns there.
   const [start] = useState(() => handoff.takeItem("lab"));
   const [active, setActive] = useState<Incident | null>(() => (start ? INCIDENTS.find((x) => x.id === start.id) ?? null : null));
   const exit = () => (start?.back ? app.go(start.back) : setActive(null));

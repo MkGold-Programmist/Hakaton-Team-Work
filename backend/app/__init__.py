@@ -1,1 +1,1 @@
-"""CYBERGUARD TJ backend."""
+"""Сервер CYBERGUARD TJ (FastAPI)."""

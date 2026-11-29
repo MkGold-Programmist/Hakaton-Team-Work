@@ -1,5 +1,4 @@
-// Sound for the «Incoming call» trainer: a ringtone made with Web Audio (no audio files, works offline)
-// and the scammer's voice via the browser's speech synthesis. Both fail silently where unsupported.
+// Звук для тренажёра «Входящий звонок»: рингтон и голос мошенника.
 import type { Lang } from "../types";
 
 const SOUND_KEY = "cyberguard-tj:sound";
@@ -15,11 +14,10 @@ export function saveSound(on: boolean) {
   try {
     window.localStorage.setItem(SOUND_KEY, on ? "on" : "off");
   } catch {
-    /* storage blocked: keep it for this session only */
+    /* хранилище недоступно */
   }
 }
 
-/** Starts a repeating ringtone (plus vibration on phones). Returns a function that stops it. */
 export function ring(): () => void {
   const Ctx = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
   let ctx: AudioContext | null = null;
@@ -33,7 +31,7 @@ export function ring(): () => void {
     try {
       navigator.vibrate?.([400, 200, 400]);
     } catch {
-      /* no vibration */
+      /* нет вибрации */
     }
     if (!ctx) return;
     const t0 = ctx.currentTime + 0.02;
@@ -58,19 +56,18 @@ export function ring(): () => void {
     try {
       navigator.vibrate?.(0);
     } catch {
-      /* ignore */
+      /* игнорируем */
     }
     ctx?.close().catch(() => undefined);
   };
 }
 
-const LOCALES: Record<Lang, string[]> = { ru: ["ru"], en: ["en"], tg: ["tg", "ru"] }; // Tajik falls back to a Russian voice
+const LOCALES: Record<Lang, string[]> = { ru: ["ru"], en: ["en"], tg: ["tg", "ru"] }; // для таджикского — русский голос
 
 export function canSpeak(): boolean {
   return typeof window !== "undefined" && "speechSynthesis" in window;
 }
 
-/** Speaks the line in a lower, calm "official" voice. `onEnd` fires when speech ends or is impossible. */
 export function speak(text: string, lang: Lang, onEnd: () => void): () => void {
   if (!canSpeak()) {
     onEnd();

@@ -1,5 +1,4 @@
-// Illustrated characters drawn in code (SVG): no image files, work offline, crisp at any size.
-// A face is assembled from parts — skin, hair, headwear (tubeteika, headscarf, police cap, hood), outfit and extras.
+// Персонажи, нарисованные кодом (SVG), и сова Хирад.
 
 export interface Look {
   bg: string;
@@ -14,7 +13,7 @@ export interface Look {
   beard?: boolean;
   glasses?: boolean;
   headset?: boolean;
-  mask?: boolean;      // domino mask: the "true face" of a scammer
+  mask?: boolean;      // маска: «настоящее лицо» мошенника
   mood?: "smile" | "calm" | "sly" | "worried";
 }
 
@@ -34,12 +33,12 @@ export function Avatar({ look, size = 96, className, title }: { look: Look; size
         <rect width="120" height="120" fill={l.bg} />
         <circle cx="96" cy="22" r="26" fill="#fff" opacity="0.12" />
 
-        {/* long hair / hood sit behind the head */}
+        {/* волосы и капюшон сзади */}
         {l.hair === "long" && !l.hat && <path d="M33 58c0-22 12-34 27-34s27 12 27 34v34H33z" fill={hair} />}
         {l.hat === "hood" && <path d="M26 120V66c0-24 15-42 34-42s34 18 34 42v54z" fill={l.hatColor ?? l.outfitColor} />}
         {l.hat === "scarf" && <path d="M30 120c0-30 2-48 6-62 4-20 13-32 24-32s20 12 24 32c4 14 6 32 6 62z" fill={l.hatColor ?? "#b23a48"} />}
 
-        {/* body */}
+        {/* тело */}
         <path d="M18 120c2-22 18-34 42-34s40 12 42 34z" fill={l.outfitColor} />
         {l.outfit === "suit" && <>
           <path d="M50 87l10 16 10-16-10-2z" fill="#f4f4f2" />
@@ -55,14 +54,14 @@ export function Avatar({ look, size = 96, className, title }: { look: Look; size
         {l.outfit === "dress" && <path d="M44 90c5 6 27 6 32 0" fill="none" stroke="#f2d06b" strokeWidth="3" strokeDasharray="2 4" />}
         {l.outfit === "jacket" && <path d="M60 88v32" stroke="rgba(0,0,0,0.25)" strokeWidth="3" />}
 
-        {/* neck + head */}
+        {/* шея и голова */}
         <rect x="52" y="70" width="16" height="18" rx="6" fill={l.skin} />
         <rect x="52" y="76" width="16" height="6" fill={SKIN_SHADE} />
         <ellipse cx="60" cy="56" rx="21" ry="24" fill={l.skin} />
         <ellipse cx="39.5" cy="58" rx="3.5" ry="5" fill={l.skin} />
         <ellipse cx="80.5" cy="58" rx="3.5" ry="5" fill={l.skin} />
 
-        {/* hair on top */}
+        {/* волосы */}
         {(l.hair === "short" || l.hair === "long") && !l.hat && <path d="M38 52c-1-17 9-26 22-26s23 9 22 26c-4-8-12-12-22-12s-18 4-22 12z" fill={hair} />}
         {l.hair === "bun" && !l.hat && <>
           <circle cx="60" cy="27" r="9" fill={hair} />
@@ -70,7 +69,7 @@ export function Avatar({ look, size = 96, className, title }: { look: Look; size
         </>}
         {l.beard && <path d="M40 60c2 18 10 24 20 24s18-6 20-24c-4 8-10 10-20 10s-16-2-20-10z" fill={hair} />}
 
-        {/* headwear */}
+        {/* головной убор */}
         {l.hat === "tubeteika" && <>
           <path d="M39 42c0-9 9-15 21-15s21 6 21 15z" fill={l.hatColor ?? "#1d1d1f"} />
           <path d="M44 40l4-6 4 6 4-6 4 6 4-6 4 6 4-6 4 6" fill="none" stroke="#f2f2f2" strokeWidth="1.6" />
@@ -86,7 +85,7 @@ export function Avatar({ look, size = 96, className, title }: { look: Look; size
           <path d="M60 42h30c2 0 2 4 0 4H60z" fill={l.hatColor ?? "#c2410c"} opacity="0.85" />
         </>}
 
-        {/* face */}
+        {/* лицо */}
         {!l.mask && <>
           <path d={sly ? "M47 50l7 1M73 50l-7 1" : "M47 49q4-2 8 0M65 49q4-2 8 0"} stroke="#2b211c" strokeWidth="2" fill="none" strokeLinecap="round" />
           {sly ? <>
@@ -128,7 +127,7 @@ export function Avatar({ look, size = 96, className, title }: { look: Look; size
   );
 }
 
-/** «Хирад» — the owl mascot of the helper (Tajik: wisdom). */
+/** Сова «Хирад». */
 export function Owl({ size = 40, className, blink = true }: { size?: number; className?: string; blink?: boolean }) {
   return (
     <svg className={`owl ${blink ? "blinks" : ""} ${className ?? ""}`} width={size} height={size} viewBox="0 0 64 64" aria-hidden>

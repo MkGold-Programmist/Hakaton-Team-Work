@@ -1,6 +1,6 @@
-"""Checks that the offline TypeScript engine and the Python backend give identical results.
+"""Проверка: офлайн-движок (TypeScript) и сервер (Python) дают одинаковый результат.
 
-Usage (from repo root, after `npm install` in frontend/):  python scripts/check_parity.py
+Запуск из корня: python scripts/check_parity.py
 """
 import json
 import subprocess
@@ -16,7 +16,7 @@ from app.analyzer.rules_engine import analyze_rules  # noqa: E402
 from app.content import load_all  # noqa: E402
 
 content = load_all(str(ROOT / "shared"))
-# Same paths as scripts/call_paths.ts
+# Те же пути, что в scripts/call_paths.ts
 CALL_PATHS = [("bank_security", ["hangup"]), ("bank_security", ["verify", "app", "hangup"]),
               ("bank_security", ["panic", "code", "install"]), ("relative_police", ["son", "visit", "later"]),
               ("sim_operator", ["ok", "code", "realize"])]

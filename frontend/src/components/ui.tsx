@@ -1,3 +1,4 @@
+// Общие элементы: шкалы риска, заголовки страниц, «Как это работает».
 import type { ReactNode } from "react";
 import { useT } from "../i18n";
 import type { Verdict } from "../types";
@@ -71,7 +72,6 @@ export function shuffle<T>(arr: T[], seed = Math.random()): T[] {
   return a;
 }
 
-/** "How it works": the 3 steps of a page, so nobody has to guess what to do. Steps come as "a|b|c". */
 export function HowTo({ steps }: { steps: string }) {
   const { t } = useT();
   return (

@@ -1,3 +1,4 @@
+// Вкладка «Игра»: блиц, дуэль, онлайн-комната, рейтинг.
 import { useEffect, useRef, useState } from "react";
 import { useApp } from "../appContext";
 import { HowTo, PageHead, shuffle } from "../components/ui";
@@ -34,7 +35,7 @@ function Timer({ left, total }: { left: number; total: number }) {
   return <div className="timer"><div style={{ width: `${(100 * left) / total}%` }} className={left < 5 ? "hot" : ""} /><span>{Math.ceil(left)}</span></div>;
 }
 
-/* ---------------- Blitz (solo, works offline) ---------------- */
+/* ---------- Блиц (работает офлайн) ---------- */
 function Blitz() {
   const { t, lang } = useT();
   const app = useApp();
@@ -42,7 +43,7 @@ function Blitz() {
   const [items, setItems] = useState<ChallengeItem[] | null>(null);
   const [i, setI] = useState(0);
   const [answers, setAnswers] = useState<{ id: string; scam: boolean }[]>([]);
-  const [shown, setShown] = useState<boolean | null>(null); // the answer given for the current card
+  const [shown, setShown] = useState<boolean | null>(null); // ответ на текущую карточку
   const item = items?.[i];
   const finished = items !== null && answers.length === items.length && shown === null;
 
@@ -51,7 +52,6 @@ function Blitz() {
     setShown(scam);
     setAnswers((a) => [...a, { id: item.id, scam }]);
   };
-  // Time out = wrong answer.
   const left = useCountdown(dur, items && shown === null && !finished ? `${i}` : null, () => item && answer(!item.scam));
 
   function next() {
@@ -101,7 +101,7 @@ function Blitz() {
   );
 }
 
-/* ---------------- Leaderboard ---------------- */
+/* ---------- Рейтинг ---------- */
 function Leaderboard() {
   const { t } = useT();
   const app = useApp();

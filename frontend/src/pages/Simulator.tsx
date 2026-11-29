@@ -1,3 +1,4 @@
+// Симулятор переписки с мошенником.
 import { useState } from "react";
 import { useApp } from "../appContext";
 import { handoff } from "../lib/handoff";
@@ -48,7 +49,6 @@ function Play({ sc, onExit }: { sc: Scenario; onExit: () => void }) {
     );
   }
 
-  // Show every message up to the current step so the conversation reads naturally.
   const history = sc.steps.slice(0, stepIdx + 1);
 
   return (
@@ -100,7 +100,6 @@ function Play({ sc, onExit }: { sc: Scenario; onExit: () => void }) {
 export default function Simulator() {
   const { t, lang } = useT();
   const app = useApp();
-  // Opened from the story or the rogues gallery: start that item right away, «Back» returns there.
   const [start] = useState(() => handoff.takeItem("sim"));
   const [active, setActive] = useState<Scenario | null>(() => (start ? SCENARIOS.find((x) => x.id === start.id) ?? null : null));
   const exit = () => (start?.back ? app.go(start.back) : setActive(null));

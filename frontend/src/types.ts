@@ -1,3 +1,4 @@
+// Типы данных (те же поля, что в ответах сервера).
 export type Lang = "ru" | "tg" | "en";
 export type I18n = Record<Lang, string>;
 

@@ -1,7 +1,4 @@
-"""Tiny repository over DB-API: PostgreSQL in production (psycopg 3), SQLite for local dev/tests.
-
-Privacy by design: scanned message text is never stored, only verdict, score and categories.
-"""
+"""База данных: PostgreSQL в продакшне, SQLite локально. Тексты сообщений не хранятся."""
 from __future__ import annotations
 
 import sqlite3
@@ -108,7 +105,7 @@ class Database:
         else:
             raise ValueError(f"Unsupported DATABASE_URL: {url}")
 
-    # ----- connection handling -----
+    # ----- подключение -----
     @contextmanager
     def _conn(self) -> Iterator[Any]:
         if self.dialect == "sqlite":
@@ -124,9 +121,9 @@ class Database:
                 if self._memory_conn is None:
                     conn.close()
         else:
-            import psycopg  # imported lazily so SQLite dev mode needs no driver
+            import psycopg  # импорт только для PostgreSQL
 
-            with psycopg.connect(self.url) as conn:  # commits on success, rolls back on error
+            with psycopg.connect(self.url) as conn:  # commit при успехе, rollback при ошибке
                 yield conn
 
     def _sql(self, query: str) -> str:
@@ -137,7 +134,7 @@ class Database:
         cur.execute(self._sql(query), params)
         return cur
 
-    # ----- schema -----
+    # ----- таблицы -----
     def init(self) -> None:
         pk = "INTEGER PRIMARY KEY AUTOINCREMENT" if self.dialect == "sqlite" else "SERIAL PRIMARY KEY"
         with self._conn() as conn:
@@ -145,7 +142,7 @@ class Database:
                 if stmt.strip():
                     self._exec(conn, stmt)
 
-    # ----- players & results -----
+    # ----- игроки и результаты -----
     def get_or_create_player(self, nickname: str) -> int:
         with self._conn() as conn:
             self._exec(conn, "INSERT INTO players (nickname, created_at) VALUES (?, ?) ON CONFLICT (nickname) DO NOTHING",
@@ -184,7 +181,7 @@ class Database:
             row = self._exec(conn, "SELECT id FROM players WHERE nickname = ?", (nickname,)).fetchone()
         return int(row[0]) if row else None
 
-    # ----- anonymised threat intelligence -----
+    # ----- обезличенная статистика -----
     def record_scan(self, verdict: str, score: int, categories: list[str], lang: str) -> None:
         with self._conn() as conn:
             self._exec(conn, "INSERT INTO scans (verdict, score, categories, lang, created_at) VALUES (?, ?, ?, ?, ?)",
@@ -208,7 +205,7 @@ class Database:
                 "categories": [{"category": k, "count": v} for k, v in top],
                 "per_day": [{"day": d, "count": per_day[d]} for d in sorted(per_day)]}
 
-    # ----- accounts & sessions (PIN hashes and token hashes only, never the secrets themselves) -----
+    # ----- аккаунты и сессии -----
     def account(self, player_id: int) -> tuple[str, str] | None:
         with self._conn() as conn:
             row = self._exec(conn, "SELECT pin_hash, salt FROM accounts WHERE player_id = ?", (player_id,)).fetchone()
@@ -234,7 +231,7 @@ class Database:
         with self._conn() as conn:
             self._exec(conn, "DELETE FROM sessions WHERE token_hash = ?", (token_hash,))
 
-    # ----- duels -----
+    # ----- дуэли -----
     def create_duel(self, code: str, creator_id: int, items: list[str]) -> bool:
         with self._conn() as conn:
             cur = self._exec(conn, "INSERT INTO duels (code, creator_id, items, created_at) VALUES (?, ?, ?, ?) "

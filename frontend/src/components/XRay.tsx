@@ -1,10 +1,10 @@
+// «Рентген» сообщения: подчёркнутые опасные слова и разбор риска.
 import { useMemo, useState } from "react";
 import { RULES } from "../content";
 import { useT } from "../i18n";
 import { tone, xray, type Hit } from "../lib/xray";
 import type { Finding } from "../types";
 
-/** The message with every suspicious phrase underlined. Tap a phrase to see why. */
 export function XRayText({ text, compact = false }: { text: string; compact?: boolean }) {
   const { t, lang } = useT();
   const segments = useMemo(() => xray(text, lang), [text, lang]);
@@ -52,7 +52,7 @@ export function HitList({ hits }: { hits: Hit[] }) {
   );
 }
 
-/** Shows the score as a sum: each sign is a block on a 0–100 track with the two thresholds marked. */
+/** Риск как сумма признаков на шкале 0–100. */
 export function Breakdown({ findings, score, ruleScore }: { findings: Finding[]; score: number; ruleScore: number }) {
   const { t } = useT();
   const { suspicious: s, dangerous: d } = RULES.thresholds;

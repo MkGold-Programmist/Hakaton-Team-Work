@@ -1,3 +1,4 @@
+// Каркас сайта: меню, тема, язык, страницы (#scan, #story …) и связь с сервером.
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import AOS from "aos";
 import { AppContext, type AppState, type Page } from "./appContext";
@@ -10,7 +11,7 @@ import type { BestScores, Lang, Module, ScanResult } from "./types";
 import Home from "./pages/Home";
 import Scanner from "./pages/Scanner";
 import Assistant from "./components/Assistant";
-// Pages load on demand (code splitting): the first screen downloads only Home and the scanner.
+// Страницы грузятся по требованию: сначала только главная и сканер.
 const Simulator = lazy(() => import("./pages/Simulator"));
 const IncidentLab = lazy(() => import("./pages/IncidentLab"));
 const Academy = lazy(() => import("./pages/Academy"));
@@ -43,13 +44,13 @@ const PAGES: { id: Page; key: TKey; icon: IconName }[] = [
   { id: "widget", key: "nav_widget", icon: "widget" },
 ];
 
-// Shared from another app (PWA share_target: SMS → Share → CYBERGUARD): open the scanner with that text.
+// Текст из «Поделиться» сразу открывает сканер.
 const shared = takeShared();
 if (shared) handoff.put(shared);
 
-// Phones get the five most used sections; the rest are one tap away on the home screen.
+// Нижнее меню на телефоне.
 const MOBILE: Page[] = ["home", "scan", "story", "trainers", "challenge"];
-// Short top menu: the trainers live in one hub page.
+// Верхнее меню.
 const NAV: Page[] = ["scan", "story", "trainers", "rogues", "academy", "challenge"];
 const IN_TRAINERS: Page[] = ["hunt", "call", "sim", "lab"];
 const navActive = (id: Page, page: Page) => id === page || (id === "trainers" && IN_TRAINERS.includes(page));
@@ -80,13 +81,12 @@ export default function App() {
   const [saved, setSaved] = useState<Saved>(() => load());
   const [page, setPage] = useState<Page>(pageFromHash);
   const [engines, setEngines] = useState<ScanResult["engines"] | null>(null);
-  const [checked, setChecked] = useState(false); // the first health check has finished
+  const [checked, setChecked] = useState(false); // первая проверка сервера завершена
   const [stripHidden, setStripHidden] = useState(false);
   const lang = saved.lang;
   const t = (k: TKey) => DICTS[lang][k];
 
   useEffect(() => save(saved), [saved]);
-  // Theme: "auto" leaves it to prefers-color-scheme; light/dark are forced through data-theme.
   useEffect(() => {
     const root = document.documentElement;
     if (saved.theme === "auto") delete root.dataset.theme;
@@ -101,7 +101,7 @@ export default function App() {
     return () => window.removeEventListener("hashchange", onHash);
   }, []);
 
-  // Detect the backend once, then re-check every 30 s (it may be started mid-demo).
+  // Проверяем сервер раз в 30 секунд.
   useEffect(() => {
     let alive = true;
     const check = async () => {
@@ -112,7 +112,6 @@ export default function App() {
       }
     };
     check();
-    // Re-check every 30 s, but not while the tab is hidden (saves battery and serverless invocations).
     const id = setInterval(() => { if (document.visibilityState === "visible") check(); }, 30000);
     return () => {
       alive = false;
@@ -121,7 +120,6 @@ export default function App() {
   }, []);
   const online = engines !== null;
 
-  // Pull server progress for this nickname when we come onl  ine.
   useEffect(() => {
     if (!online || !saved.nickname) return;
     api

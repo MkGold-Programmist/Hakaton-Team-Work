@@ -1,12 +1,11 @@
-// "X-ray": finds WHERE in the text each rule fired, so the UI can underline the exact words.
-// Uses the same rules.json and URL checks as analyzer.ts, so the highlight always matches the verdict.
+// Где именно в тексте сработало правило + логика игры «Найди обман».
 import { RULES, tr } from "../rules";
 import type { Lang, RulesFile } from "../types";
 import { checkUrl, extractUrls, normalize } from "./analyzer";
 
 export interface Hit {
-  id: string;        // rule id, or "url_<check>" for link checks
-  weight: number;    // positive = suspicious, negative = reassuring
+  id: string;        // id правила или "url_<проверка>"
+  weight: number;    // > 0 — подозрительно, < 0 — успокаивает
   title: string;
   explain: string;
 }
@@ -14,10 +13,9 @@ export interface Hit {
 export interface Segment {
   text: string;
   start: number;
-  hits: Hit[];       // empty = plain text
+  hits: Hit[];       // пусто — обычный текст
 }
 
-/** Lowercase character by character so every index in `norm` points to the same char in `text`. */
 function sameLengthNormalize(text: string): string {
   let out = "";
   for (let i = 0; i < text.length; i++) {
@@ -67,7 +65,6 @@ export function findSpans(text: string, lang: Lang, rules: RulesFile = RULES): S
   return spans;
 }
 
-/** Cut the text into pieces; each piece knows every rule that covers it. */
 export function xray(text: string, lang: Lang, rules: RulesFile = RULES): Segment[] {
   const spans = findSpans(text, lang, rules);
   const cuts = new Set<number>([0, text.length]);
@@ -93,7 +90,6 @@ function sameHits(a: Hit[], b: Hit[]) {
   return a.length === b.length && a.every((h, i) => h.id === b[i].id);
 }
 
-/** Strongest signal in a piece: "bad" (≥25), "warn" (>0), "good" (<0) or "". */
 export function tone(hits: Hit[]): "bad" | "warn" | "good" | "" {
   if (!hits.length) return "";
   const top = hits[0].weight;
@@ -102,7 +98,7 @@ export function tone(hits: Hit[]): "bad" | "warn" | "good" | "" {
   return "good";
 }
 
-/* ---------- Red-flag hunt: the player marks words, the engine checks them ---------- */
+/* ---------- «Найди обман» ---------- */
 
 export interface Word { text: string; start: number; end: number; isSpace: boolean }
 
@@ -115,7 +111,6 @@ export function words(text: string): Word[] {
   return out;
 }
 
-/** For each word: the suspicious rules (weight > 0) that touch it. */
 export function flaggedWords(text: string, lang: Lang): Map<number, Hit[]> {
   const spans = findSpans(text, lang).filter((s) => s.hit.weight > 0);
   const map = new Map<number, Hit[]>();
@@ -130,21 +125,17 @@ export function flaggedWords(text: string, lang: Lang): Map<number, Hit[]> {
 
 export interface HuntResult { found: number; missed: number; extra: number; score: number; groups: number[][] }
 
-/** Neighbouring flagged words form one "flag" (e.g. «подтвердите данные»). */
 export function flagGroups(flagged: Map<number, Hit[]>): number[][] {
   const groups: number[][] = [];
   for (const i of [...flagged.keys()].sort((a, b) => a - b)) {
     const last = groups[groups.length - 1];
-    if (last && i - last[last.length - 1] === 2) last.push(i); // only a space in between
+    if (last && i - last[last.length - 1] === 2) last.push(i); // между ними только пробел
     else groups.push([i]);
   }
   return groups;
 }
 
-/**
- * A flag counts as found when at least one of its words is marked.
- * Score = found / (all flags + wrongly marked words). A clean message with nothing marked = 100.
- */
+/** Балл = найдено / (все признаки + лишние отметки). */
 export function scoreHunt(flagged: Map<number, Hit[]>, marked: Set<number>): HuntResult {
   const groups = flagGroups(flagged);
   const found = groups.filter((g) => g.some((i) => marked.has(i))).length;

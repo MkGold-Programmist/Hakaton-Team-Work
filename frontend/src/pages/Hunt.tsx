@@ -1,5 +1,4 @@
-// «Найди обман» — the player becomes the checker: they mark the words that give a scam away,
-// then the same rule engine as the scanner shows what they found, missed or marked for nothing.
+// «Найди обман»: игрок сам отмечает опасные слова, движок проверяет.
 import { useMemo, useState } from "react";
 import { useApp } from "../appContext";
 import { HowTo, PageHead, shuffle } from "../components/ui";
@@ -19,7 +18,6 @@ const POOL: Card[] = [
   ...SCENARIOS.map((s) => ({ id: `sc_${s.id}`, text: s.steps[0].messages[0].text, scam: true })),
 ];
 
-/** Scam cards must have something to find; clean cards must have nothing. */
 function makeRound(lang: Lang): Card[] {
   const ok = POOL.filter((c) => flaggedWords(tr(c.text, lang), lang).size > 0 === c.scam);
   const scams = shuffle(ok.filter((c) => c.scam)).slice(0, ROUND - CLEAN_PER_ROUND);

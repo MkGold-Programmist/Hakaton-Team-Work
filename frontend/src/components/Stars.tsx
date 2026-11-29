@@ -1,4 +1,4 @@
-// 0–3 stars, used for story levels and lessons.
+// Звёзды 0–3 за уровни и уроки.
 export function Stars({ n, size = 16 }: { n: number; size?: number }) {
   return (
     <span className="stars" aria-label={`${n}/3`}>

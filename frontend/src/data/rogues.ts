@@ -1,5 +1,4 @@
-// «Лица обмана» — a gallery of scammer personas. Front: the mask they wear. Back: who is really there,
-// what they say and how to recognise them, plus a link to the matching trainer.
+// Данные галереи «Лица обмана».
 import type { I18n } from "../types";
 
 const t = (ru: string, tg: string, en: string): I18n => ({ ru, tg, en });

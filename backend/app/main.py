@@ -1,7 +1,4 @@
-"""CYBERGUARD TJ API — Learn. Detect. Defend.
-
-Full guide: docs/BACKEND.md. Interactive docs when the server runs: /docs (Swagger) and /redoc.
-"""
+"""API CYBERGUARD TJ: все адреса /api/... Описание — docs/BACKEND.md, живая документация — /docs."""
 from __future__ import annotations
 
 import json
@@ -101,16 +98,12 @@ state = State()
 _init_lock = threading.Lock()
 scan_limiter = RateLimiter(settings.scan_rate_limit)
 room_limiter = RateLimiter(settings.room_rate_limit)
-auth_limiter = RateLimiter(10)  # PIN guessing protection
+auth_limiter = RateLimiter(10)  # защита от подбора PIN
 assistant_limiter = RateLimiter(settings.assistant_rate_limit)
 
 
 def ensure_ready() -> None:
-    """Load content, open the DB and train the ML model once.
-
-    Called from the lifespan hook and, as a fallback, from the first request: serverless platforms
-    (Vercel) may not run lifespan events.
-    """
+    """Один раз: загрузить контент, открыть базу, обучить ML (на Vercel — при первом запросе)."""
     if state.ready:
         return
     with _init_lock:
@@ -164,8 +157,7 @@ async def _scoring_error(_: Request, exc: scoring.ScoringError) -> JSONResponse:
 
 
 def _client_ip(request: Request) -> str:
-    # The LAST X-Forwarded-For entry is the one added by our own proxy (nginx in Docker, Vercel's edge),
-    # so a client cannot dodge the limit by sending a fake header.
+    # Берём последний X-Forwarded-For (его добавил наш прокси), подделать нельзя.
     forwarded = request.headers.get("x-forwarded-for", "")
     if forwarded:
         return forwarded.split(",")[-1].strip()
@@ -200,7 +192,7 @@ NOT_FOUND = {404: {"description": "Нет такого задания (неиз�
 INVALID = {422: {"description": "Неверные данные: неизвестный вариант, не то число ответов, плохой ник."}}
 
 
-# ---------------- service ----------------
+# ---------------- служебное ----------------
 @app.get("/", include_in_schema=False)
 def root() -> RedirectResponse:
     return RedirectResponse("/docs")
@@ -212,7 +204,7 @@ def health() -> dict[str, Any]:
     return {"status": "ok", "version": VERSION, "engines": state.scanner.engines, "db": state.db.dialect}
 
 
-# ---------------- DETECT ----------------
+# ---------------- ПРОВЕРКА ----------------
 @app.post("/api/scan", tags=["Обнаружение"], summary="Проверить сообщение на мошенничество", response_model=ScanResult,
           responses={429: {"description": "Слишком много проверок с одного адреса."}})
 def scan(req: ScanRequest, request: Request) -> dict[str, Any]:
@@ -223,7 +215,7 @@ def scan(req: ScanRequest, request: Request) -> dict[str, Any]:
     """
     _limit(scan_limiter, request)
     result = state.scanner.scan(req.text, req.lang, use_llm=req.use_ai)
-    state.db.record_scan(result["verdict"], result["score"], result["categories"], req.lang)  # no text stored
+    state.db.record_scan(result["verdict"], result["score"], result["categories"], req.lang)  # текст не сохраняется
     return result
 
 
@@ -278,7 +270,7 @@ def assistant(req: AssistantRequest, request: Request) -> dict[str, Any]:
     if _looks_like_forwarded(last.content):
         scan = state.scanner.scan(last.content, req.lang, use_llm=False)
         if scan["score"] < 25 and not scan["urls"]:
-            scan = None  # an ordinary question, not a forwarded message
+            scan = None  # обычный вопрос, не пересланное сообщение
     answer = llm.assistant([m.model_dump() for m in req.messages], req.lang, scan, settings)
     if answer is None:
         return {"reply": None, "actions": ["scan"] if scan else [], "scan": scan, "source": "none"}
@@ -291,7 +283,7 @@ def intel(days: int = Query(7, ge=1, le=90, description="За сколько п�
     return state.db.intel_stats(days)
 
 
-# ---------------- LEARN / DEFEND ----------------
+# ---------------- ОБУЧЕНИЕ ----------------
 @app.post("/api/players", tags=["Прогресс"], summary="Создать игрока или получить его прогресс", response_model=PlayerProgress)
 def player(req: PlayerRequest) -> dict[str, Any]:
     pid = state.db.get_or_create_player(req.nickname)
@@ -358,7 +350,7 @@ def leaderboard(limit: int = Query(20, ge=1, le=100)) -> list[dict[str, Any]]:
     return [{"rank": i + 1, **r} for i, r in enumerate(rows[:limit])]
 
 
-# ---------------- ACCOUNTS ----------------
+# ---------------- АККАУНТЫ ----------------
 def _auth(request: Request, required: bool = True) -> tuple[int, str] | None:
     header = request.headers.get("authorization", "")
     token = header[7:].strip() if header.lower().startswith("bearer ") else ""
@@ -415,7 +407,7 @@ def logout(request: Request) -> dict[str, bool]:
     return {"ok": True}
 
 
-# ---------------- DUELS ----------------
+# ---------------- ДУЭЛИ ----------------
 def _duel_view(code: str, me_id: int | None) -> dict[str, Any]:
     duel = state.db.duel(code.upper())
     if duel is None:
@@ -482,7 +474,7 @@ def submit_duel(code: str, req: DuelSubmit, request: Request) -> dict[str, Any]:
     return _duel_view(duel["code"], pid)
 
 
-# ---------------- AI QUIZZES ----------------
+# ---------------- ТЕСТЫ ОТ ИИ ----------------
 def _quiz_from_bank(lang: str, count: int) -> dict[str, Any]:
     from .content import localize
 
@@ -503,8 +495,8 @@ def generate_quiz(req: QuizRequest, request: Request) -> dict[str, Any]:
     return {"source": "llm", **quiz} if quiz else _quiz_from_bank(req.lang, req.count)
 
 
-# ---------------- CHALLENGE (live) ----------------
-# ---------------- LIVE ROOMS over HTTP (work on serverless hosting too) ----------------
+# ---------------- КОМНАТЫ (WebSocket) ----------------
+# ---------------- КОМНАТЫ через HTTP (работают и на Vercel) ----------------
 class LiveJoin(BaseModel):
     name: str = Field(min_length=1, max_length=24)
     host_key: str | None = None

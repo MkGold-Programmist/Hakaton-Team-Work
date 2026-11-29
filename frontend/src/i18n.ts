@@ -1,3 +1,4 @@
+// Все тексты интерфейса на трёх языках: ru, tg, en.
 import { createContext, useContext } from "react";
 import type { Lang } from "./types";
 
@@ -16,7 +17,6 @@ const ru = {
   home_detect: "Обнаружение", home_detect_d: "Проверка сообщений, ссылок и QR-кодов с объяснением.",
   home_defend: "Защита", home_defend_d: "Симуляции атак и отработка действий при взломе.",
   start: "Начать", continue: "Продолжить", back: "Назад", next: "Далее", finish: "Завершить", again: "Ещё раз",
-  // scanner
   scan_title: "Проверить сообщение", scan_sub: "Вставьте подозрительное SMS, сообщение или ссылку.",
   scan_ph: "Например: «Ваша карта заблокирована, подтвердите данные по ссылке…»",
   scan_btn: "Проверить", scan_examples: "Примеры", scan_qr: "Сканировать QR из фото",
@@ -37,23 +37,19 @@ const ru = {
   adv_dan_3: "Заблокируйте отправителя и предупредите близких.",
   adv_dan_4: "Откройте раздел «Если взломали», чтобы отработать порядок действий.",
   privacy: "Текст не сохраняется. В статистику попадают только вердикт и категории.",
-  // simulator
   sim_title: "Тренировка: переписка с мошенником", sim_sub: "Реалистичные ситуации. Примите решение, как в жизни.",
   difficulty: "Сложность", best: "Лучший результат", step: "Шаг", of: "из",
   your_choice: "Ваш выбор", red_flags: "Красные флаги", result: "Результат", points: "очков",
   ch_sms: "SMS", ch_call: "Звонок", ch_telegram: "Telegram", ch_whatsapp: "WhatsApp", ch_chat: "Чат",
   sim_fictional: "Учебная симуляция. Все сообщения и номера вымышлены.",
-  // incident lab
   lab_title: "Если вас уже взломали", lab_sub: "Атака уже случилась. Остановите ущерб в правильном порядке.",
   threat: "Уровень угрозы", actions: "Доступные действия", timeline: "Ваши действия", lab_hint: "Выбирайте по одному действию. Порядок важен.",
   kind_critical: "Критично", kind_useful: "Полезно", kind_harmful: "Вредно", late: "с опозданием",
   missed: "Пропущены критические шаги", all_critical: "Все критические шаги выполнены. Можно завершать.",
   lab_rule: "Никакой «ответной атаки»: защита — это блокировка, восстановление и заявление.",
-  // academy
   ac_title: "Короткие уроки", ac_sub: "Короткие уроки и тесты. Каждый урок повышает Cyber IQ.",
   level: "Уровень", lesson: "Урок", key_points: "Главное", take_quiz: "Пройти тест", question: "Вопрос",
   correct: "Верно!", wrong: "Неверно", quiz_done: "Тест пройден",
-  // challenge
   chg_title: "Игра: мошенник или нет?", chg_sub: "Мошенник или нет? Решайте быстро.",
   blitz: "Блиц (соло)", live: "Онлайн-комната", leaderboard: "Рейтинг",
   scam: "Мошенник", safe: "Безопасно", time_left: "сек", blitz_rules: "8 сообщений, 15 секунд на каждое.",
@@ -63,7 +59,6 @@ const ru = {
   live_offline: "Онлайн-комнаты работают при подключённом сервере.",
   need_nick: "Сначала укажите ник на главной.", connection_lost: "Соединение потеряно",
   global_board: "Общий рейтинг", local_board: "Рейтинг на этом устройстве", no_data: "Пока нет данных",
-  // intel
   intel_title: "Статистика проверок", intel_sub: "Анонимная статистика проверок: какие схемы встречаются чаще.",
   total_scans: "Проверок", by_verdict: "По вердикту", by_category: "Типы угроз", by_day: "По дням",
   intel_local: "Показана статистика этого устройства (офлайн).", intel_server: "Статистика сервера за 7 дней.",
@@ -359,6 +354,16 @@ const ru = {
   wg_p_fast: "Быстрые ярлыки: проверка, помощь, игра",
   wg_p_private: "Без регистрации и рекламы",
   home_widget: "Виджет и приложение на телефон",
+  wg_phone: "Виджет на главный экран телефона",
+  wg_phone_sub: "Как часы или погода: одно касание — и проверка SMS, фото или QR-кода прямо с рабочего стола.",
+  wg_apk: "Скачать для Android",
+  wg_apk_note: "APK ≈ 4 МБ. При установке разрешите «Установку из этого источника». Затем: долгое нажатие на рабочий стол → Виджеты → CYBERGUARD TJ.",
+  wg_iphone: "iPhone: «Команды» → «+» → «Открыть URL» → адрес виджета ниже → добавьте виджет «Команды» на экран «Домой».",
+  wgm_paste: "Вставить и проверить",
+  wgm_type: "Написать",
+  wgm_last: "Последняя: мошенничество · 92/100",
+  wgm_photo: "Фото",
+  wgm_sub: "SMS · ссылка · фото · QR",
 };
 
 type Dict = typeof ru;
@@ -715,6 +720,16 @@ const tg: Dict = {
   wg_p_fast: "Миёнбурҳо: санҷиш, ёрӣ, бозӣ",
   wg_p_private: "Бе бақайдгирӣ ва реклама",
   home_widget: "Виҷет ва барнома ба телефон",
+  wg_phone: "Виҷет ба экрани асосии телефон",
+  wg_phone_sub: "Мисли соат ё обу ҳаво: як ламс — ва санҷиши SMS, акс ё QR-код аз мизи корӣ.",
+  wg_apk: "Боргирӣ барои Android",
+  wg_apk_note: "APK ≈ 4 МБ. Ҳангоми насб «Насб аз ин манбаъ»-ро иҷозат диҳед. Баъд: пахши дароз дар мизи корӣ → Виҷетҳо → CYBERGUARD TJ.",
+  wg_iphone: "iPhone: «Фармонҳо» → «+» → «Кушодани URL» → суроғаи виҷет дар поён → виҷети «Фармонҳо»-ро ба экрани «Хона» илова кунед.",
+  wgm_paste: "Гузоштан ва санҷидан",
+  wgm_type: "Навиштан",
+  wgm_last: "Охирин: фиреб · 92/100",
+  wgm_photo: "Акс",
+  wgm_sub: "SMS · истинод · акс · QR",
 };
 
 const en: Dict = {
@@ -1069,6 +1084,16 @@ const en: Dict = {
   wg_p_fast: "Shortcuts: check, help, game",
   wg_p_private: "No sign-up, no ads",
   home_widget: "Widget & phone app",
+  wg_phone: "Home-screen widget for your phone",
+  wg_phone_sub: "Like the clock or weather: one tap checks an SMS, a photo or a QR code right from the home screen.",
+  wg_apk: "Download for Android",
+  wg_apk_note: "APK ≈ 4 MB. Allow «Install from this source». Then: long-press the home screen → Widgets → CYBERGUARD TJ.",
+  wg_iphone: "iPhone: Shortcuts → «+» → Open URL → the widget address below → add the Shortcuts widget to the Home Screen.",
+  wgm_paste: "Paste and check",
+  wgm_type: "Type",
+  wgm_last: "Last: scam · 92/100",
+  wgm_photo: "Photo",
+  wgm_sub: "SMS · link · photo · QR",
 };
 
 export const DICTS: Record<Lang, Dict> = { ru, tg, en };

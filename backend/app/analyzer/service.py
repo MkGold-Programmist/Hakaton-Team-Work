@@ -1,4 +1,4 @@
-"""Combines rules, ML and the optional LLM into one scan result."""
+"""Сканер целиком: правила + ML + (по желанию) ИИ."""
 from __future__ import annotations
 
 from typing import Any
@@ -13,12 +13,7 @@ ML_WEIGHT = 0.4
 
 
 def combine(rule_raw: int, ml_probability: float | None) -> int:
-    """Blend rules with ML.
-
-    * Only a confident ML signal counts: p=0.5 adds nothing, p=1.0 adds the full ML share.
-    * ML can raise the score (it catches wording the rules miss) but never hides a rule hit.
-    * rule_raw may be negative (safety-warning phrases), which can offset a weak ML signal.
-    """
+    """Смешать правила и ML: ML добавляет баллы, только если уверена."""
     rule_score = max(0, min(100, rule_raw))
     if ml_probability is None:
         return rule_score

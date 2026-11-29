@@ -1,8 +1,4 @@
-"""Tiny in-memory sliding-window rate limiter (per client IP).
-
-Good enough for one process. Behind several workers or serverless instances each one counts
-separately; use Redis or the hosting platform's firewall for a strict global limit.
-"""
+"""Ограничение частоты запросов с одного IP."""
 from __future__ import annotations
 
 import threading
@@ -19,7 +15,7 @@ class RateLimiter:
         self._lock = threading.Lock()
 
     def check(self, key: str) -> float:
-        """Record a hit. Returns 0 if allowed, otherwise seconds until the next request is allowed."""
+        """Учесть запрос. 0 — можно, иначе сколько секунд ждать."""
         if self.limit <= 0:
             return 0.0
         now = self.clock()
@@ -30,7 +26,7 @@ class RateLimiter:
             if len(hits) >= self.limit:
                 return round(self.window - (now - hits[0]), 1)
             hits.append(now)
-            if len(self._hits) > 10_000:  # forget idle clients so memory stays bounded
+            if len(self._hits) > 10_000:  # забываем неактивных, чтобы не расла память
                 for k in [k for k, v in self._hits.items() if not v or now - v[-1] >= self.window]:
                     del self._hits[k]
             return 0.0

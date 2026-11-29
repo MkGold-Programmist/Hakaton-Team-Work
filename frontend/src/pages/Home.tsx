@@ -1,3 +1,4 @@
+// Главная: быстрая проверка, «Что случилось?», путь обучения.
 import { useState } from "react";
 import { useApp, type Page } from "../appContext";
 import { Ring } from "../components/ui";
@@ -14,7 +15,7 @@ import type { Module } from "../types";
 const MODULES: Module[] = ["simulation", "incident", "academy", "call", "blitz"];
 const DEMO = SCENARIOS.find((s) => s.id === "bank_sms") ?? SCENARIOS[0];
 
-// A real learning order: check → spot it yourself → practise → know what to do after.
+// Порядок обучения: проверить → найти самому → потренироваться → знать, что делать.
 const PATH: { page: Page; n: 1 | 2 | 3 | 4; icon: IconName }[] = [
   { page: "scan", n: 1, icon: "scan" },
   { page: "hunt", n: 2, icon: "hunt" },

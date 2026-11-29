@@ -1,7 +1,4 @@
-// Small one-shot messages between pages.
-// put/take: text typed on the home screen, picked up by the scanner.
-// openItem/takeItem: open a specific scenario/call/incident straight away (from the story or the
-// rogues gallery) and remember where «Back» should lead.
+// Передача данных между страницами (текст в сканер, открыть нужный уровень).
 import type { Page } from "../appContext";
 
 let pending = "";
@@ -14,7 +11,7 @@ export const handoff = {
   takeItem: (page: Page): { id: string; back?: Page } | null => {
     if (!item || item.page !== page) return null;
     const out = { id: item.id, back: item.back };
-    // Cleared on the next tick, not now: React's StrictMode runs state initialisers twice in development.
+    // Очищаем позже: StrictMode вызывает инициализатор дважды.
     setTimeout(() => { item = null; }, 0);
     return out;
   },

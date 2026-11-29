@@ -1,14 +1,4 @@
-"""Optional LLM layer (Gemini, Anthropic or OpenAI) using only the stdlib.
-
-Used for three things, all optional:
-* explain()     — a plain-language explanation of a scan result;
-* assistant()   — the chat helper on the site;
-* read_image()  — reading the text off a screenshot so the scanner can check it.
-
-Privacy: digit sequences (card numbers, phones, codes) are masked before text leaves the server,
-and nothing is sent unless a provider and key are configured. Any failure or timeout returns None,
-and the caller falls back to rules + ML.
-"""
+"""ИИ (Gemini / Anthropic / OpenAI): объяснение вердикта, чат совы, текст со скриншота, тесты."""
 from __future__ import annotations
 
 import json
@@ -24,7 +14,7 @@ log = logging.getLogger(__name__)
 
 LANG_NAMES = {"ru": "Russian", "tg": "Tajik (Cyrillic script)", "en": "English"}
 DEFAULT_MODELS = {"anthropic": "claude-sonnet-5-5", "openai": "gpt-4o-mini", "gemini": "gemini-3.5-flash"}
-GEMINI_FALLBACK = "gemini-3.5-flash-lite"  # tried when the main model is overloaded or retired
+GEMINI_FALLBACK = "gemini-3.5-flash-lite"  # запасная модель, если основная перегружена
 ERRORS = (urllib.error.URLError, TimeoutError, KeyError, IndexError, ValueError, TypeError)
 
 SAFETY = (
@@ -94,8 +84,7 @@ def _post(url: str, headers: dict[str, str], body: dict[str, Any], timeout: floa
 
 def complete(system: str, turns: list[dict[str, str]], cfg: Settings, *, max_tokens: int = 500,
              json_mode: bool = False, image: tuple[str, str] | None = None, timeout: float | None = None) -> str | None:
-    """One call to the configured provider. turns = [{"role": "user"|"assistant", "content": str}, ...].
-    image = (mime_type, base64) is attached to the last user turn. Returns the text reply or None."""
+    """Один запрос к выбранному ИИ-провайдеру."""
     if not cfg.llm_enabled or not turns:
         return None
     provider = cfg.llm_provider
@@ -105,8 +94,7 @@ def complete(system: str, turns: list[dict[str, str]], cfg: Settings, *, max_tok
             contents = [{"role": "model" if t["role"] == "assistant" else "user", "parts": [{"text": t["content"]}]} for t in turns]
             if image:
                 contents[-1]["parts"].insert(0, {"inline_data": {"mime_type": image[0], "data": image[1]}})
-            # Gemini 3 models "think" before answering and that counts against maxOutputTokens: keep thinking
-            # low (short, fast safety answers) and leave headroom so the JSON is never cut off.
+            # Gemini «думает» перед ответом: держим это коротким, чтобы JSON не обрезался.
             gen: dict[str, Any] = {"maxOutputTokens": max_tokens + 1024, "temperature": 0.3,
                                    "thinkingConfig": {"thinkingLevel": "low"}}
             if json_mode:
@@ -165,7 +153,7 @@ def explain(text: str, lang: str, verdict: str, findings: list[dict[str, Any]], 
 
 
 def assistant(history: list[dict[str, str]], lang: str, scan: dict[str, Any] | None, cfg: Settings) -> dict[str, Any] | None:
-    """Chat reply. `scan` is the scanner result for the last user message when it looked like a forwarded message."""
+    """Ответ совы; scan — результат сканера, если пользователь переслал сообщение."""
     system = ASSISTANT_PROMPT.replace("{lang}", LANG_NAMES.get(lang, "Russian"))
     turns = [{"role": t["role"], "content": mask_sensitive(t["content"])[:1500]} for t in history[-8:]]
     if scan:
@@ -178,12 +166,12 @@ def assistant(history: list[dict[str, str]], lang: str, scan: dict[str, Any] | N
         actions = [a for a in data.get("actions", []) if a in ACTIONS][:2] if isinstance(data.get("actions"), list) else []
         return {"reply": data["reply"].strip(), "actions": actions}
     if reply and reply.strip() and not reply.strip().startswith("{"):
-        return {"reply": reply.strip(), "actions": []}  # model ignored the JSON format: still a usable answer
+        return {"reply": reply.strip(), "actions": []}  # ИИ не вернул JSON — используем как текст
     return None
 
 
 def read_image(mime: str, b64: str, cfg: Settings) -> str | None:
-    """Text from a screenshot, or None if no provider / the call failed."""
+    """Текст со скриншота или None."""
     reply = complete(OCR_PROMPT, [{"role": "user", "content": "Transcribe the message text."}], cfg,
                      max_tokens=1200, image=(mime, b64))
     return None if reply is None else reply.strip()[:4000]
@@ -202,10 +190,10 @@ QUIZ_PROMPT = (
 
 
 def generate_quiz(topic: str, lang: str, count: int, cfg: Settings) -> dict[str, Any] | None:
-    """A fresh quiz from the LLM, validated to the lesson quiz shape. None if unavailable or malformed."""
+    """Новый тест от ИИ в формате уроков; None, если не получилось."""
     system = QUIZ_PROMPT.replace("{lang}", LANG_NAMES.get(lang, "Russian"))
     ask = f"Topic: {topic.strip()[:120] or 'mixed scam situations'}. Number of questions: {count}."
-    # A whole quiz is the longest answer we ask for: allow more time than a chat reply.
+    # Тест — самый длинный ответ: даём больше времени.
     reply = complete(system, [{"role": "user", "content": ask}], cfg, max_tokens=1800, json_mode=True,
                      timeout=max(cfg.llm_timeout, 25))
     data = _extract_json(reply or "")

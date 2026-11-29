@@ -1,5 +1,6 @@
+/* Стили сайта. Разделы помечены «---------- название ----------». */
 :root {
-  /* «Арча» (mountain juniper): mint-white paper, deep forest ink, emerald actions. */
+  /* Тема «Арча»: светлая */
   --bg: #f2f8f4;
   --paper: #fafdfb;
   --surface: #ffffff;
@@ -31,7 +32,7 @@
   color-scheme: light;
 }
 
-/* Dark: deep pine rather than black; mint is kept for actions and focus only. */
+/* Тёмная тема */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --bg: #07130e;
@@ -164,7 +165,7 @@ code {
   white-space: nowrap;
 }
 
-/* ---------- shell ---------- */
+/* ---------- каркас ---------- */
 .shell {
   min-height: 100vh;
   display: flex;
@@ -316,7 +317,7 @@ code {
   display: none;
 }
 
-/* ---------- building blocks ---------- */
+/* ---------- общие блоки ---------- */
 .card {
   background: var(--surface);
   border: 1px solid var(--line);
@@ -535,7 +536,7 @@ code {
   max-width: 62ch;
 }
 
-/* "How it works" — the three steps of each page */
+/* «Как это работает» */
 .howto {
   margin: 0 0 1.25rem;
   border: 1px dashed var(--line);
@@ -555,7 +556,7 @@ code {
   gap: 0.25rem;
 }
 
-/* ---------- the red pen: X-ray marks ---------- */
+/* ---------- «Рентген»: подчёркивания ---------- */
 .xray-text,
 .hunt-text {
   font-size: 1.08rem;
@@ -653,7 +654,7 @@ code {
   padding-top: 0.2rem;
 }
 
-/* SMS-like bubble used on home and in the hunt */
+/* пузырь SMS */
 .sms {
   background: var(--surface);
   border: 1px solid var(--line);
@@ -667,7 +668,7 @@ code {
   margin-bottom: 0.35rem;
 }
 
-/* ---------- home ---------- */
+/* ---------- главная ---------- */
 .hero {
   display: grid;
   grid-template-columns: 1.1fr 1fr;
@@ -971,7 +972,7 @@ code {
   font-weight: 700;
 }
 
-/* ---------- scanner ---------- */
+/* ---------- сканер ---------- */
 .scan-actions {
   display: flex;
   gap: 0.6rem;
@@ -1063,7 +1064,7 @@ code {
   margin-top: 0.3rem;
 }
 
-/* score breakdown: the 0–100 track with zones */
+/* разбор риска 0–100 */
 .breakdown {
   display: grid;
   gap: 0.6rem;
@@ -1242,7 +1243,7 @@ code {
   font-size: 1.02rem;
 }
 
-/* ---------- lists of scenarios / lessons / incidents / calls ---------- */
+/* ---------- списки сценариев, уроков, звонков ---------- */
 .scenario {
   text-align: left;
   display: flex;
@@ -1280,7 +1281,7 @@ code {
   font-size: 1.5rem;
 }
 
-/* ---------- simulator ---------- */
+/* ---------- симулятор ---------- */
 .sim-layout {
   display: grid;
   grid-template-columns: minmax(280px, 380px) 1fr;
@@ -1462,7 +1463,7 @@ code {
   color: var(--bad);
 }
 
-/* ---------- incident lab ---------- */
+/* ---------- инциденты ---------- */
 .lab-top {
   display: flex;
   align-items: baseline;
@@ -1567,7 +1568,7 @@ code {
   margin-top: 0.9rem;
 }
 
-/* ---------- academy ---------- */
+/* ---------- уроки ---------- */
 .lesson .points li {
   background: var(--surface2);
   border-radius: 12px;
@@ -1577,7 +1578,7 @@ code {
   margin-bottom: 1rem;
 }
 
-/* ---------- challenge ---------- */
+/* ---------- игра ---------- */
 .tabs {
   display: flex;
   gap: 0.4rem;
@@ -1714,7 +1715,7 @@ code {
   color: var(--accent-strong);
 }
 
-/* ---------- stats ---------- */
+/* ---------- статистика ---------- */
 .hbar {
   display: grid;
   grid-template-columns: minmax(110px, 40%) 1fr 2.5rem;
@@ -1783,7 +1784,7 @@ code {
   color: var(--ink);
 }
 
-/* ---------- spot the scam (hunt) ---------- */
+/* ---------- «Найди обман» ---------- */
 .hunt-start p:first-child {
   font-size: 1.08rem;
 }
@@ -1881,7 +1882,7 @@ code {
   justify-self: start;
 }
 
-/* ---------- incoming call ---------- */
+/* ---------- «Входящий звонок» ---------- */
 .call-wrap {
   display: grid;
   gap: 1rem;
@@ -2200,7 +2201,7 @@ code {
   color: var(--muted);
 }
 
-/* ---------- responsive ---------- */
+/* ---------- адаптив ---------- */
 @media (max-width: 1360px) {
   .topnav button span {
     display: none;
@@ -2326,7 +2327,7 @@ code {
   }
 }
 
-/* ---------- refinements ---------- */
+/* ---------- доработки ---------- */
 .btn.primary:disabled {
   background: var(--surface2);
   border-color: var(--line);
@@ -2358,7 +2359,7 @@ code {
   font-weight: 700;
 }
 
-/* ---------- «Посбон» assistant ---------- */
+/* ---------- помощник ---------- */
 .as-fab {
   position: fixed;
   right: clamp(1rem, 3vw, 1.75rem);
@@ -2621,7 +2622,7 @@ code {
   }
 }
 
-/* ======================= «Арча» design layer ======================= */
+/* ======================= дизайн «Арча» ======================= */
 body {
   background:
     radial-gradient(900px 480px at 100% -10%, var(--glow), transparent 70%),
@@ -2646,7 +2647,7 @@ h4 .icon,
   vertical-align: -0.25em;
 }
 
-/* icon tiles */
+/* плитки иконок */
 .icon-tile {
   flex: none;
   display: inline-grid;
@@ -2669,7 +2670,7 @@ h3 .icon-tile {
   margin-right: 0.4rem;
 }
 
-/* header */
+/* шапка */
 .topbar {
   background: color-mix(in srgb, var(--paper) 86%, transparent);
 }
@@ -2705,7 +2706,7 @@ h3 .icon-tile {
   height: 28px;
 }
 
-/* cards: one shared hover language — lift, accent border, tile fills with colour */
+/* карточки: общий эффект наведения */
 .card.scenario,
 .path-step,
 .more-item {
@@ -2725,7 +2726,7 @@ h3 .icon-tile {
   transform: rotate(-6deg);
 }
 
-/* «Where to start» path */
+/* «С чего начать» */
 .path ol {
   counter-reset: none;
 }
@@ -2752,7 +2753,7 @@ h3 .icon-tile {
   font-size: 1.02rem;
 }
 
-/* «Also here» list */
+/* «Ещё на платформе» */
 .more-item {
   gap: 0.8rem;
   padding: 0.65rem 0.8rem;
@@ -2769,7 +2770,7 @@ h3 .icon-tile {
   transform: translateX(3px);
 }
 
-/* hero: one orchestrated moment — a scan line passes over the demo SMS, then the marks appear */
+/* главный экран: демо-SMS со сканирующей линией */
 .hero h1 {
   letter-spacing: -0.02em;
 }
@@ -2807,7 +2808,7 @@ h3 .icon-tile {
   box-shadow: var(--shadow);
 }
 
-/* promo */
+/* промо */
 .call-promo {
   position: relative;
   overflow: hidden;
@@ -2825,7 +2826,7 @@ h3 .icon-tile {
   color: #fff;
 }
 
-/* verdict */
+/* вердикт */
 .verdict-icon {
   width: 3.2rem;
   height: 3.2rem;
@@ -2844,7 +2845,7 @@ h3 .icon-tile {
   color: var(--accent-strong);
 }
 
-/* incident briefing */
+/* брифинг инцидента */
 .briefing {
   display: flex;
   gap: 0.6rem;
@@ -2855,7 +2856,7 @@ h3 .icon-tile {
   margin-top: 0.15rem;
 }
 
-/* tabs and chips */
+/* вкладки и чипы */
 .tabs button {
   display: inline-flex;
   align-items: center;
@@ -2870,7 +2871,7 @@ h3 .icon-tile {
   background: var(--accent-soft);
 }
 
-/* call screens */
+/* экраны звонка */
 .caller-ava {
   color: #fff;
 }
@@ -2909,7 +2910,7 @@ h3 .icon-tile {
   }
 }
 
-/* ======================= characters, story, rogues ======================= */
+/* ======================= персонажи, история, «Лица обмана» ======================= */
 .avatar {
   border-radius: 50%;
   flex: none;
@@ -2929,7 +2930,7 @@ h3 .icon-tile {
   overflow: hidden;
 }
 
-/* «What happened?» */
+/* «Что случилось?» */
 .sos {
   margin-bottom: 2.2rem;
 }
@@ -2973,7 +2974,7 @@ h3 .icon-tile {
   transform: rotate(-6deg) scale(1.05);
 }
 
-/* story promo on home */
+/* промо истории */
 .story-promo {
   grid-template-columns: auto 1fr;
 }
@@ -2988,7 +2989,7 @@ h3 .icon-tile {
 .promo-family .avatar:nth-child(2) { transform: translateY(10px); }
 .promo-family .avatar:nth-child(4) { transform: translateY(10px); }
 
-/* avatar picker */
+/* выбор аватара */
 .me-ava .avatar {
   box-shadow: 0 0 0 4px var(--accent-soft);
 }
@@ -3018,7 +3019,7 @@ h3 .icon-tile {
   border-color: var(--accent);
 }
 
-/* story page */
+/* страница «История» */
 .story-head {
   display: flex;
   gap: 1.2rem;
@@ -3200,7 +3201,7 @@ h3 .icon-tile {
   margin: 0 0 0 0.3rem;
 }
 
-/* rogues gallery: flip cards */
+/* «Лица обмана»: карточки-перевёртыши */
 .rogues {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
@@ -3329,7 +3330,7 @@ h3 .icon-tile {
   margin: 0 0 0 0.3rem;
 }
 
-/* trainers hub */
+/* тренажёры */
 .hub {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
@@ -3386,7 +3387,11 @@ h3 .icon-tile {
   .sos-grid { grid-template-columns: 1fr 1fr; }
   .hub { grid-template-columns: 1fr; }
   .trail::before { left: 23px; }
-  .stop { grid-template-columns: 46px 1fr; gap: 0.8rem; align-items: start; }
+  .stop { grid-template-columns: 46px minmax(0, 1fr); gap: 0.8rem; align-items: start; }
+  .stop-card { min-width: 0; padding: 0.9rem; }
+  .stop-card header { flex-wrap: wrap; }
+  .stop-card header > div { min-width: 0; flex: 1 1 120px; }
+  .stop-card footer { flex-wrap: wrap; }
   .stop-node { grid-column: 1; }
   .stop.left .stop-card, .stop.right .stop-card { grid-column: 2; }
   .story-head { flex-direction: column; text-align: center; }
@@ -3421,7 +3426,7 @@ h3 .icon-tile {
   height: 100%;
 }
 
-/* ======================= lesson player ======================= */
+/* ======================= уроки (плеер) ======================= */
 .lesson-player {
   max-width: 760px;
   margin: 0 auto;
@@ -3563,7 +3568,7 @@ h3 .icon-tile {
   margin: 0;
 }
 
-/* Khirad speaks */
+/* реплики Хирада */
 .owl-say {
   display: flex;
   gap: 0.7rem;
@@ -3593,7 +3598,7 @@ h3 .icon-tile {
   justify-content: center;
 }
 
-/* lesson list */
+/* список уроков */
 .lessons {
   display: grid;
   gap: 0.8rem;
@@ -3678,7 +3683,7 @@ h3 .icon-tile {
   50% { transform: translateY(-3px); }
 }
 
-/* assistant on phones: a full-screen sheet above everything, sized to the visible area (keyboard included) */
+/* помощник на телефоне: на весь экран */
 @media (max-width: 900px) {
   body.as-open {
     overflow: hidden;
@@ -3712,7 +3717,7 @@ h3 .icon-tile {
   .auth-card input,
   .hero-form textarea,
   .scan-box textarea {
-    font-size: 16px; /* below 16px iOS zooms the whole page on focus */
+    font-size: 16px; /* иначе iPhone увеличивает страницу */
   }
   .as-x {
     width: 44px;
@@ -3720,7 +3725,7 @@ h3 .icon-tile {
   }
 }
 
-/* ======================= shared bits ======================= */
+/* ======================= общее ======================= */
 .spinner {
   display: inline-block;
   width: 1em;
@@ -3746,7 +3751,7 @@ h3 .icon-tile {
   justify-content: center;
 }
 
-/* ======================= report plan ======================= */
+/* ======================= куда обращаться ======================= */
 .report-card {
   margin-top: 1.2rem;
   border-color: color-mix(in srgb, var(--bad) 35%, var(--line));
@@ -3875,7 +3880,7 @@ h3 .icon-tile {
   resize: vertical;
 }
 
-/* ======================= duels ======================= */
+/* ======================= дуэли ======================= */
 .auth-card {
   max-width: 460px;
   margin: 0 auto;
@@ -4074,7 +4079,7 @@ h3 .icon-tile {
   margin-right: 0.35rem;
 }
 
-/* ======================= AI quiz ======================= */
+/* ======================= тест от ИИ ======================= */
 .ai-quiz {
   margin-bottom: 1rem;
   background:
@@ -4135,7 +4140,7 @@ h3 .icon-tile {
   .rp-steps li, .duel-board li, .aq-spark, .du-verdict, .pop-in, .rp-draft { animation: none; }
 }
 
-/* live room over HTTP */
+/* онлайн-комната */
 .lr-name {
   display: grid;
   gap: 0.3rem;
@@ -4172,7 +4177,7 @@ h3 .icon-tile {
   justify-self: center;
 }
 
-/* ---------- Widget & app page ---------- */
+/* ---------- «Виджет и приложение» ---------- */
 .wg-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 1.2rem; align-items: start; }
 .wg-bar { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin-bottom: .8rem; }
 .wg-bar b { flex: 1; }
@@ -4204,3 +4209,39 @@ h3 .icon-tile {
   .wg-perks { grid-template-columns: 1fr 1fr; }
 }
 @media (max-width: 480px) { .wg-perks { grid-template-columns: 1fr; } }
+
+/* на телефоне анимации сбоку не должны расширять страницу */
+.shell { overflow-x: clip; }
+/* iPhone увеличивает страницу у полей меньше 16px */
+@media (max-width: 900px) {
+  input, textarea, select { font-size: 16px !important; }
+}
+
+/* виджет на главный экран: макет телефона */
+.pw-section { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 2rem; align-items: center; margin-bottom: 1.2rem; }
+.pw-text h2 { margin: 0 0 .4rem; }
+.pw-text .btn { display: inline-flex; margin: .6rem 0 .5rem; text-decoration: none; }
+.pw-url { display: block; margin-top: .6rem; padding: .5rem .7rem; border-radius: 10px; background: var(--surface2); font-size: .85rem; word-break: break-all; }
+.pw-phone { width: 300px; aspect-ratio: 9 / 16; border-radius: 34px; padding: 22px 16px; border: 8px solid #10251b;
+  background: radial-gradient(120% 80% at 20% 0%, #2fa874 0%, #0f5b3b 55%, #0a3324 100%); display: flex; flex-direction: column; gap: 14px;
+  box-shadow: 0 30px 60px -30px rgba(13, 41, 29, .7); }
+.pw-clock { color: #fff; text-align: center; }
+.pw-clock b { display: block; font: 700 2.6rem/1 var(--display); letter-spacing: .02em; }
+.pw-clock span { font-size: .75rem; opacity: .75; }
+.pw-widget { aspect-ratio: 4 / 3; border-radius: 22px; background: #f2f8f4; color: #0d291d; padding: 11px; display: flex; flex-direction: column; gap: 7px;
+  box-shadow: 0 10px 24px -12px rgba(0, 0, 0, .5); animation: pw-pop 2.8s ease-in-out infinite; }
+.pw-head { display: flex; gap: 8px; align-items: center; line-height: 1.1; }
+.pw-head b { font-size: .72rem; display: block; }
+.pw-head small { font-size: .6rem; color: #4c695a; }
+.pw-logo { width: 26px; height: 26px; border-radius: 8px; background: #0f7a4f; color: #fff; display: grid; place-items: center; }
+.pw-paste { flex: 1.15; border-radius: 14px; background: #0f7a4f; color: #fff; display: flex; align-items: center; justify-content: center; gap: 7px; font-weight: 700; font-size: .78rem; }
+.pw-tiles { flex: 1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.pw-tiles span { border-radius: 12px; background: #dff0e6; color: #0f7a4f; display: grid; place-items: center; align-content: center; gap: 2px; font-size: .62rem; font-weight: 700; }
+.pw-tiles span:nth-child(n) { color: #0d291d; }
+.pw-tiles .icon { color: #0f7a4f; }
+.pw-last { font-size: .6rem; color: #c0362c; display: flex; align-items: center; gap: 4px; }
+.pw-apps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: auto; padding: 0 8px; }
+.pw-apps i { aspect-ratio: 1; border-radius: 14px; background: rgba(255, 255, 255, .22); }
+@keyframes pw-pop { 0%, 100% { transform: none; } 50% { transform: translateY(-3px); } }
+@media (max-width: 760px) { .pw-section { grid-template-columns: 1fr; justify-items: center; } .pw-phone { width: min(280px, 100%); } }
+@media (prefers-reduced-motion: reduce) { .pw-widget { animation: none; } }

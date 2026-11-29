@@ -1,5 +1,4 @@
-// Only the scanner's rules and the translation helper: small enough for the embeddable widget,
-// which must not pull in lessons, scenarios or the site's texts.
+// Только правила сканера — чтобы лёгкий виджет не грузил весь контент.
 import rulesJson from "../../shared/rules.json";
 import type { I18n, Lang, RulesFile } from "./types";
 

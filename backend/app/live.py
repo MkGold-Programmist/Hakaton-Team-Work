@@ -1,12 +1,4 @@
-"""Live rooms over plain HTTP: the game state lives in the database and clients poll it about once a second.
-
-Why not WebSocket: serverless hosting (Vercel) has no long-lived connections, and several function instances
-must see the same room. The timer needs no background job either — when anyone reads the room after the
-question time is over (or once everyone has answered), the read itself moves the room to «reveal».
-
-Scoring is the same as the in-memory WebSocket game: a correct answer gives 500 + up to 500 for speed
-+ 50 per answer in a row (max +200); a wrong answer gives 0 and resets the streak.
-"""
+"""Онлайн-комнаты через HTTP: состояние в базе, игроки опрашивают раз в секунду."""
 from __future__ import annotations
 
 import hashlib
@@ -46,7 +38,7 @@ class LiveRooms:
         self.rng = rng or random.SystemRandom()
         self.by_id = {i["id"]: i for i in items}
 
-    # ---- helpers ----
+    # ---- вспомогательное ----
     def _room(self, conn: Any, code: str) -> dict[str, Any]:
         row = self.db._exec(conn, "SELECT code, host_key_hash, host_player, items, state, idx, started_ms, duration, created_ms "
                                   "FROM live_rooms WHERE code = ?", (code.upper(),)).fetchone()
@@ -64,7 +56,7 @@ class LiveRooms:
         return {r[0]: int(r[1]) for r in rows}
 
     def _maybe_reveal(self, conn: Any, room: dict[str, Any], players: list[dict[str, Any]]) -> None:
-        """Lazy timer: the first read after time-up (or after everyone answered) reveals the answer."""
+        """Ленивый таймер: первое чтение после конца времени открывает ответ."""
         if room["state"] != "question":
             return
         time_up = self.clock() >= room["started_ms"] + room["duration"] * 1000 + 300
@@ -74,7 +66,7 @@ class LiveRooms:
                           (room["code"], room["idx"]))
             room["state"] = "reveal"
 
-    # ---- actions ----
+    # ---- действия ----
     def create(self) -> dict[str, str]:
         key = secrets.token_urlsafe(12)
         ids = ",".join(i["id"] for i in self.rng.sample(self.items, min(QUESTIONS, len(self.items))))
@@ -115,7 +107,7 @@ class LiveRooms:
                 else:
                     self.db._exec(conn, "UPDATE live_rooms SET state = 'question', idx = ?, started_ms = ? WHERE code = ?",
                                   (nxt, self.clock(), room["code"]))
-            elif room["state"] == "question":  # host skips the wait
+            elif room["state"] == "question":  # ведущий пропускает ожидание
                 self.db._exec(conn, "UPDATE live_rooms SET state = 'reveal' WHERE code = ?", (room["code"],))
 
     def answer(self, code: str, player_id: str, says_scam: bool) -> int:

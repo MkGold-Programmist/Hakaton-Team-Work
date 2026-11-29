@@ -2,7 +2,7 @@ import { createContext, useContext } from "react";
 import type { BestScores, Module, ScanResult } from "./types";
 import type { ScanLog } from "./lib/store";
 
-export type Page = "home" | "scan" | "sim" | "lab" | "academy" | "challenge" | "intel" | "hunt" | "call";
+export type Page = "home" | "scan" | "sim" | "lab" | "academy" | "challenge" | "intel" | "hunt" | "call" | "story" | "rogues" | "trainers";
 
 export interface AppState {
   online: boolean;
@@ -14,6 +14,8 @@ export interface AppState {
   record: (module: Module, itemId: string, score: number, serverBody?: Record<string, unknown>) => void;
   logScan: (r: ScanResult) => void;
   huntBest: number;
+  avatar: number;
+  setAvatar: (i: number) => void;
   recordHunt: (score: number) => void;
   go: (p: Page) => void;
 }

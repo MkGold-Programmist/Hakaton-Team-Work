@@ -1,4 +1,4 @@
-// Offline brain of the «Посбон» helper: used when the server or the AI is unavailable.
+// Offline brain of the «Хирад» owl helper: used when the server or the AI is unavailable.
 // A forwarded message is checked with the same rule engine as the scanner; questions are matched to the
 // most common situations by keywords in all three languages.
 import type { TKey } from "../i18n";

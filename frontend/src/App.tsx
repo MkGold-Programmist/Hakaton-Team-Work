@@ -13,6 +13,9 @@ import Challenge from "./pages/Challenge";
 import Intel from "./pages/Intel";
 import Hunt from "./pages/Hunt";
 import CallPage from "./pages/Call";
+import Story from "./pages/Story";
+import Rogues from "./pages/Rogues";
+import Trainers from "./pages/Trainers";
 import Assistant from "./components/Assistant";
 import { Icon, type IconName } from "./components/Icon";
 
@@ -26,10 +29,17 @@ const PAGES: { id: Page; key: TKey; icon: IconName }[] = [
   { id: "academy", key: "nav_academy", icon: "academy" },
   { id: "challenge", key: "nav_challenge", icon: "challenge" },
   { id: "intel", key: "nav_intel", icon: "intel" },
+  { id: "story", key: "nav_story", icon: "flag" },
+  { id: "trainers", key: "nav_trainers", icon: "bolt" },
+  { id: "rogues", key: "nav_rogues", icon: "shield" },
 ];
 
 // Phones get the five most used sections; the rest are one tap away on the home screen.
-const MOBILE: Page[] = ["home", "scan", "call", "hunt", "sim"];
+const MOBILE: Page[] = ["home", "scan", "story", "trainers", "challenge"];
+// Short top menu: the trainers live in one hub page.
+const NAV: Page[] = ["scan", "story", "trainers", "rogues", "academy", "challenge"];
+const IN_TRAINERS: Page[] = ["hunt", "call", "sim", "lab"];
+const navActive = (id: Page, page: Page) => id === page || (id === "trainers" && IN_TRAINERS.includes(page));
 
 const THEMES: { id: Theme; icon: IconName; key: TKey }[] = [
   { id: "light", icon: "sun", key: "theme_light" },
@@ -162,6 +172,8 @@ export default function App() {
       logScan,
       go,
       huntBest: saved.hunt,
+      avatar: saved.avatar,
+      setAvatar: (i) => setSaved((s) => ({ ...s, avatar: i })),
       recordHunt: (score) =>
         setSaved((s) => ({ ...s, hunt: Math.max(s.hunt, score) })),
     }),
@@ -172,6 +184,7 @@ export default function App() {
       saved.best,
       saved.scans,
       saved.hunt,
+      saved.avatar,
       record,
       logScan,
       go,
@@ -211,11 +224,11 @@ export default function App() {
               </span>
             </button>
             <nav className="topnav" aria-label="main">
-              {PAGES.slice(1).map((p) => (
+              {NAV.map((id) => PAGES.find((p) => p.id === id)!).map((p) => (
                 <button
                   key={p.id}
-                  className={page === p.id ? "active" : ""}
-                  aria-current={page === p.id ? "page" : undefined}
+                  className={navActive(p.id, page) ? "active" : ""}
+                  aria-current={navActive(p.id, page) ? "page" : undefined}
                   onClick={() => go(p.id)}
                 >
                   <Icon name={p.icon} size={17} />
@@ -281,15 +294,18 @@ export default function App() {
             {page === "intel" && <Intel />}
             {page === "hunt" && <Hunt />}
             {page === "call" && <CallPage />}
+            {page === "story" && <Story />}
+            {page === "rogues" && <Rogues />}
+            {page === "trainers" && <Trainers />}
           </main>
 
           <Assistant />
 
           <nav className="bottomnav" aria-label="mobile">
-            {PAGES.filter((p) => MOBILE.includes(p.id)).map((p) => (
+            {MOBILE.map((id) => PAGES.find((p) => p.id === id)!).map((p) => (
               <button
                 key={p.id}
-                className={page === p.id ? "active" : ""}
+                className={navActive(p.id, page) ? "active" : ""}
                 onClick={() => go(p.id)}
               >
                 <Icon name={p.icon} size={22} />

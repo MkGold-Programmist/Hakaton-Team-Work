@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { useApp } from "../appContext";
+import { handoff } from "../lib/handoff";
 import { HowTo, PageHead, shuffle } from "../components/ui";
 import { Icon, IconTile } from "../components/Icon";
 import { INCIDENTS, INCIDENT_SCORING, tr } from "../content";
@@ -104,8 +105,11 @@ function Run({ inc, onExit }: { inc: Incident; onExit: () => void }) {
 export default function IncidentLab() {
   const { t, lang } = useT();
   const app = useApp();
-  const [active, setActive] = useState<Incident | null>(null);
-  if (active) return <Run inc={active} onExit={() => setActive(null)} />;
+  // Opened from the story or the rogues gallery: start that item right away, «Back» returns there.
+  const [start] = useState(() => handoff.takeItem("lab"));
+  const [active, setActive] = useState<Incident | null>(() => (start ? INCIDENTS.find((x) => x.id === start.id) ?? null : null));
+  const exit = () => (start?.back ? app.go(start.back) : setActive(null));
+  if (active) return <Run key={active.id} inc={active} onExit={exit} />;
   return (
     <div>
       <PageHead title={t("lab_title")} sub={t("lab_sub")} />

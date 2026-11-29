@@ -1,25 +1,14 @@
-// «История семьи Каримовых» — a level map. Each level is one family member's scam story and opens the
+// «История одной семьи» — a level map. Each level is one family member's scam story and opens the
 // matching trainer; passing it (60+) unlocks the next. Progress comes from the same best scores as Cyber IQ.
 import { useApp, type Page } from "../appContext";
 import { Avatar } from "../components/Avatar";
 import { Icon } from "../components/Icon";
+import { Stars } from "../components/Stars";
 import { tr } from "../content";
 import { FAMILY, PLAYER_AVATARS } from "../data/characters";
 import { HEROES, LEVELS, starsFor, type Level, type StoryHero } from "../data/story";
 import { useT } from "../i18n";
 import { handoff } from "../lib/handoff";
-
-function Stars({ n, size = 16 }: { n: number; size?: number }) {
-  return (
-    <span className="stars" aria-label={`${n}/3`}>
-      {[0, 1, 2].map((i) => (
-        <svg key={i} width={size} height={size} viewBox="0 0 24 24" className={i < n ? "on" : ""} aria-hidden>
-          <path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z" />
-        </svg>
-      ))}
-    </span>
-  );
-}
 
 export default function Story() {
   const { t, lang } = useT();

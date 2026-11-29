@@ -3,12 +3,11 @@ import { useState } from "react";
 import { PageHead } from "../components/ui";
 import { Icon, IconTile, type IconName } from "../components/Icon";
 import { useT, type TKey } from "../i18n";
-import { isIos, usePwa } from "../lib/pwa";
+import { APK_URL as APK, isIos, usePwa } from "../lib/pwa";
 import type { Lang } from "../types";
 
 type Mode = "inline" | "button";
 
-const APK = "https://github.com/MkGold-Programmist/Hakaton-Team-Work/releases/download/android-latest/cyberguard-tj.apk";
 
 /** Как выглядит Android-виджет 4×3 на рабочем столе. */
 function PhoneWidgetMock() {
